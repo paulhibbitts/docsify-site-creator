@@ -10,9 +10,10 @@
 <!-- Coloris, the colour picker Docsify-This uses (the same copy, in assets/vendor/coloris) -->
 <link rel="stylesheet" href="assets/vendor/coloris/coloris.min.css">
 <script src="assets/vendor/coloris/coloris.min.js"></script>
-<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>   <!-- pinned to a version, so it can't change unannounced -->
 <!-- JSZip makes the download's zip in the browser -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<!-- integrity: the browser refuses the file if it's ever changed -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" integrity="sha512-XMVd28F1oH/O71fzwBnV7HucLxVwtxf26XV8P4wPk26EDxuGZ91N8bsOttmnomcCD3CS5ZMRL50H0GgOHvegtg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <!-- The hibbittsdesign.org skin, as on the converters. Site Creator makes Docsify courses and guides, so its accent is the
      Docsify family green: the Tailwind colour names below (stone, and sky for the accent) are remapped to that
      palette. The green for text and buttons is a little darker than the family green (#3f8f52), so small text and
@@ -886,6 +887,11 @@ function readOutline(text) {
   return sections;
 }
 
+// The lines at the end of a guide page outside its reading order (its cover, About …) that hide the sidebar,
+// as in the Docsify-This Multiple Guides Site template
+var hideSidebar = '<!-- Hides the sidebar on this page -->\n<style>aside.sidebar, button.sidebar-toggle { display: none !important; } ' +
+  'section.content { left: 0 !important; transition: none !important; }</style>\n';
+
 // A guide: a cover, then a folder per section with an overview and its pages,
 // laid out like the Open Publishing Starter Kit
 function makeGuidePages(course) {
@@ -910,8 +916,7 @@ function makeGuidePages(course) {
       '/README.md) <!-- {docsify-ignore} -->\n\nDescribe what this section covers.\n\n</div>\n\n';
   });
   cover += '</div>\n\n**[Start Reading →](' + sections[0].folder + '/README.md)**\n\n';
-  cover += '<!-- Hides the sidebar on this page -->\n<style>aside.sidebar, button.sidebar-toggle { display: none !important; } ' +
-    'section.content { left: 0 !important; transition: none !important; }</style>\n';
+  cover += hideSidebar;
   pages['home.md'] = cover;
 
   // the sidebar: each section's name, its overview and its pages, then the glossary
@@ -976,7 +981,9 @@ function makeGuidePages(course) {
   var navbar = '';
   otherPages.forEach(function (page) {
     if ((course.guidePages || []).indexOf(page[0]) === -1) return;
-    pages[page[2]] = page[3];
+    // outside the reading order, so no sidebar – and a link back to the cover at the top, as the guide's name
+    // (in the sidebar) is hidden too
+    pages[page[2]] = '[← ' + course.title + '](home.md)\n\n' + page[3] + '\n' + hideSidebar;
     navbar += '* [' + page[1] + '](' + page[2] + ')\n';
   });
   // the licence in the footer. Docsify's footer plugin only looks in the current page's folder, so each section
