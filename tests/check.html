@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jumpstart check</title>
+<style>
+  :root { --text: #1c1917; --muted: #57534e; --bg: #fafaf9; --pass: #2f6b3c; --fail: #b3261e; }
+  @media (prefers-color-scheme: dark) {
+    :root { --text: #e7e5e4; --muted: #a8a29e; --bg: #1c1917; --pass: #7cc48a; --fail: #f2948c; }
+  }
+  body { font: 15px/1.5 system-ui, sans-serif; color: var(--text); background: var(--bg); margin: 0; padding: 24px 16px; }
+  main { max-width: 760px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  p { color: var(--muted); margin: 0 0 16px; }
+  li { margin-bottom: 6px; }
+  .passed { color: var(--pass); font-weight: 600; }
+  .failed { color: var(--fail); font-weight: 600; }
+  pre { white-space: pre-wrap; font-size: 13px; color: var(--muted); margin: 4px 0 0; }
+  a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Jumpstart check</h1>
+  <p>Builds a course and a guide from fixed answers and compares them with the copies in <code>tests/expected/</code>,
+    then checks that each Starter Kit still has the lines Jumpstart relies on (see CLAUDE.md). Open it from a
+    web server, such as <code>python3 -m http.server 8790</code> → http://localhost:8790/tests/check.html.</p>
+  <ul id="results"><li>Checking…</li></ul>
+  <p id="summary"></p>
+</main>
+
+<!-- Jumpstart itself, so the check uses its own code -->
+<iframe id="app" src="../index.html" hidden></iframe>
+
+<script>
+// The answers: Jumpstart's examples, with a fixed first day so the dates don't change with today's date
+var lmsExamples = [
+  ['Calendar', 'fa6-solid/calendar', 'https://lms.example.edu/calendar'],
+  ['Assignments', 'fa6-solid/pencil', 'https://lms.example.edu/assignments'],
+  ['Quizzes', 'fa6-solid/circle-check', 'https://lms.example.edu/quizzes'],
+  ['Class Discussions', 'fa6-regular/comments', 'https://lms.example.edu/discussions'],
+  ['Syllabus', 'fa6-solid/list', 'https://lms.example.edu/syllabus']
+];
+var answers = {
+  course: {
+    kind: 'course', title: 'My Open Course', description: '', license: 'by-nc', licenseLabel: 'CC BY-NC 4.0',
+    subtitle: '', authors: '', edition: '', outline: '', objectives: false,
+    count: 6, unit: 'Week', start: new Date('2027-01-04T00:00:00Z'),
+    sections: ['Overview', 'Slides', 'Readings', 'Activities'],
+    pages: ['welcome', 'schedule', 'resources', 'contact'], lms: lmsExamples,
+    customCSS: '', colours: null, destination: 'docsify-this'
+  },
+  guide: {
+    kind: 'guide', title: 'My Open Guide', description: '', license: 'by-nc', licenseLabel: 'CC BY-NC 4.0',
+    subtitle: 'A Practical Guide for Educators', authors: '', edition: 'First Edition, 2027',
+    outline: 'Getting Started\n- Why This Guide\n- How to Use It\nCore Ideas\n- The First Idea\n- The Second Idea\n' +
+      'Putting It into Practice\n- An Example\n- Further Reading',
+    objectives: true, count: 6, unit: 'Week', start: null, sections: [], pages: [], lms: [],
+    customCSS: '', colours: null, destination: 'docsify-this'
+  }
+};
+
+var results = document.getElementById('results');
+var failed = 0;
+
+// Adds a line to the list: passed, or failed with what differs (and, for pages, a link to save the new ones)
+function report(name, differences, saveAs, newPages) {
+  var item = document.createElement('li');
+  var passed = differences.length === 0;
+  item.innerHTML = '<span class="' + (passed ? 'passed">passed' : 'failed">FAILED') + '</span> ' + name;
+  if (!passed) {
+    failed++;
+    var details = document.createElement('pre');
+    details.textContent = differences.join('\n');
+    item.appendChild(details);
+    if (saveAs) {
+      // if the change is on purpose, this file replaces the one in tests/expected/
+      var link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob([JSON.stringify(newPages, null, 2) + '\n'], { type: 'application/json' }));
+      link.download = saveAs;
+      link.textContent = 'Save the new pages as ' + saveAs;
+      item.appendChild(link);
+    }
+  }
+  results.appendChild(item);
+}
+
+// What differs between two sets of pages (file name => text): missing, extra and changed files, with the
+// first line that differs
+function pageDifferences(expected, made) {
+  var differences = [];
+  Object.keys(expected).forEach(function (file) {
+    if (!(file in made)) differences.push(file + ' is missing');
+  });
+  Object.keys(made).forEach(function (file) {
+    if (!(file in expected)) {
+      differences.push(file + ' is new');
+    } else if (made[file] !== expected[file]) {
+      var before = expected[file].split('\n');
+      var after = made[file].split('\n');
+      var line = 0;
+      while (before[line] === after[line]) line++;
+      differences.push(file + ', line ' + (line + 1) + ':\n  was: ' + (before[line] || '(nothing)') +
+        '\n  now: ' + (after[line] || '(nothing)'));
+    }
+  });
+  return differences;
+}
+
+// The lines each kit's docs/index.html must have, as listed in CLAUDE.md
+function kitDifferences(kit, html) {
+  var needed = [
+    [kit.nameLine, 'the site name line ' + kit.nameLine],
+    ['var footer = false;', 'var footer = false;'],
+    ['docsify@5/dist/docsify.min.js', 'the docsify@5/dist/docsify.min.js script'],
+    ['assets/css/custom.css', 'the assets/css/custom.css link']
+  ];
+  var differences = needed.filter(function (item) {
+    return html.indexOf(item[0]) === -1;
+  }).map(function (item) {
+    return 'no longer has ' + item[1];
+  });
+  // the commented Core Dark stylesheet that the Starter Kit zip switches on
+  if (!/<!--\s*<link[^>]*core-dark\.min\.css[^>]*>\s*-->/.test(html)) {
+    differences.push('no longer has the commented Core Dark stylesheet');
+  }
+  return differences;
+}
+
+document.getElementById('app').addEventListener('load', function () {
+  var app = this.contentWindow;
+  results.innerHTML = '';
+
+  // 1. the pages for each, compared with the saved copies
+  var pageChecks = ['course', 'guide'].map(function (kind) {
+    var made;
+    try {
+      made = app.makePages(answers[kind]);
+    } catch (error) {
+      // Jumpstart's own script didn't run, or failed while making the pages
+      report('The example ' + kind + '\'s pages could be made', [String(error)]);
+      return Promise.resolve();
+    }
+    return fetch('expected/' + kind + '.json', { cache: 'no-store' })
+      .then(function (response) { return response.ok ? response.json() : {}; })
+      .then(function (expected) {
+        report('The example ' + kind + '\'s pages are the same as before', pageDifferences(expected, made), kind + '.json', made);
+      });
+  });
+
+  // 2. each kit still has what Jumpstart relies on (the course kit's latest release, the guide kit's main)
+  Promise.all(pageChecks).then(function () {
+    return Promise.all(['course', 'guide'].map(function (kind) {
+      var kit = app.kits[kind];
+      return app.loadKitVersion(kit).then(function () {
+        return app.fetchFile(kit.address + 'index.html', true);
+      }).then(function (html) {
+        report('The ' + kit.label + ' (' + kit.version + ') has the lines Jumpstart relies on', kitDifferences(kit, html));
+      }).catch(function (error) {
+        report('The ' + kit.label + ' could be read', ['couldn\'t be read: ' + error]);
+      });
+    }));
+  }).then(function () {
+    document.getElementById('summary').textContent = failed === 0 ? 'All checks passed.' : failed + ' check(s) failed.';
+  });
+});
+</script>
+</body>
+</html>
