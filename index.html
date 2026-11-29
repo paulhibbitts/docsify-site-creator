@@ -1330,7 +1330,9 @@ function publishSteps(course) {
     newRepoStep,
     upload + ', then choose <strong>Commit changes</strong>.',
     'Open <code>README.md</code> in your repository and follow its Docsify-This link – that\'s your ' + thing + '. ' +
-      (repo ? '' : 'Without a repo address above, first replace YOUR-NAME and YOUR-REPO in the link. '),
+      // without a repo address, the README's link is in GitHub's form; the note under it says how to change it for Codeberg
+      (repo ? '' : onGitHub ? 'Without a repo address above, first replace YOUR-NAME and YOUR-REPO in the link. ' :
+        'Without a repo address above, first change the link as the note under it explains. '),
     exampleLms ? lmsStep : null,
     'Share that link with your ' + (thing === 'guide' ? 'readers' : 'students') + ', or add it to your LMS.',
     ownPhoto,
