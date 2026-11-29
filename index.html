@@ -390,11 +390,11 @@ Putting It into Practice
     </details>
     <button type="button" id="download" class="w-full py-[10px] text-[16px] font-medium bg-sky-700 dark:bg-sky-600 text-white border border-sky-800 dark:border-sky-500 rounded-lg cursor-pointer transition-colors duration-150 hover:bg-sky-800">Download ZIP</button>
     <p class="text-[14px] text-stone-600 dark:text-stone-300 mt-3" id="download-status" role="status" aria-live="polite"></p>
-    <!-- how to publish the download; opens by itself once the zip has downloaded -->
-    <details id="next-steps" class="mt-4">
-      <summary class="text-[15px] font-semibold cursor-pointer">How to publish it</summary>
-      <ol id="next-steps-list" class="list-decimal pl-5 mt-3 space-y-2 text-[14px] text-stone-600 dark:text-stone-300 leading-relaxed"></ol>
-    </details>
+    <!-- how to publish the download, always shown so people can see what's ahead -->
+    <div id="next-steps" class="mt-4">
+      <h3 class="text-[15px] font-semibold">How to publish it</h3>
+      <ol id="next-steps-list" class="list-decimal pl-5 mt-2 space-y-2 text-[14px] text-stone-600 dark:text-stone-300 leading-relaxed"></ol>
+    </div>
   </div>
   </div>
 
@@ -1438,7 +1438,6 @@ document.getElementById('download').addEventListener('click', function () {
       setTimeout(function () { URL.revokeObjectURL(link.href); }, 10000);
       status.textContent = 'Your ' + course.kind + ' is ready! Here\'s how to share it with your ' +
         (course.kind === 'guide' ? 'readers' : 'students') + '.';
-      document.getElementById('next-steps').open = true;
     })
     .catch(function (error) {
       status.textContent = 'The zip couldn\'t be made – check your connection and try again. (' + error.message + ')';
