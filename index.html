@@ -608,6 +608,53 @@ function readForm() {
   };
 }
 
+// ---- each week's placeholder banner ----
+// Drawn in the browser (as the favicon is made): a soft banner in the site's colour, a little different for each
+// week, named after its page (module-03.md shows images/module-03.jpg) so a photo can take its place
+var bannerCache = {};
+
+// A week's banner file, such as "images/module-03.jpg"
+function moduleImage(module) {
+  return 'images/' + module.file.replace('.md', '.jpg');
+}
+
+// A colour mixed with white: amount 0 is the colour, 1 is white
+function mixWithWhite(hex, amount) {
+  var parts = [1, 3, 5].map(function (start) { return parseInt(hex.slice(start, start + 2), 16); });
+  return 'rgb(' + parts.map(function (part) { return Math.round(part + (255 - part) * amount); }).join(',') + ')';
+}
+
+// Week number (0 for the first) → its banner as a JPEG data: address, in the given colour
+function moduleBanner(index, colour) {
+  var key = colour + ' ' + index;
+  if (bannerCache[key]) return bannerCache[key];
+  var canvas = document.createElement('canvas');
+  canvas.width = 1200;
+  canvas.height = 300;
+  var context = canvas.getContext('2d');
+  // a light background, a shade that changes from week to week
+  context.fillStyle = mixWithWhite(colour, 0.55 + (index * 0.07) % 0.3);
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  // three soft circles, placed differently for each week
+  for (var n = 0; n < 3; n++) {
+    var x = ((index + 1) * 397 + n * 521) % canvas.width;
+    var y = ((index + 1) * 151 + n * 113) % canvas.height;
+    context.beginPath();
+    context.arc(x, y, 120 + n * 70, 0, 2 * Math.PI);
+    context.fillStyle = n % 2 ? 'rgba(255,255,255,0.35)' : mixWithWhite(colour, 0.25 + n * 0.1);
+    context.globalAlpha = 0.6;
+    context.fill();
+    context.globalAlpha = 1;
+  }
+  bannerCache[key] = canvas.toDataURL('image/jpeg', 0.8);
+  return bannerCache[key];
+}
+
+// The banners' colour: the chosen theme colour, or the course kit's blue
+function bannerColour(course) {
+  return course.colours ? course.colours.theme : '#0374b5';
+}
+
 // Each week's or module's name and file
 function makeModules(course) {
   var modules = [];
@@ -674,7 +721,7 @@ function makeCoursePages(course) {
   }
 
   modules.forEach(function (module, index) {
-    var text = '![Image Description](' + bannerImage + ' \':class=banner-image\')\n\n# ' + module.name + '\n';
+    var text = '![Image Description](' + moduleImage(module) + ' \':class=banner-image\')\n\n# ' + module.name + '\n';
     course.sections.forEach(function (section) {
       text += '\n## ' + section + '\n' + sectionHints[section].replace('this week', 'this ' + course.unit.toLowerCase()) + '\n';
       // an example assignment with a due-date badge, as in the Open Course Starter Kit
@@ -877,7 +924,7 @@ function makeFileList(course, pages) {
   if (course.destination === 'kit') {
     lines.push('docs/');
     lines.push('  index.html, assets/ <span class="dim">from the kit</span>');
-    lines.push('  ' + kits[course.kind].images[0] + ', images/credits.txt <span class="dim">the ' + kits[course.kind].imageName + ' and its credit</span>');
+    lines.push('  ' + photoListLine(course));
     indent = '  ';
   }
   Object.keys(pages).forEach(function (file) {
@@ -899,10 +946,20 @@ function makeFileList(course, pages) {
     if (course.favicon) {
       lines.push('favicon.png <span class="dim">your favicon</span>');
     }
-    lines.push(kits[course.kind].images[0] + ', images/credits.txt <span class="dim">the ' + kits[course.kind].imageName + ' and its credit</span>');
+    lines.push(photoListLine(course));
     lines.push('README.md <span class="dim">with the Docsify-This link for the site' + docsifyThisSettingsNote(course) + '</span>');
   }
   return lines.join('\n');
+}
+
+// The file list's photo line: a guide's cover photo and its credit, or a course's banners
+function photoListLine(course) {
+  if (course.kind === 'course') {
+    var modules = makeModules(course);
+    return moduleImage(modules[0]) + (modules.length > 1 ? ' … ' + modules[modules.length - 1].file.replace('.md', '.jpg') : '') +
+      ' <span class="dim">a placeholder banner for each ' + course.unit.toLowerCase() + '</span>';
+  }
+  return kits[course.kind].images[0] + ', images/credits.txt <span class="dim">the ' + kits[course.kind].imageName + ' and its credit</span>';
 }
 
 // The Docsify-This settings the README's link gets, as a note for the file list
@@ -1026,6 +1083,11 @@ function pagesForPreview() {
     [bannerImage, coverImage].forEach(function (image) {
       text = text.split('](' + image).join('](' + new URL(image, window.location.href).href);
     });
+    if (course.kind === 'course') {
+      makeModules(course).forEach(function (module, index) {
+        text = text.split('](' + moduleImage(module)).join('](' + moduleBanner(index, bannerColour(course)));
+      });
+    }
     previewPages[name] = text;
   });
   return previewPages;
@@ -1292,11 +1354,12 @@ function publishSteps(course) {
     'its files and folders, not the folder itself';
   // the sample photo can be swapped for your own: same name, so nothing else needs changing
   var photoPath = (course.destination === 'kit' ? 'docs/' : '') + kits[course.kind].images[0];
-  var ownPhoto = 'To use your own ' + kits[course.kind].imageName + ', replace <code>' + photoPath + '</code> with yours, keeping the same name.' +
-    // every week shows the same banner, so each can also have its own
-    (course.kind === 'course' ? ' That changes every ' + course.unit.toLowerCase() + '\'s banner – to give one its own, add a photo to the <code>' +
-      (course.destination === 'kit' ? 'docs/' : '') + 'images</code> folder and, in the first line of its file (such as <code>module-01.md</code>), change <code>banner.jpg</code> to your photo\'s name ' +
-      'and <code>Image Description</code> to a few words describing it.' : '');
+  var ownPhoto = course.kind === 'course' ?
+    // each week has its own placeholder banner, named after its page
+    'Each ' + course.unit.toLowerCase() + ' has a placeholder banner named after its file, such as <code>' + (course.destination === 'kit' ? 'docs/' : '') +
+      'images/module-01.jpg</code> for <code>module-01.md</code>. To use your own photo, replace it, keeping the name, and in the first line of that file ' +
+      'change <code>Image Description</code> to a few words describing it.' :
+    'To use your own ' + kits[course.kind].imageName + ', replace <code>' + photoPath + '</code> with yours, keeping the same name.';
   // while the LMS links still point to the example course (example.edu), a reminder to change or clear them
   var exampleLms = course.kind === 'course' && course.lms.some(function (link) { return /example\.edu/.test(link[2]); });
   var lmsStep = 'Replace the example LMS links with your own course\'s (<strong>More options › LMS links in the sidebar</strong>), or clear them, before you share the link.';
@@ -1516,12 +1579,12 @@ function editSection(course, folder) {
     text += 'The LMS links in `' + folder + '_sidebar.md` still point to example.edu – replace them with your own course\'s, or remove them.\n\n';
   }
   var photo = currentKit().images[0];
-  text += 'The ' + currentKit().imageName + ' (`' + folder + photo + '`) is a sample to replace with your own – ' + photoCredits[photo] + '\n';
-  // every week shows the same banner, so each can also have its own
   if (course.kind === 'course') {
-    text += '\nEvery ' + course.unit.toLowerCase() + ' shows it, so replacing it (keeping its name) changes them all. To give one its own banner, ' +
-      'add a photo to `' + folder + 'images` and, in the first line of its file (such as `module-01.md`), change `banner.jpg` to your photo\'s name ' +
-      'and `Image Description` to a few words describing it.\n';
+    // each week has its own placeholder banner, named after its page
+    text += 'Each ' + course.unit.toLowerCase() + ' has a placeholder banner named after its file, such as `' + folder + 'images/module-01.jpg` for `module-01.md`. ' +
+      'To use your own photo, replace it, keeping the name, and in the first line of that file change `Image Description` to a few words describing it.\n';
+  } else {
+    text += 'The ' + currentKit().imageName + ' (`' + folder + photo + '`) is a sample to replace with your own, keeping the same name – ' + photoCredits[photo] + '\n';
   }
   return text;
 }
@@ -1586,6 +1649,12 @@ function addFavicon(zip, path) {
 
 // Adds the sample photo (from this folder) and its credit to the zip, in the given folder ('' or 'docs/')
 function addPhotos(zip, folder) {
+  if (course.kind === 'course') {
+    makeModules(course).forEach(function (module, index) {
+      zip.file(folder + moduleImage(module), moduleBanner(index, bannerColour(course)).split(',')[1], { base64: true });
+    });
+    return Promise.resolve();
+  }
   var images = currentKit().images;
   zip.file(folder + 'images/credits.txt', images.map(function (image) {
     return image + ' – ' + photoCredits[image];
