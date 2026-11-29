@@ -132,7 +132,7 @@
   @keyframes site-loading-spin { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .site-loading-dot { animation: none; } }
   @media (prefers-color-scheme: dark) { .site-loading { background: #1e2023; color: #cbcac4; } }
-  /* the Light | Dark switch on the preview */
+  /* the Auto | Light | Dark switch on the preview */
   .mode-switch { display: inline-flex; border: 1px solid #cbcac4; border-radius: 0.5rem; overflow: hidden; }
   .mode-button { font-size: 13px; padding: 0.3rem 0.6rem; background: transparent; color: #4a4c48; cursor: pointer; }
   .mode-button[aria-pressed="true"] { background: #317343; color: #fff; }
@@ -236,9 +236,11 @@
             <!-- any colour: type a hex code, or click for the Coloris picker (as in Docsify-This) -->
             <input type="text" id="swatch-custom" class="field-input colour-field custom-colour" aria-label="Your own colour, as a hex code such as #8B1E5C" placeholder="#hex" value="" maxlength="7" data-coloris>
           </div>
-          <div class="mode-switch" role="group" aria-label="Preview in light or dark mode">
-            <button type="button" id="mode-light" class="mode-button" aria-pressed="true">Light</button>
-            <button type="button" id="mode-dark" class="mode-button" aria-pressed="false">Dark</button>
+          <!-- light or dark for the site: Auto follows each reader's device (and the preview follows this device) -->
+          <div class="mode-switch" role="group" aria-label="Light or dark for your site">
+            <button type="button" id="scheme-auto" class="mode-button" aria-pressed="true" title="Light or dark, following each reader's device">Auto</button>
+            <button type="button" id="scheme-light" class="mode-button" aria-pressed="false" title="Light only">Light</button>
+            <button type="button" id="scheme-dark" class="mode-button" aria-pressed="false" title="Dark only">Dark</button>
           </div>
           <button type="button" id="open-full" class="text-[13px] font-medium text-sky-700 dark:text-sky-400 border border-sky-200 dark:border-sky-800 rounded-lg px-3 py-1.5 hover:bg-sky-50 dark:hover:bg-sky-950">Open preview in new tab <span aria-hidden="true">↗</span></button>
         </div>
@@ -354,7 +356,7 @@ Putting It into Practice
 
       <!-- options most people can skip, folded away -->
       <details id="more-options" class="more-options">
-        <summary>More options <span class="font-normal text-[14px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">licence, Learning Objectives, light and dark, custom CSS and favicon</span></span></summary>
+        <summary>More options <span class="font-normal text-[14px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">licence, Learning Objectives, custom CSS and favicon</span></span></summary>
         <div class="mt-4">
       <fieldset id="license-fieldset">
         <legend>Licence</legend>
@@ -397,15 +399,7 @@ Putting It into Practice
       <input type="hidden" id="link-colour" value="#0374b5">
       <input type="hidden" id="theme-colour" value="#0374b5">
 
-      <fieldset id="scheme-fieldset">
-        <legend>Light and dark</legend>
-        <label class="sr-only" for="colour-scheme">Light and dark</label>
-        <select id="colour-scheme" class="field-input">
-          <option value="auto" selected>Light or dark, following each reader's device</option>
-          <option value="light">Light only</option>
-          <option value="dark">Dark only</option>
-        </select>
-      </fieldset>
+      <input type="hidden" id="colour-scheme" value="auto">   <!-- set by the Auto | Light | Dark switch on the preview -->
 
       <fieldset>
         <legend>Custom CSS <span class="font-normal text-[14px] text-stone-500 dark:text-stone-400">(optional)</span></legend>
@@ -1048,13 +1042,11 @@ function kitColourScheme(html, scheme) {
   return html;
 }
 
-var previewDark = false;   // the preview's Light | Dark switch (shown with Auto)
-
-// Whether the preview is dark: always with Dark only, never with Light only, and with Auto as the switch says
+// Whether the preview is dark: always with Dark, never with Light, and with Auto as this device is set
 function previewIsDark() {
   if (course.scheme === 'dark') return true;
   if (course.scheme === 'light') return false;
-  return previewDark;
+  return window.matchMedia('(prefers-color-scheme: dark)').matches;
 }
 
 // The preview can't ask the browser to pretend the device is dark, so in the preview the kit's stylesheets are
@@ -1723,14 +1715,17 @@ function showSwatchState() {
     'This link colour may be hard to read – a darker one would help.' : '';
 }
 
-// The preview's Light | Dark switch
-['mode-light', 'mode-dark'].forEach(function (id) {
-  document.getElementById(id).addEventListener('click', function () {
-    previewDark = id === 'mode-dark';
-    document.getElementById('mode-light').setAttribute('aria-pressed', previewDark ? 'false' : 'true');
-    document.getElementById('mode-dark').setAttribute('aria-pressed', previewDark ? 'true' : 'false');
-    showSite();
+// The Auto | Light | Dark switch on the preview: sets the site's light or dark (kept in a hidden field in the form)
+['auto', 'light', 'dark'].forEach(function (scheme) {
+  document.getElementById('scheme-' + scheme).addEventListener('click', function () {
+    document.getElementById('colour-scheme').value = scheme;
+    update();
   });
+});
+
+// With Auto, the preview follows this device, so it changes when the device switches between light and dark
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () {
+  if (course.scheme === 'auto') showSite();
 });
 
 // The skip link moves keyboard focus to the first choice in the form
@@ -1921,8 +1916,8 @@ function showFieldsFor(kind) {
   ['objectives-fieldset'].forEach(function (id) {
     document.getElementById(id).hidden = !isGuide;
   });
-  document.getElementById('more-options-list').textContent = isGuide ? 'licence, Learning Objectives, light and dark, custom CSS and favicon' :
-    'licence, other pages, LMS links, light and dark, custom CSS and favicon';
+  document.getElementById('more-options-list').textContent = isGuide ? 'licence, Learning Objectives, custom CSS and favicon' :
+    'licence, other pages, LMS links, custom CSS and favicon';
   document.getElementById('guide-fields').hidden = !isGuide;
   document.getElementById('title-label').textContent = isGuide ? 'Guide title' : 'Course name';
   document.getElementById('description').placeholder = isGuide ? 'Shown below the cover on the home page' : 'Shown on the Course Welcome page';
@@ -1962,8 +1957,10 @@ function update() {
   saveForm();
   showSummaries(course);
   showSwatchState();
-  // the preview's Light | Dark switch is only needed when the site follows each reader's device
-  document.querySelector('.mode-switch').hidden = course.scheme !== 'auto';
+  // the Auto | Light | Dark switch shows the chosen one
+  ['auto', 'light', 'dark'].forEach(function (scheme) {
+    document.getElementById('scheme-' + scheme).setAttribute('aria-pressed', course.scheme === scheme ? 'true' : 'false');
+  });
   // the First day hint uses the real first week, such as "Week 1 (Nov 30 – Dec 6)"
   var unitName = course.unit.toLowerCase();
   document.getElementById('start-help').textContent = course.start ?
