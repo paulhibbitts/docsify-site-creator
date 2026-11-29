@@ -411,7 +411,8 @@ Putting It into Practice
         <div class="flex items-center gap-3 flex-wrap">
           <input type="file" id="favicon-file" accept="image/*" aria-describedby="favicon-help" class="text-[14px]">
           <img id="favicon-preview" alt="Your favicon" width="32" height="32" class="rounded" hidden>
-          <button type="button" id="favicon-remove" class="text-[13px] underline text-stone-600 dark:text-stone-300" hidden>Remove</button>
+          <button type="button" id="favicon-change" aria-label="Change favicon" class="text-[13px] underline text-stone-600 dark:text-stone-300" hidden>Change</button>
+          <button type="button" id="favicon-remove" aria-label="Remove favicon" class="text-[13px] underline text-stone-600 dark:text-stone-300" hidden>Remove</button>
         </div>
         <input type="hidden" id="favicon-data" value="">
         <span class="block text-[13px] text-stone-500 dark:text-stone-400 mt-1" id="favicon-help">A square image, such as your logo, works best. Without one, the default Docsify icon is used.</span>
@@ -1752,14 +1753,22 @@ function makeFavicon(file) {
   });
 }
 
-// Shows the chosen favicon (and its Remove button), or nothing
+// Shows the chosen favicon with Change and Remove, or the file picker when there's none. (A browser can't fill a
+// file picker back in after a reload, so with a favicon kept from last time it would say "No file chosen".)
 function showFavicon() {
   var data = document.getElementById('favicon-data').value;
   var preview = document.getElementById('favicon-preview');
+  document.getElementById('favicon-file').hidden = !!data;
   preview.hidden = !data;
+  document.getElementById('favicon-change').hidden = !data;
   document.getElementById('favicon-remove').hidden = !data;
   if (data) preview.src = data;
 }
+
+// Change opens the same file picker, though it's hidden
+document.getElementById('favicon-change').addEventListener('click', function () {
+  document.getElementById('favicon-file').click();
+});
 
 document.getElementById('favicon-file').addEventListener('change', function () {
   var input = this;
@@ -1780,6 +1789,7 @@ document.getElementById('favicon-remove').addEventListener('click', function () 
   document.getElementById('favicon-file').value = '';
   document.getElementById('favicon-help').textContent = faviconHelp;
   showFavicon();
+  document.getElementById('favicon-file').focus();   // the Remove button is gone, so focus moves to the picker
   update();
 });
 
