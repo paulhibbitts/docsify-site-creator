@@ -353,7 +353,7 @@ Putting It into Practice
       <fieldset id="lms-fieldset">
         <legend>LMS links in the sidebar <span class="font-normal text-[14px] text-stone-500 dark:text-stone-400">(optional)</span></legend>
         <div id="lms-rows" class="flex flex-col gap-2"></div>
-        <span class="block text-[13px] text-stone-500 dark:text-stone-400 mt-1" id="lms-rows-help">Paste the address of each page from your LMS. Change any name, or clear an address to leave that link out.</span>
+        <span class="block text-[13px] text-stone-500 dark:text-stone-400 mt-1" id="lms-rows-help">Untick any you don't use, and paste the address of each page from your LMS.</span>
       </fieldset>
 
       <!-- The colours chosen above the preview (a swatch or a hex code), kept here so they're saved with the form -->
@@ -365,7 +365,7 @@ Putting It into Practice
         <legend>Custom CSS <span class="font-normal text-[14px] text-stone-500 dark:text-stone-400">(optional)</span></legend>
         <label class="block text-[14px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="custom-css">Your own styles for the whole course</label>
         <textarea id="custom-css" aria-describedby="css-help" rows="5" spellcheck="false" class="field-input font-mono !text-[13px]" placeholder=".markdown-section h1 { font-family: Georgia, serif; }"></textarea>
-        <span class="block text-[13px] text-stone-500 dark:text-stone-400 mt-1" id="css-help">Saved as <code>custom.css</code> – for Docsify-This, its link gets <code>loadCSS=custom.css</code>. Use the colour fields above for link and theme colours.</span>
+        <span class="block text-[13px] text-stone-500 dark:text-stone-400 mt-1" id="css-help">Saved as <code>custom.css</code> – for Docsify-This, its link gets <code>loadCSS=custom.css</code>. For link and theme colours, use "Try a colour" above the preview.</span>
       </fieldset>
         </div>
       </details>
@@ -434,7 +434,7 @@ var sectionHints = {
   'Overview': 'Introduce this week – what it covers and what to do first.',
   'Slides': 'Add or link to this week\'s slides.',
   'Readings': 'List this week\'s readings.',
-  'Activities': 'Describe this week\'s activities and assignments, with their due dates.'
+  'Activities': 'Describe this week\'s activities.'
 };
 
 var licenses = {
@@ -444,42 +444,44 @@ var licenses = {
   'by-nc-sa': 'Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License'
 };
 
-// The LMS links in the sidebar: a name, an icon (as in the Open Course Starter Kit) and an example address.
-// People paste in their own addresses, so this works the same for any LMS.
+// The LMS links in the sidebar: a name, an icon (as in the Open Course Starter Kit), an example address, and whether
+// it's ticked to start with. People paste in their own addresses, so this works the same for any LMS.
 var lmsLinks = [
-  ['Calendar', 'fa6-solid/calendar', 'https://lms.example.edu/calendar'],
-  ['Assignments', 'fa6-solid/pencil', 'https://lms.example.edu/assignments'],
-  ['Quizzes', 'fa6-solid/circle-check', 'https://lms.example.edu/quizzes'],
-  ['Class Discussions', 'fa6-regular/comments', 'https://lms.example.edu/discussions'],
-  ['Syllabus', 'fa6-solid/list', 'https://lms.example.edu/syllabus']
+  ['Calendar', 'fa6-solid/calendar', 'https://lms.example.edu/calendar', true],
+  ['Assignments', 'fa6-solid/pencil', 'https://lms.example.edu/assignments', true],
+  ['Quizzes', 'fa6-solid/circle-check', 'https://lms.example.edu/quizzes', false],
+  ['Class Discussions', 'fa6-regular/comments', 'https://lms.example.edu/discussions', false],
+  ['Syllabus', 'fa6-solid/list', 'https://lms.example.edu/syllabus', true],
+  ['Grades', 'fa6-solid/graduation-cap', 'https://lms.example.edu/grades', false]
 ];
 
-// The link rows: a name and an address for each LMS link
+// The link rows: a checkbox to include each LMS link (its name and icon go together, so the name is fixed), and its
+// address
 var lmsRows = document.getElementById('lms-rows');
 lmsLinks.forEach(function (link, index) {
   var row = document.createElement('div');
-  row.className = 'flex gap-2';
-  // each box has its own label for screen readers, such as "Name of LMS link 1"
-  row.innerHTML = '<input type="text" class="field-input lms-name flex-none !w-[38%] sm:!w-44" aria-label="Name of LMS link ' + (index + 1) + '" aria-describedby="lms-rows-help">' +
-    '<input type="url" class="field-input lms-url" placeholder="Address" aria-label="Address of LMS link ' + (index + 1) + '" aria-describedby="lms-rows-help">';
-  row.querySelector('.lms-name').id = 'lms-name-' + index;
-  row.querySelector('.lms-url').id = 'lms-url-' + index;
-  row.querySelector('.lms-name').value = link[0];
-  row.querySelector('.lms-url').value = link[2];
+  row.className = 'flex gap-2 items-center';
+  row.innerHTML = '<label class="flex items-center gap-[7px] text-[15px] cursor-pointer flex-none w-[38%] sm:w-44">' +
+    '<input type="checkbox" class="lms-use"' + (link[3] ? ' checked' : '') + '> ' + link[0] + '</label>' +
+    '<input type="url" class="field-input lms-url" placeholder="Address" aria-describedby="lms-rows-help">';
+  row.querySelector('.lms-use').id = 'lms-use-' + index;
+  var address = row.querySelector('.lms-url');
+  address.id = 'lms-url-' + index;
+  address.setAttribute('aria-label', link[0] + ' address');   // such as "Calendar address"
+  address.value = link[2];
   lmsRows.appendChild(row);
 });
 
-// The links to show: [name, icon, address] for each row with an address
+// The links to show: [name, icon, address] for each one ticked, with an address
 function readLmsLinks() {
   var links = [];
-  var rows = lmsRows.children;
-  for (var i = 0; i < rows.length; i++) {
-    var name = rows[i].querySelector('.lms-name').value.trim();
-    var address = rows[i].querySelector('.lms-url').value.trim();
-    if (name && address) {
-      links.push([name, lmsLinks[i][1], address]);
+  lmsLinks.forEach(function (link, index) {
+    var used = document.getElementById('lms-use-' + index).checked;
+    var address = document.getElementById('lms-url-' + index).value.trim();
+    if (used && address) {
+      links.push([link[0], link[1], address]);
     }
-  }
+  });
   return links;
 }
 
@@ -594,14 +596,13 @@ function makeCoursePages(course) {
   }
   pages['_sidebar.md'] = sidebar;
 
-  // the home page: the kit's "What's Happening This Week" box, with an example reminder (with a due-date badge),
-  // reading and, when there's a Quizzes link, a button to it (## headings under the # title, so screen readers
-  // hear a tidy outline)
-  var quizLink = course.lms.filter(function (link) { return link[1] === 'fa6-solid/circle-check'; })[0];
+  // the home page: the kit's "What's Happening This Week" box, with example reminders (the Course Welcome first, as
+  // it's week 1, then one with a due-date badge), reading and a button to the first week (## headings under the # title, so screen readers hear a tidy outline)
   pages['home.md'] = '<blockquote class="announcement">\n\n# What’s Happening This Week\n\n' +
-    '## Important Reminders\n* Add a reminder, such as an assignment <span class=\'badge\'>' + dueDate(course.start, 1) + '</span>\n\n' +
+    '## Important Reminders\n' + (has('welcome') ? '* Start with the [Course Welcome](course-welcome) page\n' : '') +
+    '* Add a reminder, such as an assignment <span class=\'badge\'>' + dueDate(course.start, 1) + '</span>\n\n' +
     '## Required Reading\n* List this week\'s required reading\n\n' +
-    (quizLink ? '[Take this week\'s quiz](' + quizLink[2] + ' \':class=button\')\n\n' : '') +
+    '[View ' + course.unit + ' 1 »](' + modules[0].file.replace('.md', '') + ' \':class=button\')\n\n' +
     '</blockquote>\n\n# Looking Ahead to Next Week\n' +
     (modules[1] ? '## ' + modules[1].name + '\n' : '') + 'Let your students know what to read or prepare for next week.\n';
 
