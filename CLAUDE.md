@@ -42,10 +42,10 @@ The kits stay unchanged, so these are kept here. If a kit changes one of them, c
 | `assets/css/custom.css` link | ✓ | ✓ | Colours and custom CSS go into that file; the preview adds them right after the link |
 | `assets/favicon/favicon.png` link | ✓ | ✓ | A favicon chosen in More options replaces that file (the preview swaps the link) |
 
-The kits' sample images (outside `assets/`) are all left out of the zips. A guide's cover photo comes from this
-folder's `images/cover.jpg` instead (Ionela Mat on Unsplash), with an `images/credits.txt` in the zip; the preview
-points the page at it by full address, since a relative one would be looked for in the kit. A course's weeks each
-get a banner drawn in the browser (`images/module-01.jpg` and so on), so courses need no photo from this folder.
+The kits' sample images (outside `assets/`) are all left out of the zips. Instead, the images are drawn in the
+browser in the site's colour: a guide's cover (`images/cover.jpg`) and each course week's banner (`images/module-01.jpg`
+and so on). The preview shows them as data: addresses and the zip saves them as files, so there are no photo files
+or credits in this folder.
 
 The generated pages follow each kit's layout: one page per week or module for courses, and for guides a cover
 (`home.md`), a folder per section with a `README.md` overview, and a `_footer.md` copy in each section folder

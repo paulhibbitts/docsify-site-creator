@@ -383,7 +383,7 @@ Putting It into Practice
       <fieldset id="guide-pages-fieldset">
         <legend>Other pages</legend>
         <div class="checks checks-stacked" id="guide-pages">
-          <label><input type="checkbox" value="about"> About</label>
+          <label><input type="checkbox" value="about" checked> About</label>
           <label><input type="checkbox" value="accessibility"> Accessibility Statement</label>
           <label><input type="checkbox" value="versions"> Versioning History</label>
         </div>
@@ -487,12 +487,9 @@ Putting It into Practice
 // Makes a course's or guide's Docsify pages from the form, in the browser, previews them as a site
 // and downloads them as a zip.
 
-// The sample cover photo for a guide's home page, kept in this folder's images/ (not in the kit). The same path is
-// used in the pages and in the zip. (A course's weeks get banners drawn in the browser instead.)
+// A guide's cover: drawn in the browser (see guideCover) and saved at this path, which the cover page shows.
+// (A course's weeks get banners drawn the same way.)
 var coverImage = 'images/cover.jpg';
-var photoCredits = {
-  'images/cover.jpg': 'Photo by Ionela Mat on Unsplash – https://unsplash.com/photos/0K5c8b8oSLs'
-};
 
 var monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -1078,15 +1075,12 @@ var kits = {
     label: 'Open Course Starter Kit',
     repo: 'hibbitts-design/docsify-open-course-starter-kit',
     nameLine: "name: 'Docsify Open Course Starter Kit',",   // the line in its index.html with the site's name
-    images: [],                                               // none: each week's banner is drawn (see moduleBanner)
     fixedVersion: null                                        // null: its latest release
   },
   guide: {
     label: 'Open Publishing Starter Kit',
     repo: 'hibbitts-design/docsify-open-publishing-starter-kit',
     nameLine: "name: 'Open Education Essentials',",
-    images: [coverImage],
-    imageName: 'cover photo',
     // its guide sample and guide-cover styles aren't in a release yet, so main is read until its next release
     fixedVersion: 'main'
   }
@@ -1742,7 +1736,7 @@ function addFavicon(zip, path) {
   }
 }
 
-// Adds the sample photo (from this folder) and its credit to the zip, in the given folder ('' or 'docs/')
+// Adds the drawn images to the zip, in the given folder ('' or 'docs/'): a course's week banners or a guide's cover
 function addPhotos(zip, folder) {
   if (course.kind === 'course') {
     makeModules(course).forEach(function (module, index) {
@@ -1755,7 +1749,7 @@ function addPhotos(zip, folder) {
 }
 
 // Is this one of the kit's files to leave out? Its sample pages and sample images (replaced by the generated
-// pages and this folder's photo; images in assets/ are kept), its screenshots and its CHANGELOG
+// pages and the drawn images; images in assets/ are kept), its screenshots and its CHANGELOG
 function leaveOutOfKit(path) {
   if (path.startsWith('docs/') && path.endsWith('.md')) return true;
   var isSampleImage = path.startsWith('docs/') && !path.startsWith('docs/assets/') && /\.(jpe?g|png|gif|webp|svg)$/i.test(path);
