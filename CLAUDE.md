@@ -1,4 +1,4 @@
-# Docsify Course and Guide Jumpstart
+# Docsify Guide and Course Jumpstart
 
 A single web page (`index.html`) that asks a few questions, previews the result as a live Docsify site and downloads
 a course or guide as a zip – for Docsify-This, or as a complete Docsify Starter Kit. Everything runs in the browser:

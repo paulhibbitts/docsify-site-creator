@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="Answer a few questions and get a guide, textbook or course as Markdown files, laid out and ready for your own content, no web server required.">
-<title>Docsify Course and Guide Jumpstart – for Docsify-This and the Docsify Starter Kits</title>
+<title>Docsify Guide and Course Jumpstart – for Docsify-This and the Docsify Starter Kits</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><style>path{stroke:%232c2a27}@media (prefers-color-scheme:dark){path{stroke:%23e8e6e3}}</style><path d='M13 3v7h6l-8 11v-7H5l8-11'/></svg>">
 <link rel="stylesheet" href="assets/shared.css">
 <!-- Coloris, the colour picker Docsify-This uses (the same copy, in assets/vendor/coloris) -->
@@ -161,7 +161,7 @@
       <div class="flex items-start gap-3.5">
         <div class="w-11 h-11 rounded-[10px] flex items-center justify-center shrink-0 bg-sky-100 dark:bg-sky-900 text-sky-700 dark:text-sky-400" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div>
         <div>
-          <h1 class="text-2xl font-bold tracking-tight">Docsify Course and Guide Jumpstart <span class="inline-block text-[11px] leading-[1.3] font-semibold px-[7px] py-[3px] rounded-full bg-sky-100 dark:bg-sky-900 text-sky-700 dark:text-sky-400 align-middle ml-1 tracking-[0.02em]">v0.9.0 Beta</span></h1>
+          <h1 class="text-2xl font-bold tracking-tight">Docsify Guide and Course Jumpstart <span class="inline-block text-[11px] leading-[1.3] font-semibold px-[7px] py-[3px] rounded-full bg-sky-100 dark:bg-sky-900 text-sky-700 dark:text-sky-400 align-middle ml-1 tracking-[0.02em]">v0.9.0 Beta</span></h1>
           <div class="text-[14px] text-stone-500 dark:text-stone-400 mt-0.5">Answer a few questions and get a guide, textbook or course as Markdown files, laid out and ready for your own content, no web server required.</div>
         </div>
       </div>
@@ -182,6 +182,7 @@
       <li><strong><a href="https://docsify-this.net" class="tlink underline underline-offset-2">Docsify-This</a>:</strong> put the pages in a GitHub or Codeberg repo, with nothing to install</li>
       <li><strong>Docsify Starter Kits:</strong> a complete <a href="https://github.com/hibbitts-design/docsify-open-publishing-starter-kit" class="tlink underline underline-offset-2">Open Publishing</a> or <a href="https://github.com/hibbitts-design/docsify-open-course-starter-kit" class="tlink underline underline-offset-2">Open Course</a> Starter Kit site</li>
     </ul>
+    <p class="text-[14px] text-stone-500 dark:text-stone-400 leading-relaxed">Already have a Markdown file to show as one page? Use the <a href="https://docsify-this.net" class="tlink underline underline-offset-2">Docsify-This Web Page Builder</a>.</p>
   </div>
 
   <div class="jumpstart-preview">
@@ -1206,7 +1207,7 @@ function makeReadme(course, pages) {
   var link = docsifyThisLink(course, pages, basePath);
   var readme = '# ' + course.title + '\n\n' +
     (course.kind === 'guide' ? 'A guide' : 'A course site') +
-    ' made with Docsify Course and Guide Jumpstart, shown by [Docsify-This](https://docsify-this.net).\n\n' +
+    ' made with Docsify Guide and Course Jumpstart, shown by [Docsify-This](https://docsify-this.net).\n\n' +
     '## View it\n\n' +
     '1. Put these files in a public GitHub or Codeberg repo.\n' +
     '2. Open the ' + course.kind + ' with Docsify-This: [' + course.title + '](' + link + ')\n';
@@ -1297,7 +1298,7 @@ function buildKitZip(zip) {
       if (path === 'docs/assets/css/custom.css') {
         return fetchFile(kitRoot + path, true).then(function (css) {
           var added = kitCustomCSS(course);
-          zip.file(path, added ? css.trimEnd() + '\n\n/* Added by Docsify Course and Guide Jumpstart */\n' + added : css);
+          zip.file(path, added ? css.trimEnd() + '\n\n/* Added by Docsify Guide and Course Jumpstart */\n' + added : css);
         });
       }
       return fetchFile(kitRoot + path, false).then(function (data) {
