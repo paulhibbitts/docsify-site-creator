@@ -356,9 +356,18 @@ Putting It into Practice
       </fieldset>
       </div>
 
+      <!-- Keep My Place: a link on the home page back to the last page read (the kits' and Docsify-This's plugin) -->
+      <fieldset id="continue-fieldset">
+        <legend>Continue reading link</legend>
+        <label class="flex items-center gap-[7px] text-[15px] cursor-pointer mb-2"><input type="checkbox" id="keep-my-place" checked> On the home page, a link back to the last page read</label>
+        <label class="block text-[14px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="keep-my-place-label">Its wording <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
+        <input type="text" id="keep-my-place-label" aria-describedby="continue-help" class="field-input" placeholder="Continue reading">
+        <span class="block text-[13px] text-stone-500 dark:text-stone-400 mt-1" id="continue-help">Such as "Pick up where you left off".</span>
+      </fieldset>
+
       <!-- options most people can skip, folded away -->
       <details id="more-options" class="more-options">
-        <summary>More options <span class="font-normal text-[14px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">licence, Learning Objectives, other pages, continue reading link, custom CSS and favicon</span></span></summary>
+        <summary>More options <span class="font-normal text-[14px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">licence, Learning Objectives, other pages, custom CSS and favicon</span></span></summary>
         <div class="mt-4">
       <fieldset id="license-fieldset">
         <legend>Licence</legend>
@@ -411,14 +420,6 @@ Putting It into Practice
       <input type="hidden" id="link-colour" value="#0374b5">
       <input type="hidden" id="theme-colour" value="#0374b5">
 
-      <!-- Keep My Place: a link on the home page back to the last page read (the kits' and Docsify-This's plugin) -->
-      <fieldset id="continue-fieldset">
-        <legend>Continue reading link</legend>
-        <label class="flex items-center gap-[7px] text-[15px] cursor-pointer mb-2"><input type="checkbox" id="keep-my-place" checked> On the home page, a link back to the last page read</label>
-        <label class="block text-[14px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="keep-my-place-label">Its wording <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
-        <input type="text" id="keep-my-place-label" aria-describedby="continue-help" class="field-input" placeholder="Continue reading">
-        <span class="block text-[13px] text-stone-500 dark:text-stone-400 mt-1" id="continue-help">Such as "Pick up where you left off".</span>
-      </fieldset>
 
       <input type="hidden" id="colour-scheme" value="auto">   <!-- set by the Auto | Light | Dark switch on the preview -->
 
@@ -2204,8 +2205,8 @@ function showFieldsFor(kind) {
   ['objectives-fieldset', 'guide-pages-fieldset'].forEach(function (id) {
     document.getElementById(id).hidden = !isGuide;
   });
-  document.getElementById('more-options-list').textContent = isGuide ? 'licence, Learning Objectives, other pages, continue reading link, custom CSS and favicon' :
-    'licence, other pages, LMS links, continue reading link, custom CSS and favicon';
+  document.getElementById('more-options-list').textContent = isGuide ? 'licence, Learning Objectives, other pages, custom CSS and favicon' :
+    'licence, other pages, LMS links, custom CSS and favicon';
   document.getElementById('guide-fields').hidden = !isGuide;
   document.getElementById('keep-my-place-label').placeholder = isGuide ? 'Continue reading' : 'Continue where you left off';
   document.getElementById('continue-help').textContent = isGuide ? 'Such as "Pick up where you left off".' : 'Such as "Last module viewed".';
