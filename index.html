@@ -59,6 +59,8 @@
     .jumpstart-preview { grid-area: preview; position: sticky; top: 10.5rem; }
     .jumpstart-preview iframe { height: calc(100vh - 19.5rem); min-height: 400px; }
   }
+  /* anything hidden stays hidden, even with a layout class such as flex (the course folder choice, for guides) */
+  [hidden] { display: none !important; }
   /* the course / guide cards: the chosen one gets a green border and a check mark */
   .kind-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
   .kind-card { position: relative; display: flex; flex-direction: column; gap: 0.25rem; padding: 0.75rem 0.85rem 0.85rem;
@@ -376,8 +378,8 @@ Putting It into Practice
     <h2 class="text-[17px] font-semibold mb-1">Looks right? Download it</h2>
     <p class="text-[15px] text-stone-500 dark:text-stone-400 mb-4">Choose where it's going. Either way, every page is a Markdown file you can edit with any text editor.</p>
     <div class="flex flex-col gap-2 mb-4">
-      <label class="flex items-start gap-[7px] text-[15px] cursor-pointer"><input type="radio" name="destination" value="docsify-this" class="mt-[5px]" checked> <span><strong class="font-medium">Docsify-This</strong> <span class="block text-[13px] text-stone-500 dark:text-stone-400">Just the pages, for a GitHub or Codeberg repo</span></span></label>
-      <label class="flex items-start gap-[7px] text-[15px] cursor-pointer"><input type="radio" name="destination" value="kit" class="mt-[5px]"> <span><strong class="font-medium" id="kit-option-name">Docsify Starter Kit</strong> <span class="block text-[13px] text-stone-500 dark:text-stone-400">The whole kit with your pages in its <code>docs/</code> folder</span></span></label>
+      <label class="flex items-start gap-[7px] text-[15px] cursor-pointer"><input type="radio" name="destination" value="docsify-this" class="mt-[5px]" checked> <span><strong class="font-medium">Docsify-This</strong> <span class="block text-[13px] text-stone-500 dark:text-stone-400">Just your Markdown files in a GitHub or Codeberg repo – nothing else to manage</span></span></label>
+      <label class="flex items-start gap-[7px] text-[15px] cursor-pointer"><input type="radio" name="destination" value="kit" class="mt-[5px]"> <span><strong class="font-medium" id="kit-option-name">Docsify Starter Kit</strong> <span class="block text-[13px] text-stone-500 dark:text-stone-400">Your own complete site on GitHub Pages, with its look under your control – your pages go in its <code>docs/</code> folder</span></span></label>
       <label class="flex items-start gap-[7px] text-[15px] cursor-pointer" id="courses-folder-option"><input type="radio" name="destination" value="courses-folder" class="mt-[5px]"> <span><strong class="font-medium">A course folder for a Courses site</strong> <span class="block text-[13px] text-stone-500 dark:text-stone-400">Just this course, to add to a site made from the Docsify Open Courses Starter Kit or the Docsify-This Courses Site template</span></span></label>
     </div>
     <div id="repo-field" class="mb-4">
