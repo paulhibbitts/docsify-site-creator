@@ -714,8 +714,11 @@ function makeCoursePages(course) {
     (modules[1] ? '## ' + modules[1].name + '\n' : '') + 'Let your students know what to read or prepare for next week.\n';
 
   if (has('welcome')) {
+    // then a course policy, folded away (as real course sites do), for the policies to add
     pages['course-welcome.md'] = '# Welcome to ' + course.title + '\n\n' +
-      (course.description ? course.description + '\n\n' : '') + 'Welcome your students here – a sentence or two about the course and how to get started.\n';
+      (course.description ? course.description + '\n\n' : '') + 'Welcome your students here – a sentence or two about the course and how to get started.\n\n' +
+      '## Course Policies\n\n<details>\n<summary>Use of generative AI tools</summary>\n\n' +
+      'Describe when students may use AI tools such as ChatGPT, and how to say when they have.\n\n</details>\n';
   }
 
   modules.forEach(function (module, index) {
@@ -761,7 +764,8 @@ function makeCoursePages(course) {
       '## Getting Help\n* Add links to support, such as the library, tutoring or tech help\n';
   }
   if (has('contact')) {
-    pages['contact.md'] = '# Contact\n\n## Course Instructor\nYour name  \nyour.email@example.edu\n\nOffice hours:  \nAdd your days and times\n';
+    pages['contact.md'] = '# Contact\n\n## Course Instructor\nYour name  \nyour.email@example.edu\n\nOffice hours:  \nAdd your days and times\n\n' +
+      '## Teaching Assistants\nAdd each TA\'s name, email and office hours\n';
   }
 
   // the navbar: the other pages chosen
