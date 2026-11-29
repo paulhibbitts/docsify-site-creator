@@ -360,7 +360,7 @@ Putting It into Practice
 
       <!-- options most people can skip, folded away -->
       <details id="more-options" class="more-options">
-        <summary>More options <span class="font-normal text-[14px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">licence, Learning Objectives and custom CSS</span></span></summary>
+        <summary>More options <span class="font-normal text-[14px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">licence, Learning Objectives, custom CSS and favicon</span></span></summary>
         <div class="mt-4">
       <fieldset id="license-fieldset">
         <legend>Licence</legend>
@@ -408,6 +408,19 @@ Putting It into Practice
         <label class="block text-[14px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="custom-css">Your own styles for the whole course</label>
         <textarea id="custom-css" aria-describedby="css-help" rows="5" spellcheck="false" class="field-input font-mono !text-[13px]" placeholder=".markdown-section h1 { font-family: Georgia, serif; }"></textarea>
         <span class="block text-[13px] text-stone-500 dark:text-stone-400 mt-1" id="css-help">Saved as <code>custom.css</code> – for Docsify-This, its link gets <code>loadCSS=custom.css</code>. For link and theme colours, use "Try a colour" above the preview.</span>
+      </fieldset>
+
+      <!-- an optional favicon (the browser tab's icon): made into a PNG in the browser, and kept with the form -->
+      <fieldset>
+        <legend>Favicon <span class="font-normal text-[14px] text-stone-500 dark:text-stone-400">(optional)</span></legend>
+        <label class="block text-[14px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="favicon-file">Your own icon for the browser tab</label>
+        <div class="flex items-center gap-3 flex-wrap">
+          <input type="file" id="favicon-file" accept="image/*" aria-describedby="favicon-help" class="text-[14px]">
+          <img id="favicon-preview" alt="Your favicon" width="32" height="32" class="rounded" hidden>
+          <button type="button" id="favicon-remove" class="text-[13px] underline text-stone-600 dark:text-stone-300" hidden>Remove</button>
+        </div>
+        <input type="hidden" id="favicon-data" value="">
+        <span class="block text-[13px] text-stone-500 dark:text-stone-400 mt-1" id="favicon-help">A square image, such as your logo, works best. Without one, the default Docsify icon is used.</span>
       </fieldset>
         </div>
       </details>
@@ -579,6 +592,7 @@ function readForm() {
     pages: checkedValues('pages'),
     lms: readLmsLinks(),
     customCSS: document.getElementById('custom-css').value.trim(),
+    favicon: document.getElementById('favicon-data').value,   // a PNG as a data: address, or '' for none
     // null when the kit's own colours are kept
     colours: document.getElementById('own-colours').checked ? {
       link: colourValue('link-colour', '#0374b5'),
@@ -928,10 +942,16 @@ function makeFileList(course, pages) {
     if (course.customCSS || course.colours) {
       lines.push('  assets/css/custom.css <span class="dim">the kit’s, with your ' + (course.customCSS ? 'CSS' : 'colours') + ' added</span>');
     }
+    if (course.favicon) {
+      lines.push('  assets/favicon/favicon.png <span class="dim">your favicon</span>');
+    }
     lines.push('README.md, LICENSE <span class="dim">from the kit</span>');
   } else {
     if (course.customCSS) {
       lines.push('custom.css <span class="dim">your CSS</span>');
+    }
+    if (course.favicon) {
+      lines.push('images/favicon.png <span class="dim">your favicon</span>');
     }
     lines.push(kits[course.kind].images[0] + ', images/credits.txt <span class="dim">the ' + kits[course.kind].imageName + ' and its credit</span>');
     lines.push('README.md <span class="dim">with the Docsify-This link for the site' + docsifyThisSettingsNote(course) + '</span>');
@@ -947,6 +967,9 @@ function docsifyThisSettingsNote(course) {
   }
   if (course.customCSS) {
     settings.push('loadCSS=custom.css');
+  }
+  if (course.favicon) {
+    settings.push('loadFavicon=images/favicon.png');
   }
   return settings.length ? ', including ' + settings.join(', ') : '';
 }
@@ -1156,7 +1179,12 @@ function makeFramedPage() {
     html = html.slice(0, linkEnd) + style + html.slice(linkEnd);
   }
 
-  // 5. the stylesheets, in light or dark as chosen with the preview's switch
+  // 5. the course's own favicon, if it has one, in place of the kit's
+  if (course.favicon) {
+    html = html.replace(kitAddress + 'assets/favicon/favicon.png', course.favicon);
+  }
+
+  // 6. the stylesheets, in light or dark as chosen with the preview's switch
   return inlineStylesheets(html, kit);
 }
 
@@ -1383,6 +1411,9 @@ function docsifyThisLink(course, pages, basePath) {
   if (course.customCSS) {
     link += '&loadCSS=custom.css';
   }
+  if (course.favicon) {
+    link += '&loadFavicon=images/favicon.png';
+  }
   return link;
 }
 
@@ -1436,8 +1467,17 @@ function buildDocsifyThisZip(zip) {
   if (course.customCSS) {
     zip.file('custom.css', course.customCSS + '\n');
   }
+  addFavicon(zip, 'images/favicon.png');
   zip.file('README.md', makeReadme(course, pages));
   return addPhotos(zip, '');
+}
+
+// Adds the course's own favicon (if it has one) to the zip at the given path
+function addFavicon(zip, path) {
+  if (course.favicon) {
+    // the data: address is "data:image/png;base64,…" – the part after the comma is the PNG
+    zip.file(path, course.favicon.split(',')[1], { base64: true });
+  }
 }
 
 // Adds the sample photo (from this folder) and its credit to the zip, in the given folder ('' or 'docs/')
@@ -1499,6 +1539,7 @@ function buildKitZip(zip) {
     Object.keys(pages).forEach(function (name) {
       zip.file('docs/' + name, pages[name]);
     });
+    addFavicon(zip, 'docs/assets/favicon/favicon.png');   // replaces the kit's
     return addPhotos(zip, 'docs/');
   });
 }
@@ -1684,6 +1725,7 @@ var savedFormKey = 'docsify-course-and-guide-jumpstart';
 // its group and value (such as "kind:guide" or "pages:schedule")
 function savedFields() {
   return [].slice.call(document.querySelectorAll('#course-form input, #course-form select, #course-form textarea, #download-card input'))
+    .filter(function (field) { return field.type !== 'file'; })   // a file field can't be filled back in
     .map(function (field) {
       var group = field.name || (field.parentNode.parentNode && field.parentNode.parentNode.id) || '';
       var key = field.id || (group + ':' + field.value);
@@ -1741,6 +1783,64 @@ document.getElementById('start-over').addEventListener('click', function () {
   window.location.reload();
 });
 
+// ---- the favicon ----
+// The chosen image is drawn onto a 128px square (centred, keeping its shape) and kept as a PNG, so any image
+// works and the download always has a favicon.png
+var faviconSize = 128;
+var faviconHelp = document.getElementById('favicon-help').textContent;   // shown again after a file that couldn't be read
+
+function makeFavicon(file) {
+  return new Promise(function (resolve, reject) {
+    var image = new Image();
+    image.onload = function () {
+      var width = image.naturalWidth || faviconSize;    // an SVG may have no size of its own
+      var height = image.naturalHeight || faviconSize;
+      var scale = faviconSize / Math.max(width, height);
+      var canvas = document.createElement('canvas');
+      canvas.width = canvas.height = faviconSize;
+      canvas.getContext('2d').drawImage(image, (faviconSize - width * scale) / 2, (faviconSize - height * scale) / 2, width * scale, height * scale);
+      URL.revokeObjectURL(image.src);
+      resolve(canvas.toDataURL('image/png'));
+    };
+    image.onerror = function () {
+      URL.revokeObjectURL(image.src);
+      reject(new Error('not an image'));
+    };
+    image.src = URL.createObjectURL(file);
+  });
+}
+
+// Shows the chosen favicon (and its Remove button), or nothing
+function showFavicon() {
+  var data = document.getElementById('favicon-data').value;
+  var preview = document.getElementById('favicon-preview');
+  preview.hidden = !data;
+  document.getElementById('favicon-remove').hidden = !data;
+  if (data) preview.src = data;
+}
+
+document.getElementById('favicon-file').addEventListener('change', function () {
+  var input = this;
+  var help = document.getElementById('favicon-help');
+  if (!input.files[0]) return;
+  makeFavicon(input.files[0]).then(function (data) {
+    document.getElementById('favicon-data').value = data;
+    help.textContent = faviconHelp;
+    showFavicon();
+    update();
+  }).catch(function () {
+    help.textContent = 'That file couldn\'t be read as an image – try a PNG, JPG or SVG.';
+  });
+});
+
+document.getElementById('favicon-remove').addEventListener('click', function () {
+  document.getElementById('favicon-data').value = '';
+  document.getElementById('favicon-file').value = '';
+  document.getElementById('favicon-help').textContent = faviconHelp;
+  showFavicon();
+  update();
+});
+
 // ---- any change to the form ----
 
 // The example titles, swapped when switching between a course and a guide (unless changed)
@@ -1757,8 +1857,8 @@ function showFieldsFor(kind) {
   ['objectives-fieldset'].forEach(function (id) {
     document.getElementById(id).hidden = !isGuide;
   });
-  document.getElementById('more-options-list').textContent = isGuide ? 'licence, Learning Objectives and custom CSS' :
-    'licence, other pages, LMS links and custom CSS';
+  document.getElementById('more-options-list').textContent = isGuide ? 'licence, Learning Objectives, custom CSS and favicon' :
+    'licence, other pages, LMS links, custom CSS and favicon';
   document.getElementById('guide-fields').hidden = !isGuide;
   document.getElementById('title-label').textContent = isGuide ? 'Guide title' : 'Course name';
   document.getElementById('description').placeholder = isGuide ? 'Shown below the cover on the home page' : 'Shown on the Course Welcome page';
@@ -1827,6 +1927,7 @@ document.getElementById('download-card').addEventListener('change', function () 
 });
 
 restoreForm();
+showFavicon();
 update();
 </script>
 </body>

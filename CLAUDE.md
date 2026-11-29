@@ -40,6 +40,7 @@ The kits stay unchanged, so these are kept here. If a kit changes one of them, c
 | `var footer = false;` in `docs/index.html` | ✓ | ✓ | Switches it to `true` when there's a licence |
 | `docsify@5/dist/docsify.min.js` script tag | ✓ | ✓ | The preview adds its settings just before it |
 | `assets/css/custom.css` link | ✓ | ✓ | Colours and custom CSS go into that file; the preview adds them right after the link |
+| `assets/favicon/favicon.png` link | ✓ | ✓ | A favicon chosen in More options replaces that file (the preview swaps the link) |
 
 The kits' sample images (outside `assets/`) are all left out of the zips. The sample photos come from this
 folder's `images/` instead – `pencils-banner.jpg` for courses (Lucas George Wendt on Unsplash) and

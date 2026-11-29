@@ -114,7 +114,8 @@ function kitDifferences(kit, html) {
     [kit.nameLine, 'the site name line ' + kit.nameLine],
     ['var footer = false;', 'var footer = false;'],
     ['docsify@5/dist/docsify.min.js', 'the docsify@5/dist/docsify.min.js script'],
-    ['assets/css/custom.css', 'the assets/css/custom.css link']
+    ['assets/css/custom.css', 'the assets/css/custom.css link'],
+    ['assets/favicon/favicon.png', 'the assets/favicon/favicon.png link']
   ];
   var differences = needed.filter(function (item) {
     return html.indexOf(item[0]) === -1;
