@@ -852,6 +852,20 @@ function addFolderToLinks(text, folder) {
   });
 }
 
+// How to add a page after the download, for a README: for a guide, a page or a section; for a course, a week (or
+// module or unit). $linkStart: what the course's links start with, such as 'my-course/' in a Courses site ('' if none)
+function addingLaterNote(course, linkStart) {
+  if (course.kind === 'guide') {
+    return 'To add a page later, add its Markdown file to its section\'s folder, then a line for it in `_sidebar.md`. ' +
+      'A new section is a new folder with its own `README.md`, a card on the cover (`home.md`) and its lines in `_sidebar.md`.\n';
+  }
+  var unit = course.unit.toLowerCase();
+  var last = 'module-' + String(course.count).padStart(2, '0') + '.md';
+  var next = 'module-' + String(course.count + 1).padStart(2, '0') + '.md';
+  return 'To add a ' + unit + ' later, copy the last ' + unit + '\'s file (such as `' + last + '` to `' + next + '`), change its heading and dates, ' +
+    'then add a line for it in `_sidebar.md` and `schedule.md`' + (linkStart ? ' (its link starts with `' + linkStart + '`)' : '') + '.\n';
+}
+
 // The course folder's README: how to add it to a Courses site, with the card for its Courses page
 function makeCourseFolderReadme(course) {
   var folder = slugify(course.title);
@@ -871,7 +885,7 @@ function makeCourseFolderReadme(course) {
     'The licence line at the bottom of each page is the site\'s own, in its `_footer.md`.' +
     // colours and custom CSS are the whole site's too, so they're not in the folder
     (course.colours || course.customCSS ? ' So are its colours and custom CSS – for the Starter Kit in `assets/css/custom.css`, for the Docsify-This template in its Docsify-This link\'s settings.' : '') +
-    '\n\n' +
+    '\n\n' + addingLaterNote(course, folder + '/') + '\n' +
     'The banner photo (`' + bannerImage + '`) is a sample to replace with your own – ' + photoCredits[bannerImage] + '\n';
 }
 
@@ -1384,9 +1398,10 @@ function makeReadme(course, pages) {
   var photoNote = 'The ' + currentKit().imageName + ' (`' + photo + '`) is a sample to replace with your own – ' + photoCredits[photo] + '\n';
   if (course.kind === 'guide') {
     readme += 'Each page is a Markdown file. `home.md` is the cover, and each section has a folder with `README.md` (its overview) and a file per page. ' +
-      'The sidebar is `_sidebar.md`.\n';
+      'The sidebar is `_sidebar.md`.\n\n' + addingLaterNote(course, '');
   } else {
-    readme += 'Each page is a Markdown file, such as `home.md` and `module-01.md`. The sidebar is `_sidebar.md` and the navbar `_navbar.md`.\n';
+    readme += 'Each page is a Markdown file, such as `home.md` and `module-01.md`. The sidebar is `_sidebar.md` and the navbar `_navbar.md`.\n\n' +
+      addingLaterNote(course, '');
   }
   readme += '\n' + photoNote;
   return readme;
