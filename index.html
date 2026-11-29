@@ -509,6 +509,15 @@ function dateRange(start, weekNumber) {
   return range + last.getUTCDate();
 }
 
+// A week's example due date, as a badge's text: the week's fifth day, such as "Due Fri Jan 8"
+// ("Due date" when there's no first day)
+var dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+function dueDate(start, weekNumber) {
+  if (!start) return 'Due date';
+  var due = new Date(start.getTime() + ((weekNumber - 1) * 7 + 4) * 86400000);
+  return 'Due ' + dayNames[due.getUTCDay()] + ' ' + monthNames[due.getUTCMonth()] + ' ' + due.getUTCDate();
+}
+
 // The form's answers, tidied up
 function readForm() {
   var kind = document.querySelector('input[name="kind"]:checked').value;
@@ -593,11 +602,15 @@ function makeCoursePages(course) {
   }
   pages['_sidebar.md'] = sidebar;
 
-  // the home page: the kit's "What's Happening This Week" box, with example reminders and reading
-  // (## headings under the # title, so screen readers hear a tidy outline)
+  // the home page: the kit's "What's Happening This Week" box, with an example reminder (with a due-date badge),
+  // reading and, when there's a Quizzes link, a button to it (## headings under the # title, so screen readers
+  // hear a tidy outline)
+  var quizLink = course.lms.filter(function (link) { return link[1] === 'fa6-solid/circle-check'; })[0];
   pages['home.md'] = '<blockquote class="announcement">\n\n# What’s Happening This Week\n\n' +
-    '## Important Reminders\n* Add this week\'s reminders, such as a due date\n\n' +
-    '## Required Reading\n* List this week\'s required reading\n\n</blockquote>\n\n# Looking Ahead to Next Week\n' +
+    '## Important Reminders\n* Add a reminder, such as an assignment <span class=\'badge\'>' + dueDate(course.start, 1) + '</span>\n\n' +
+    '## Required Reading\n* List this week\'s required reading\n\n' +
+    (quizLink ? '[Take this week\'s quiz](' + quizLink[2] + ' \':class=button\')\n\n' : '') +
+    '</blockquote>\n\n# Looking Ahead to Next Week\n' +
     (modules[1] ? '## ' + modules[1].name + '\n' : '') + 'Let your students know what to read or prepare for next week.\n';
 
   if (has('welcome')) {
@@ -605,18 +618,26 @@ function makeCoursePages(course) {
       (course.description ? course.description + '\n\n' : '') + 'Welcome your students here – a sentence or two about the course and how to get started.\n';
   }
 
-  modules.forEach(function (module) {
+  modules.forEach(function (module, index) {
     var text = '![Image Description](' + bannerImage + ' \':class=banner-image\')\n\n# ' + module.name + '\n';
     course.sections.forEach(function (section) {
       text += '\n## ' + section + '\n' + sectionHints[section].replace('this week', 'this ' + course.unit.toLowerCase()) + '\n';
+      // an example assignment with a due-date badge, as in the Open Course Starter Kit
+      if (section === 'Activities') {
+        text += '* Add an assignment <span class=\'badge\'>' + dueDate(course.start, index + 1) + '</span>\n';
+      }
     });
     pages[module.file] = text;
   });
 
   if (has('schedule')) {
+    // each week with two example items, in the kit's form: an icon, the item, and a due-date badge for an assignment
     var schedule = '# Schedule\n';
-    modules.forEach(function (module) {
-      schedule += '\n## :fas fa-calendar fa-pull-left: [' + module.name + '](' + module.file.replace('.md', '') + ')\n';
+    var unitWord = course.unit.toLowerCase();
+    modules.forEach(function (module, index) {
+      schedule += '\n## :fas fa-calendar fa-pull-left: [' + module.name + '](' + module.file.replace('.md', '') + ')\n' +
+        ':fas fa-desktop fa-fw: This ' + unitWord + '\'s slides  \n' +
+        ':fas fa-keyboard fa-fw: An assignment <span class=\'badge\'>' + dueDate(course.start, index + 1) + '</span>\n';
     });
     pages['schedule.md'] = schedule;
   }
