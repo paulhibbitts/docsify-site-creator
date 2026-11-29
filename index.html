@@ -1554,6 +1554,13 @@ function showDownloadDetails() {
   document.getElementById('repo-help').textContent = course.destination === 'kit' ?
     'The repo the files will go in, so the steps below can link straight to its upload page and ' + (onGitHub ? 'Pages settings' : 'site') + '. You can also fill it in later.' :
     'The repo the files will go in, so the Docsify-This link in the README is ready to use and the steps below link straight to its upload page. You can also fill it in later.';
+  // an address that isn't a GitHub or Codeberg repo's (a typo, another site) is left out, so say so
+  var typed = document.getElementById('repo').value.trim();
+  if (typed && !repoParts(typed)) {
+    document.getElementById('repo-help').textContent = 'That doesn\'t look like a GitHub or Codeberg repo address, such as ' +
+      (onGitHub ? 'https://github.com/' : 'https://codeberg.org/') + 'your-name/' + slugify(course.title) +
+      ' – the steps and README will use YOUR-NAME and YOUR-REPO instead.';
+  }
 }
 
 // A repo's address → where Docsify-This reads its files (null if it isn't a GitHub or Codeberg repo)
@@ -1570,7 +1577,8 @@ function repoBasePath(address) {
 // Only the letters, numbers, - _ and . that the two sites allow in names are accepted, so the owner and name can
 // go into the steps' links and the README as they are.
 function repoParts(address) {
-  var found = address.match(/^https?:\/\/(github\.com|codeberg\.org)\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)(?:[\/#?]|$)/);
+  // (with or without https:// and www. in front, as an address is sometimes pasted)
+  var found = address.match(/^(?:https?:\/\/)?(?:www\.)?(github\.com|codeberg\.org)\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)(?:[\/#?]|$)/);
   if (!found) return null;
   return { site: found[1] === 'github.com' ? 'github' : 'codeberg', owner: found[2], name: found[3].replace(/\.git$/, '') };
 }
