@@ -55,9 +55,9 @@
     }
     .jumpstart-intro { grid-area: intro; }
     .jumpstart-form { grid-area: form; }
-    /* below the sticky header (about 9.5rem tall), and short enough to fit the window */
-    .jumpstart-preview { grid-area: preview; position: sticky; top: 10.5rem; }
-    .jumpstart-preview iframe { height: calc(100vh - 19.5rem); min-height: 400px; }
+    /* below the sticky header (--header-height, set by the script), and short enough to fit the window */
+    .jumpstart-preview { grid-area: preview; position: sticky; top: calc(var(--header-height) + 1rem); }
+    .jumpstart-preview iframe { height: calc(100vh - var(--header-height) - 15rem); min-height: 400px; }
   }
   /* anything hidden stays hidden, even with a layout class such as flex (the course folder choice, for guides) */
   [hidden] { display: none !important; }
@@ -168,7 +168,11 @@
   /* the link from the preview to the download, and where it lands (below the sticky header) */
   .download-jump { margin-left: 0.4rem; font-weight: 600; color: #285e37; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
   @media (prefers-color-scheme: dark) { .download-jump { color: #8fd29e; } }
-  #download-card { scroll-margin-top: 10.5rem; }
+  #download-card { scroll-margin-top: calc(var(--header-height) + 1rem); }
+  /* the header's height (about 9.5rem, less once scrolled); the script keeps it up to date */
+  :root { --header-height: 9.5rem; }
+  /* once the page is scrolled, the sticky header hides its description, leaving more room for the form and preview */
+  @media (min-width: 768px) { .header-scrolled .header-description { display: none; } }
   .checks-stacked { flex-direction: column; gap: 0.4rem; }   /* one choice per line */
   .checks label { display: inline-flex; align-items: center; gap: 7px; font-size: 15px; cursor: pointer; }
   /* the preview panel, as in the converters */
@@ -193,7 +197,7 @@
         <div class="w-11 h-11 rounded-[10px] flex items-center justify-center shrink-0 bg-sky-100 dark:bg-sky-900 text-sky-700 dark:text-sky-400" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div>
         <div>
           <h1 class="text-2xl font-bold tracking-tight">Docsify Site Creator <span class="inline-block text-[11px] leading-[1.3] font-semibold px-[7px] py-[3px] rounded-full bg-sky-100 dark:bg-sky-900 text-sky-700 dark:text-sky-400 align-middle ml-1 tracking-[0.02em]">v0.9.0 Beta</span></h1>
-          <div class="text-[14px] text-stone-500 dark:text-stone-400 mt-0.5">Answer a few questions and get a guide, textbook or course as Markdown files, laid out and ready for your own content, no web server required.</div>
+          <div class="header-description text-[14px] text-stone-500 dark:text-stone-400 mt-0.5">Answer a few questions and get a guide, textbook or course as Markdown files, laid out and ready for your own content, no web server required.</div>
         </div>
       </div>
     </div>
@@ -207,11 +211,7 @@
        on narrower screens the introduction, then the preview, then the form -->
   <div class="jumpstart-layout">
   <div class="jumpstart-intro max-w-[68ch] mx-auto mb-5">
-    <p class="text-[16px] text-stone-500 dark:text-stone-400 mb-1 leading-relaxed"><strong>Works with:</strong></p>
-    <ul class="text-[16px] text-stone-500 dark:text-stone-400 mb-2 leading-relaxed list-disc pl-5 space-y-0.5">
-      <li><strong><a href="https://docsify-this.net" class="tlink underline underline-offset-2">Docsify-This</a>:</strong> put the pages in a GitHub or Codeberg repo, with nothing to install</li>
-      <li><strong>Docsify Starter Kits:</strong> a complete <a href="https://github.com/hibbitts-design/docsify-open-publishing-starter-kit" class="tlink underline underline-offset-2">Open Publishing</a> or <a href="https://github.com/hibbitts-design/docsify-open-course-starter-kit" class="tlink underline underline-offset-2">Open Course</a> Starter Kit site</li>
-    </ul>
+    <p class="text-[16px] text-stone-500 dark:text-stone-400 mb-2 leading-relaxed"><strong>Works with</strong> <a href="https://docsify-this.net" class="tlink underline underline-offset-2">Docsify-This</a> and the Docsify <a href="https://github.com/hibbitts-design/docsify-open-publishing-starter-kit" class="tlink underline underline-offset-2">Open Publishing</a> and <a href="https://github.com/hibbitts-design/docsify-open-course-starter-kit" class="tlink underline underline-offset-2">Open Course</a> Starter Kits.</p>
     <p class="text-[14px] text-stone-500 dark:text-stone-400 leading-relaxed">Already have a Markdown file to show as one page? Use the <a href="https://docsify-this.net" class="tlink underline underline-offset-2">Docsify-This Web Page Builder</a>.</p>
   </div>
 
@@ -1709,6 +1709,34 @@ document.getElementById('skip-preview').addEventListener('click', function (even
   event.preventDefault();
   document.querySelector('input[name="kind"]:checked').focus();
 });
+
+// ---- the header ----
+// Once the page is scrolled a little, the header hides its description (on wider screens, where it stays at the
+// top). It comes back only near the very top, so it doesn't flicker on and off while scrolling.
+var header = document.querySelector('header');
+
+// Keeps --header-height (used by the preview beside the form) the same as the header's height
+function updateHeaderHeight() {
+  document.documentElement.style.setProperty('--header-height', header.offsetHeight + 'px');
+}
+
+// Hides or shows the description, depending on how far the page is scrolled
+function updateHeader() {
+  var scrolled = document.documentElement.classList.contains('header-scrolled');
+  if (!scrolled && window.scrollY > 80) {
+    document.documentElement.classList.add('header-scrolled');
+    updateHeaderHeight();
+  } else if (scrolled && window.scrollY < 10) {
+    document.documentElement.classList.remove('header-scrolled');
+    updateHeaderHeight();
+  }
+}
+
+window.addEventListener('scroll', updateHeader, { passive: true });
+window.addEventListener('resize', updateHeaderHeight);
+window.addEventListener('load', updateHeader);   // a reload can open the page part-way down
+updateHeader();
+updateHeaderHeight();
 
 // ---- remembering the form in this browser ----
 // Every field is saved (in localStorage) after each change and filled back in next time. If the browser
