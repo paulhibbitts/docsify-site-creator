@@ -150,12 +150,15 @@
     color: #57534e; cursor: pointer; }
   .view-tab[aria-pressed="true"] { background: #ecf5ee; border-color: #b9dcc1; color: #285e37; font-weight: 600; }
   .view-tab-file { margin-left: auto; font-size: 12px; color: #5c5e5a; }
+  /* bigger pills on touch screens, easier to tap */
+  @media (pointer: coarse) { .view-tab { padding: 10px 16px; font-size: 0.85rem; } }
+  .markdown-note { margin: 0; padding: 0.6rem 0.75rem 0; font-size: 13px; color: #5c5e5a; }
   .markdown-view pre { flex: 1; margin: 0; padding: 0.75rem; overflow: auto; font-size: 13px; line-height: 1.55;
     white-space: pre-wrap; word-break: break-word; }
   @media (prefers-color-scheme: dark) {
     .markdown-view { background: #1e2023; color: #e8e6e3; }
     .view-tab { border-color: #57534e; color: #a8a29e; }
-    .view-tab-file { color: #a8a6a1; }
+    .view-tab-file, .markdown-note { color: #a8a6a1; }
     .view-tab[aria-pressed="true"] { background: #1a2e20; border-color: #2d5a38; color: #8fd29e; }
   }
   .checks-stacked { flex-direction: column; gap: 0.4rem; }   /* one choice per line */
@@ -243,6 +246,7 @@
           <iframe id="site-frame" title="Preview of the guide as a site" class="w-full h-[620px] rounded-lg border border-stone-200 dark:border-stone-700 bg-white"></iframe>
           <!-- the open page's Markdown, shown with the Site | Markdown switch -->
           <div id="markdown-view" class="markdown-view" hidden>
+            <p id="markdown-note" class="markdown-note" hidden>Markdown can include HTML, as this page does for its layout or badges.</p>
             <pre id="markdown-text" tabindex="0" aria-label="The open page's Markdown"></pre>
           </div>
           <!-- shown while the kit loads, so the first moments feel friendly rather than blank -->
@@ -1178,6 +1182,8 @@ function showMarkdown() {
   var file = openPageFile();
   fileName.textContent = file;
   document.getElementById('markdown-text').textContent = pages[file] || 'This page isn\'t one of the Markdown files in the download.';
+  // a page with some HTML in it (a cover's layout, a badge, a glossary entry's anchor) notes that Markdown allows it
+  document.getElementById('markdown-note').hidden = !/<[a-z][^>]*>/i.test(pages[file] || '');
 }
 
 ['view-site', 'view-markdown'].forEach(function (id) {
