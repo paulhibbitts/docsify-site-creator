@@ -126,6 +126,19 @@ function kitDifferences(kit, html) {
   if (!/<!--\s*<link[^>]*core-dark\.min\.css[^>]*>\s*-->/.test(html)) {
     differences.push('no longer has the commented Core Dark stylesheet');
   }
+  // Keep My Place (the Continue reading link): its script line and the comment above it, taken out when it's
+  // switched off, and where its wording goes – the kit's keepMyPlace label, or after its window.$docsify = { line
+  if (!/<script src="[^"]*docsify-keep-my-place\.js"><\/script>/.test(html)) {
+    differences.push('no longer has the Keep My Place script line');
+  }
+  if (!/<!-- Keep My Place Plugin[^\n]*-->/.test(html)) {
+    differences.push('no longer has the Keep My Place Plugin comment');
+  }
+  var hasLabel = /keepMyPlace:\s*\{\s*label:\s*'[^']*',/.test(html);
+  var hasSetting = /keepMyPlace:\s*\{/.test(html);
+  if (hasSetting ? !hasLabel : !/window\.\$docsify\s*=\s*\{[ \t]*\n/.test(html)) {
+    differences.push(hasSetting ? 'has a keepMyPlace setting without a label: \'…\', line' : 'no longer has the window.$docsify = { line');
+  }
   return differences;
 }
 

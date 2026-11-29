@@ -40,6 +40,8 @@ The kits stay unchanged, so these are kept here. If a kit changes one of them, c
 | `docsify@5/dist/docsify.min.js` script tag | ✓ | ✓ | The preview adds its settings just before it |
 | `assets/css/custom.css` link | ✓ | ✓ | Colours and custom CSS go into that file; the preview adds them right after the link |
 | `assets/favicon/favicon.png` link | ✓ | ✓ | A favicon chosen in More options replaces that file (the preview swaps the link) |
+| Keep My Place script line and its `<!-- Keep My Place Plugin … -->` comment | ✓ | ✓ | Both taken out when the Continue reading link is switched off |
+| `keepMyPlace: { label: '…', }` setting | ✓ | – | The Continue reading link's own wording replaces the label (the guide kit gets the setting after its `window.$docsify = {` line) |
 
 The kits' sample images (outside `assets/`) are all left out of the zips. Instead, the images are drawn in the
 browser in the site's colour: a guide's cover (`images/cover.jpg`) and each course week's banner (`images/module-01.jpg`
