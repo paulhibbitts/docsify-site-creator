@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Jumpstart check</title>
+<title>Site Creator check</title>
 <style>
   :root { --text: #1c1917; --muted: #57534e; --bg: #fafaf9; --pass: #2f6b3c; --fail: #b3261e; }
   @media (prefers-color-scheme: dark) {
@@ -22,19 +22,19 @@
 </head>
 <body>
 <main>
-  <h1>Jumpstart check</h1>
+  <h1>Site Creator check</h1>
   <p>Builds a course and a guide from fixed answers (and the course as a folder for a Courses site) and compares them with the copies in <code>tests/expected/</code>,
-    then checks that each Starter Kit still has the lines Jumpstart relies on (see CLAUDE.md). Open it from a
+    then checks that each Starter Kit still has the lines Site Creator relies on (see CLAUDE.md). Open it from a
     web server, such as <code>python3 -m http.server 8790</code> → http://localhost:8790/tests/check.html.</p>
   <ul id="results"><li>Checking…</li></ul>
   <p id="summary"></p>
 </main>
 
-<!-- Jumpstart itself, so the check uses its own code -->
+<!-- Site Creator itself, so the check uses its own code -->
 <iframe id="app" src="../index.html" hidden></iframe>
 
 <script>
-// The answers: Jumpstart's examples, with a fixed first day so the dates don't change with today's date
+// The answers: Site Creator's examples, with a fixed first day so the dates don't change with today's date
 var lmsExamples = [
   ['Calendar', 'fa6-solid/calendar', 'https://lms.example.edu/calendar'],
   ['Assignments', 'fa6-solid/pencil', 'https://lms.example.edu/assignments'],
@@ -139,7 +139,7 @@ document.getElementById('app').addEventListener('load', function () {
     try {
       made = app.makePages(answers[kind]);
     } catch (error) {
-      // Jumpstart's own script didn't run, or failed while making the pages
+      // Site Creator's own script didn't run, or failed while making the pages
       report('The example ' + kind + '\'s pages could be made', [String(error)]);
       return Promise.resolve();
     }
@@ -158,14 +158,14 @@ document.getElementById('app').addEventListener('load', function () {
       report('The example course as a folder for a Courses site is the same as before', pageDifferences(expected, made), 'course-folder.json', made);
     }));
 
-  // 2. each kit still has what Jumpstart relies on (the course kit's latest release, the guide kit's main)
+  // 2. each kit still has what Site Creator relies on (the course kit's latest release, the guide kit's main)
   Promise.all(pageChecks).then(function () {
     return Promise.all(['course', 'guide'].map(function (kind) {
       var kit = app.kits[kind];
       return app.loadKitVersion(kit).then(function () {
         return app.fetchFile(kit.address + 'index.html', true);
       }).then(function (html) {
-        report('The ' + kit.label + ' (' + kit.version + ') has the lines Jumpstart relies on', kitDifferences(kit, html));
+        report('The ' + kit.label + ' (' + kit.version + ') has the lines Site Creator relies on', kitDifferences(kit, html));
       }).catch(function (error) {
         report('The ' + kit.label + ' could be read', ['couldn\'t be read: ' + error]);
       });

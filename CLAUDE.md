@@ -1,4 +1,4 @@
-# Docsify Guide and Course Jumpstart
+# Docsify Site Creator
 
 A single web page (`index.html`) that asks a few questions, previews the result as a live Docsify site and downloads
 a course or guide as a zip – for Docsify-This, or as a complete Docsify Starter Kit. Everything runs in the browser:
@@ -32,9 +32,9 @@ replace the file in `tests/expected/`.
 ## What it relies on in each kit
 
 The kits stay unchanged, so these are kept here. If a kit changes one of them, change the `kits` list in
-`index.html` too – otherwise Jumpstart carries on without an error, but courses or guides lose the change.
+`index.html` too – otherwise Site Creator carries on without an error, but courses or guides lose the change.
 
-| In the kit | Course kit | Publishing kit | What Jumpstart does with it |
+| In the kit | Course kit | Publishing kit | What Site Creator does with it |
 |---|---|---|---|
 | Site name line in `docs/index.html` | `name: 'Docsify Open Course Starter Kit',` | `name: 'Open Education Essentials',` | Puts the course or guide name there |
 | `var footer = false;` in `docs/index.html` | ✓ | ✓ | Switches it to `true` when there's a licence |
