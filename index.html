@@ -433,7 +433,7 @@ Putting It into Practice
     <p class="text-[15px] text-stone-500 dark:text-stone-400 mb-4">Choose where it's going. Either way, every page is a Markdown file you can edit with any text editor.</p>
     <div class="flex flex-col gap-2 mb-4">
       <label class="flex items-start gap-[7px] text-[15px] cursor-pointer"><input type="radio" name="destination" value="docsify-this" class="mt-[5px]" checked> <span><strong class="font-medium">Docsify-This</strong> <span class="block text-[13px] text-stone-500 dark:text-stone-400">Just your Markdown files in a GitHub or Codeberg repo – nothing else to manage</span></span></label>
-      <label class="flex items-start gap-[7px] text-[15px] cursor-pointer"><input type="radio" name="destination" value="kit" class="mt-[5px]"> <span><strong class="font-medium" id="kit-option-name">Docsify Starter Kit</strong> <span class="block text-[13px] text-stone-500 dark:text-stone-400">Your own site on GitHub Pages, with its own web address (or your domain) and look</span></span></label>
+      <label class="flex items-start gap-[7px] text-[15px] cursor-pointer"><input type="radio" name="destination" value="kit" class="mt-[5px]"> <span><strong class="font-medium" id="kit-option-name">Docsify Starter Kit</strong> <span class="block text-[13px] text-stone-500 dark:text-stone-400">Your own site on GitHub Pages or Codeberg Pages, with its own web address (or your domain) and look</span></span></label>
     </div>
     <div id="repo-field" class="mb-4">
       <label class="block text-[14px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="repo">Your repo's address <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
@@ -1271,6 +1271,11 @@ function publishSteps(course) {
     (course.description ? '&description=' + encodeURIComponent(course.description) : '') + '&visibility=public';
   var newRepo = '<a href="' + newRepoAddress + '" target="_blank" rel="noopener">Create a new public repository</a> on GitHub – ' +
     'the link fills in its name, <code>' + slugify(course.title) + '</code>';
+  // the first step: GitHub, with Codeberg as the other choice – or just the one whose address was entered
+  var codebergRepo = repo && repo.site === 'codeberg';
+  var newRepoStep = codebergRepo ?
+    '<a href="https://codeberg.org/repo/create" target="_blank" rel="noopener">Create a new public repository</a> on Codeberg, named <code>' + repo.name + '</code>.' :
+    newRepo + (repo ? '.' : ' (or <a href="https://codeberg.org/repo/create" target="_blank" rel="noopener">on Codeberg</a>).');
   // with the repo's address, straight to its upload page (GitHub: upload, Codeberg: _upload)
   var uploadPage = repo ? 'Open <a href="' + repoPage(repo, (repo.site === 'github' ? 'upload' : '_upload') + '/main') +
     '" target="_blank" rel="noopener">your repository\'s upload page</a>' : 'In your new repository, choose <strong>Add file › Upload files</strong>';
@@ -1282,31 +1287,50 @@ function publishSteps(course) {
   // while the LMS links still point to the example course (example.edu), a reminder to change or clear them
   var exampleLms = course.kind === 'course' && course.lms.some(function (link) { return /example\.edu/.test(link[2]); });
   var lmsStep = 'Replace the example LMS links with your own course\'s (<strong>More options › LMS links in the sidebar</strong>), or clear them, before you share the link.';
+  var editStep = 'To change a page later, open its <code>.md</code> file' + (course.destination === 'kit' ? ' in the <code>docs</code> folder' : '') +
+    ', choose <strong>Edit</strong> (the pencil on GitHub), then <strong>Commit changes</strong> – the ' + thing + ' updates within a few minutes.';
+  if (course.destination === 'kit' && codebergRepo) {
+    // Codeberg Pages shows any branch's files, so the kit's docs folder needs nothing set up
+    var address = codebergPagesAddress(repo);
+    return [
+      newRepoStep,
+      upload + ', including the <code>docs</code> folder, then choose <strong>Commit changes</strong>.',
+      'There\'s nothing to set up: within a minute or two, Codeberg Pages shows your ' + thing + ' at <a href="' + address + '" target="_blank" rel="noopener">' + address + '</a>.',
+      ownPhoto,
+      exampleLms ? lmsStep : null,
+      editStep
+    ];
+  }
   if (course.destination === 'kit') {
     return [
-      newRepo + '.',
+      newRepoStep,
       upload + ', including the <code>docs</code> folder, then choose <strong>Commit changes</strong>.',
       'In the repository\'s ' + (repo && repo.site === 'github' ? '<a href="' + repoPage(repo, 'settings/pages') + '" target="_blank" rel="noopener"><strong>Settings › Pages</strong></a>' : '<strong>Settings › Pages</strong>') +
         ', choose <strong>Deploy from a branch</strong>, then <strong>main</strong> and ' +
         '<strong>/docs</strong>, and <strong>Save</strong>.',
       'After a minute or two, your ' + thing + '\'s web address appears at the top of <strong>Settings › Pages</strong>.',
+      // without a repo address, Codeberg too
+      repo ? null : 'On Codeberg, skip the Pages steps: there\'s nothing to set up, and your ' + thing + ' is at <code>https://YOUR-NAME.codeberg.page/YOUR-REPO/@main/docs/</code>.',
       ownPhoto,
       exampleLms ? lmsStep : null,
-      'To change a page later, open its <code>.md</code> file in the <code>docs</code> folder on GitHub, choose the pencil (<strong>Edit</strong>), ' +
-        'then <strong>Commit changes</strong>.'
+      editStep
     ];
   }
   return [
-    newRepo + ' (or <a href="https://codeberg.org/repo/create" target="_blank" rel="noopener">on Codeberg</a>).',
+    newRepoStep,
     upload + ', then choose <strong>Commit changes</strong>.',
     'Open <code>README.md</code> in your repository and follow its Docsify-This link – that\'s your ' + thing + '. ' +
       (repoBasePath(document.getElementById('repo').value.trim()) ? '' : 'Without a GitHub or Codeberg repo address above, first replace YOUR-NAME and YOUR-REPO in the link. '),
     exampleLms ? lmsStep : null,
     'Share that link with your ' + (thing === 'guide' ? 'readers' : 'students') + ', or add it to your LMS.',
     ownPhoto,
-    'To change a page later, open its <code>.md</code> file on GitHub or Codeberg, choose <strong>Edit</strong>, then <strong>Commit changes</strong> – ' +
-      'the ' + thing + ' updates within a minute or so.'
+    editStep
   ];
+}
+
+// A Codeberg repo's Starter Kit site: Codeberg Pages shows the main branch's docs folder at this address
+function codebergPagesAddress(repo) {
+  return 'https://' + repo.owner.toLowerCase() + '.codeberg.page/' + repo.name + '/@main/docs/';
 }
 
 function showDownloadDetails() {
@@ -1316,7 +1340,7 @@ function showDownloadDetails() {
   }).join('');
   document.getElementById('repo').placeholder = 'https://github.com/your-name/' + slugify(course.title);
   document.getElementById('repo-help').textContent = course.destination === 'kit' ?
-    'The GitHub repo the files will go in, so the steps below can link straight to its upload page and Pages settings. You can also fill it in later.' :
+    'The GitHub or Codeberg repo the files will go in, so the steps below can link straight to its upload page and its site\'s settings or address. You can also fill it in later.' :
     'The GitHub or Codeberg repo the files will go in, so the Docsify-This link in the README is ready to use and the steps below link straight to its upload page. You can also fill it in later.';
 }
 
@@ -1415,8 +1439,9 @@ function makeReadme(course, pages) {
     (course.kind === 'guide' ? 'A guide' : 'A course site') +
     ' made with [Docsify Site Creator](https://docsify-site-creator.hibbittsdesign.org/), shown by [Docsify-This](https://docsify-this.net).\n\n' +
     '## View it\n\n' +
-    '1. Put these files in a public GitHub or Codeberg repo.\n' +
-    '2. Open the ' + course.kind + ' with Docsify-This: [' + course.title + '](' + link + ')\n';
+    '1. Make sure this repository is public.\n' +
+    '2. Open the ' + course.kind + ' with Docsify-This: [' + course.title + '](' + link + ')\n' +
+    '3. Share that link with your ' + (course.kind === 'guide' ? 'readers' : 'students') + ', or add it to your LMS.\n';
   if (placeholder) {
     readme += '\nIn the links in this README, replace YOUR-NAME and YOUR-REPO with your GitHub name and repo ' +
       '(for Codeberg, use https://raw.codeberg.page/YOUR-NAME/YOUR-REPO in place of the raw.githubusercontent.com address, ' +
@@ -1445,8 +1470,15 @@ function editSection(course, folder) {
   } else {
     text += 'Each page is a Markdown file' + where + ', such as `home.md` and `module-01.md`. The sidebar is `_sidebar.md` and the navbar `_navbar.md`.\n\n';
   }
+  text += 'To change a page, open its `.md` file in this repository, choose **Edit** (the pencil on GitHub), then **Commit changes** – ' +
+    'the ' + course.kind + ' updates within a few minutes.\n\n';
+  text += addingLaterNote(course) + '\n';
+  // while the sidebar's LMS links still point to the example course
+  if (course.kind === 'course' && course.lms.some(function (link) { return /example\.edu/.test(link[2]); })) {
+    text += 'The LMS links in `' + folder + '_sidebar.md` still point to example.edu – replace them with your own course\'s, or remove them.\n\n';
+  }
   var photo = currentKit().images[0];
-  return text + addingLaterNote(course) + '\n' +
+  return text +
     'The ' + currentKit().imageName + ' (`' + folder + photo + '`) is a sample to replace with your own – ' + photoCredits[photo] + '\n';
 }
 
@@ -1455,10 +1487,22 @@ function kitReadmeTop(course) {
   return '# ' + course.title + '\n\n' +
     (course.kind === 'guide' ? 'A guide' : 'A course site') + ' made with [Docsify Site Creator](https://docsify-site-creator.hibbittsdesign.org/) ' +
     'from the Docsify ' + currentKit().label + ', whose own README follows below.\n\n' +
-    '## Publish it\n\n' +
-    '1. In this repository\'s **Settings › Pages**, choose **Deploy from a branch**, then **main** and **/docs**, and **Save**.\n' +
-    '2. After a minute or two, your ' + course.kind + '\'s web address appears at the top of **Settings › Pages**.\n\n' +
+    '## Publish it\n\n' + kitPublishSteps(course) + '\n' +
     editSection(course, 'docs/') + '\n---\n\n';
+}
+
+// The kit README's publishing steps: GitHub Pages, Codeberg Pages, or both when the repo isn't known yet
+function kitPublishSteps(course) {
+  var repo = repoParts(document.getElementById('repo').value.trim());
+  var github = '1. In this repository\'s **Settings › Pages**, choose **Deploy from a branch**, then **main** and **/docs**, and **Save**.\n' +
+    '2. After a minute or two, your ' + course.kind + '\'s web address appears at the top of **Settings › Pages**.\n' +
+    '3. Optional: in the repository\'s **About** settings (⚙), tick **Use your GitHub Pages website**, so the address shows on its main page.\n';
+  var codeberg = function (address) {
+    return 'nothing to set up – Codeberg Pages shows your ' + course.kind + ' at ' + address + '.\n';
+  };
+  if (repo && repo.site === 'codeberg') return 'There\'s ' + codeberg(codebergPagesAddress(repo));
+  if (repo) return github;
+  return '**On GitHub:**\n\n' + github + '\n**On Codeberg:** there\'s ' + codeberg('`https://YOUR-NAME.codeberg.page/YOUR-REPO/@main/docs/`');
 }
 
 // Text made safe to put in HTML, such as a title with an & or a quote in it
