@@ -613,9 +613,9 @@ function readForm() {
     lms: readLmsLinks(),
     customCSS: document.getElementById('custom-css').value.trim(),
     favicon: document.getElementById('favicon-data').value,   // a PNG as a data: address, or '' for none
-    scheme: document.getElementById('colour-scheme').value,
+    scheme: document.getElementById('colour-scheme').value,   // 'auto' (follows each reader's device), 'light' or 'dark'
     keepMyPlace: document.getElementById('keep-my-place').checked,   // the Continue reading link on the home page
-    keepMyPlaceLabel: document.getElementById('keep-my-place-label').value.trim(),   // its wording ('' for the kit's)   // 'auto' (follows each reader's device), 'light' or 'dark'
+    keepMyPlaceLabel: document.getElementById('keep-my-place-label').value.trim(),   // its wording ('' for the kit's)
     // null when the kit's own colours are kept
     colours: document.getElementById('own-colours').checked ? {
       link: colourValue('link-colour', '#0374b5'),
