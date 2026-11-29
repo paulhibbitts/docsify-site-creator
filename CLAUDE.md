@@ -7,8 +7,7 @@ there's no web server code, and nothing is uploaded.
 - **Courses** use the [Docsify Open Course Starter Kit](https://github.com/hibbitts-design/docsify-open-course-starter-kit),
   read from its latest release on jsDelivr.
 - **Guides** use the [Docsify Open Publishing Starter Kit](https://github.com/hibbitts-design/docsify-open-publishing-starter-kit),
-  read from its `main` branch until its next release has the Open Education Essentials guide (then remove
-  `fixedVersion: 'main'` in the `kits` list).
+  read from its latest release on jsDelivr.
 
 ## Trying it
 

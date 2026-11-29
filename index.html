@@ -1560,7 +1560,8 @@ function docsifyThisLink(course, pages, basePath) {
   if (pages['_footer.md']) {
     link += '&loadFooter=_footer.md';
   }
-  link += '&pagination=true&searchbox=true' + darkModeSetting(course) + '&name=' + encodeURIComponent(course.title);
+  // keep-my-place: a Continue reading link on the home page, as the Starter Kits have
+  link += '&pagination=true&searchbox=true&keep-my-place=true' + darkModeSetting(course) + '&name=' + encodeURIComponent(course.title);
   if (course.colours) {
     link += '&link-color=' + course.colours.link.slice(1) + '&theme-color=' + course.colours.theme.slice(1);
   }
@@ -1590,7 +1591,7 @@ function webPageBuilderLink(course, pages, homeFile) {
   if (pages['_footer.md']) {
     link += '&loadFooter=true';
   }
-  link += '&pagination=true&searchbox=true' + darkModeSetting(course) + '&name=' + encodeURIComponent(course.title);
+  link += '&pagination=true&searchbox=true&keep-my-place=true' + darkModeSetting(course) + '&name=' + encodeURIComponent(course.title);
   if (course.colours) {
     link += '&link-color=' + course.colours.link.slice(1);
   }
