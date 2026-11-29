@@ -33,8 +33,6 @@
 <style>
   :root{ --ink:#191a1c; }
   @media (prefers-color-scheme: dark){ :root{ --ink:#e6e5e1; } }
-  .chip-docsify { background: var(--docsify-soft); color: #317343; }   /* darker than var(--docsify), for AA contrast */
-  @media (prefers-color-scheme: dark) { .chip-docsify { color: var(--docsify); } }
   code { font-family: var(--font-mono); font-size: 0.88em; }
   /* "form fieldset" so Tailwind's reset (added after this style) doesn't take the spacing away */
   form fieldset { border: 0; padding: 0; margin: 0 0 1.75rem; min-width: 0; counter-increment: step; }
@@ -209,7 +207,6 @@
        on narrower screens the introduction, then the preview, then the form -->
   <div class="jumpstart-layout">
   <div class="jumpstart-intro max-w-[68ch] mx-auto mb-5">
-    <p class="text-[16px] text-stone-500 dark:text-stone-400 mb-2 leading-relaxed"><strong>A new guide or course, ready to fill in</strong> – laid out with headings to write under, so you can start on your content straight away.</p>
     <p class="text-[16px] text-stone-500 dark:text-stone-400 mb-1 leading-relaxed"><strong>Works with:</strong></p>
     <ul class="text-[16px] text-stone-500 dark:text-stone-400 mb-2 leading-relaxed list-disc pl-5 space-y-0.5">
       <li><strong><a href="https://docsify-this.net" class="tlink underline underline-offset-2">Docsify-This</a>:</strong> put the pages in a GitHub or Codeberg repo, with nothing to install</li>
@@ -274,9 +271,6 @@
 
   <div class="jumpstart-form">
   <div class="max-w-[68ch] mx-auto bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-xl p-6 mb-4 shadow-[0_4px_16px_-4px_rgba(0,0,0,0.08)]">
-    <div class="flex flex-wrap items-center gap-2 mb-2 text-[12px] font-mono" aria-hidden="true">
-      <span class="chip-docsify rounded-full px-2.5 py-1 font-semibold">Docsify</span>
-    </div>
     <h2 class="text-[17px] font-semibold mb-1">Your guide or course</h2>
     <p class="text-[15px] text-stone-500 dark:text-stone-400 mb-5">Everything but the title is optional. The preview shows it as a site, and changes as you go.
       <span class="block text-[13px] mt-1">Kept in this browser as you go · <button type="button" id="start-over" class="underline underline-offset-2 hover:text-stone-700 dark:hover:text-stone-200">Start over</button></span></p>
