@@ -364,6 +364,11 @@ Putting It into Practice
         <label class="block text-[14px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="keep-my-place-label">Its wording <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
         <input type="text" id="keep-my-place-label" aria-describedby="continue-help" class="field-input" placeholder="Continue reading">
         <span class="block text-[13px] text-stone-500 dark:text-stone-400 mt-1" id="continue-help">Such as "Pick up where you left off".</span>
+        <!-- each kind's own choice and wording, kept here (and saved with the form); the fields above show the current kind's -->
+        <input type="hidden" id="keep-my-place-guide" value="on">
+        <input type="hidden" id="keep-my-place-label-guide" value="">
+        <input type="hidden" id="keep-my-place-course" value="on">
+        <input type="hidden" id="keep-my-place-label-course" value="">
       </fieldset>
 
       <!-- options most people can skip, folded away -->
@@ -2247,8 +2252,29 @@ document.getElementById('favicon-remove').addEventListener('click', function () 
 // The example titles, swapped when switching between a course and a guide (unless changed)
 var exampleTitles = { course: 'My Open Course', guide: 'My Open Guide' };
 
+// The kind whose Continue reading choice the fields show (null before the first update)
+var continueKind = null;
+
+// Guides and courses each keep their own Continue reading choice and wording: while one kind is shown, its choice is
+// kept in its hidden fields; on switching, the other kind's choice is put back in the fields
+function showContinueChoice(kind) {
+  var box = document.getElementById('keep-my-place');
+  var label = document.getElementById('keep-my-place-label');
+  var keptBox = document.getElementById('keep-my-place-' + kind);
+  var keptLabel = document.getElementById('keep-my-place-label-' + kind);
+  if (continueKind === null || continueKind === kind) {
+    keptBox.value = box.checked ? 'on' : 'off';
+    keptLabel.value = label.value;
+  } else {
+    box.checked = keptBox.value !== 'off';
+    label.value = keptLabel.value;
+  }
+  continueKind = kind;
+}
+
 // Shows the fields and wording for a course or a guide
 function showFieldsFor(kind) {
+  showContinueChoice(kind);
   var isGuide = kind === 'guide';
   document.getElementById('course-fields').hidden = isGuide;
   // options inside More options for one or the other
