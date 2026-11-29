@@ -358,7 +358,7 @@ Putting It into Practice
 
       <!-- options most people can skip, folded away -->
       <details id="more-options" class="more-options">
-        <summary>More options <span class="font-normal text-[14px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">licence, Learning Objectives, custom CSS and favicon</span></span></summary>
+        <summary>More options <span class="font-normal text-[14px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">licence, Learning Objectives, other pages, custom CSS and favicon</span></span></summary>
         <div class="mt-4">
       <fieldset id="license-fieldset">
         <legend>Licence</legend>
@@ -377,6 +377,16 @@ Putting It into Practice
       <fieldset id="objectives-fieldset">
         <legend>Section overviews</legend>
         <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="objectives" checked> Learning Objectives at the top of each section</label>
+      </fieldset>
+
+      <!-- a guide's pages outside its sections, as open textbooks have: linked in the navbar -->
+      <fieldset id="guide-pages-fieldset">
+        <legend>Other pages</legend>
+        <div class="checks checks-stacked" id="guide-pages">
+          <label><input type="checkbox" value="about"> About</label>
+          <label><input type="checkbox" value="accessibility"> Accessibility Statement</label>
+          <label><input type="checkbox" value="versions"> Versioning History</label>
+        </div>
       </fieldset>
 
       <fieldset id="other-pages-fieldset">
@@ -593,6 +603,7 @@ function readForm() {
     start: startValue ? new Date(startValue + 'T00:00:00Z') : null,
     sections: Object.keys(sectionHints),
     pages: checkedValues('pages'),
+    guidePages: checkedValues('guide-pages'),   // a guide's other pages: 'about', 'accessibility', 'versions'
     lms: readLmsLinks(),
     customCSS: document.getElementById('custom-css').value.trim(),
     favicon: document.getElementById('favicon-data').value,   // a PNG as a data: address, or '' for none
@@ -645,6 +656,42 @@ function moduleBanner(index, colour) {
     context.globalAlpha = 1;
   }
   bannerCache[key] = canvas.toDataURL('image/jpeg', 0.8);
+  return bannerCache[key];
+}
+
+// A guide's placeholder cover: landscape (4:3, the shape the kit's cover shows) in the site's colour, with a few overlapping shapes –
+// bolder than the week banners, as it's the guide's main image. Drawn once for each colour.
+function guideCover(colour) {
+  var key = 'cover ' + colour;
+  if (bannerCache[key]) return bannerCache[key];
+  var canvas = document.createElement('canvas');
+  canvas.width = 1200;
+  canvas.height = 900;
+  var context = canvas.getContext('2d');
+  context.fillStyle = mixWithWhite(colour, 0.25);   // a strong background
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  // a large light circle at the top right, a darker one at the bottom left, and a pale band across
+  var shapes = [
+    { x: 930, y: 200, r: 380, fill: mixWithWhite(colour, 0.6) },
+    { x: 200, y: 820, r: 330, fill: colour },
+    { x: 700, y: 560, r: 160, fill: 'rgba(255,255,255,0.35)' }
+  ];
+  shapes.forEach(function (shape) {
+    context.beginPath();
+    context.arc(shape.x, shape.y, shape.r, 0, 2 * Math.PI);
+    context.fillStyle = shape.fill;
+    context.globalAlpha = 0.75;
+    context.fill();
+  });
+  context.globalAlpha = 1;
+  context.fillStyle = 'rgba(255,255,255,0.18)';
+  context.beginPath();
+  context.moveTo(0, 420);
+  context.lineTo(1200, 300);
+  context.lineTo(1200, 400);
+  context.lineTo(0, 520);
+  context.fill();
+  bannerCache[key] = canvas.toDataURL('image/jpeg', 0.85);
   return bannerCache[key];
 }
 
@@ -887,7 +934,9 @@ function makeGuidePages(course) {
   pages[examplePage] += '\nThis guide is an [open educational resource](glossary.md?id=glossary-open-educational-resource ' +
     '"Teaching and learning materials that are free to use and openly licensed.") – a term like this links to its ' +
     'entry in the glossary and shows its definition.[^1]\n\n' +
-    '[^1]: A footnote like this one adds a source or a side note at the bottom of the page.\n';
+    '[^1]: A footnote like this one adds a source or a side note at the bottom of the page.\n\n' +
+    // a References section, the heading open textbooks use most
+    '## References\n\n- Author, A. A. (Year). *Title of the work*. Publisher. https://example.org\n';
 
   // the next page shows an Exercise and Key Takeaways, callouts that textbooks often have (and that move to
   // Grav Open Publishing Space as its own callouts)
@@ -903,9 +952,27 @@ function makeGuidePages(course) {
     'A licence, such as a Creative Commons licence, that lets anyone reuse, adapt and share a work on the conditions it sets.\n\n' +
     '<!-- Add more terms like the ones above, in A–Z order: an <a id="glossary-…"></a> line, the term in bold, then its definition. -->\n';
 
-  // no navbar (an empty _navbar.md hides it); the licence in the footer. Docsify's footer plugin only looks
-  // in the current page's folder, so each section folder gets a copy too.
-  pages['_navbar.md'] = '';
+  // the other pages chosen, linked in the navbar (with none, an empty _navbar.md hides the navbar)
+  var otherPages = [
+    ['about', 'About', 'about.md',
+      '# About\n\nSay who this guide is for, what it covers and how to read it.\n\n' +
+      '## About the Author\nA sentence or two about you.\n\n## Acknowledgements\nThank the people who helped.\n'],
+    ['accessibility', 'Accessibility Statement', 'accessibility-statement.md',
+      '# Accessibility Statement\n\nDescribe how this guide supports all readers – such as headings to navigate by, ' +
+      'descriptions for images and captions for videos – and how to report a problem.\n'],
+    ['versions', 'Versioning History', 'versioning-history.md',
+      '# Versioning History\n\nChanges to this guide, newest first.\n\n| Version | Date | Change |\n| :--- | :--- | :--- |\n' +
+      '| 1.0 | Add the date | First published |\n']
+  ];
+  var navbar = '';
+  otherPages.forEach(function (page) {
+    if ((course.guidePages || []).indexOf(page[0]) === -1) return;
+    pages[page[2]] = page[3];
+    navbar += '* [' + page[1] + '](' + page[2] + ')\n';
+  });
+  // the licence in the footer. Docsify's footer plugin only looks in the current page's folder, so each section
+  // folder gets a copy too.
+  pages['_navbar.md'] = navbar;
   if (makeFooter(course)) {
     pages['_footer.md'] = makeFooter(course);
     sections.forEach(function (section) {
@@ -971,7 +1038,7 @@ function photoListLine(course) {
     return moduleImage(modules[0]) + (modules.length > 1 ? ' … ' + modules[modules.length - 1].file.replace('.md', '.jpg') : '') +
       ' <span class="dim">a placeholder banner for each ' + course.unit.toLowerCase() + '</span>';
   }
-  return kits[course.kind].images[0] + ', images/credits.txt <span class="dim">the ' + kits[course.kind].imageName + ' and its credit</span>';
+  return coverImage + ' <span class="dim">a placeholder cover</span>';
 }
 
 // The Docsify-This settings the README's link gets, as a note for the file list
@@ -1091,7 +1158,7 @@ function pagesForPreview() {
   var previewPages = {};
   Object.keys(pages).forEach(function (name) {
     var text = pages[name];
-    text = text.split('](' + coverImage).join('](' + new URL(coverImage, window.location.href).href);
+    text = text.split('](' + coverImage).join('](' + guideCover(bannerColour(course)));
     if (course.kind === 'course') {
       makeModules(course).forEach(function (module, index) {
         text = text.split('](' + moduleImage(module)).join('](' + moduleBanner(index, bannerColour(course)));
@@ -1231,6 +1298,15 @@ function currentRoute() {
   }
 }
 
+// Is the preview's page (such as "#/module-03" or "#/getting-started/") one of the pages? The home page always is.
+function routeHasPage(route) {
+  var path = route.replace(/^#\/?/, '').split('?')[0];
+  if (path === '') return true;
+  return [path, path + '.md', path.replace(/\/$/, '') + '/README.md'].some(function (file) {
+    return pages[file] !== undefined;
+  });
+}
+
 // The loading message over the preview: shown while a kit loads, hidden once the preview has loaded
 function showLoading(text) {
   document.getElementById('site-loading-text').textContent = text;
@@ -1312,6 +1388,7 @@ function showSite() {
   }
   // stay on the same page when the preview is rebuilt, but start at the home page after switching kits
   var route = kit === shownKit ? currentRoute() : '';
+  if (!routeHasPage(route)) route = '';   // its page was taken away (such as an unticked page or a removed week)
   shownKit = kit;
   var oldAddress = siteAddress;
   siteAddress = URL.createObjectURL(new Blob([makeFramedPage()], { type: 'text/html' }));
@@ -1368,7 +1445,10 @@ function publishSteps(course) {
     'Each ' + course.unit.toLowerCase() + ' has a placeholder banner named after its file, such as <code>' + (course.destination === 'kit' ? 'docs/' : '') +
       'images/module-01.jpg</code> for <code>module-01.md</code>. To use your own photo, replace it, keeping the name, and in the first line of that file ' +
       'change <code>Image Description</code> to a few words describing it.' :
-    'To use your own ' + kits[course.kind].imageName + ', replace <code>' + photoPath + '</code> with yours, keeping the same name.';
+    'The cover is a placeholder – to use your own, replace <code>' + photoPath + '</code> with yours, keeping the same name. ' +
+      // the kits and Docsify-This show a portrait cover whole with guide-cover-portrait
+      'For a portrait cover, such as a book cover, change <code>&lt;div class="guide-cover"&gt;</code> in <code>home.md</code> to ' +
+      '<code>&lt;div class="guide-cover guide-cover-portrait"&gt;</code>, so it shows whole.';
   // while the LMS links still point to the example course (example.edu), a reminder to change or clear them
   var exampleLms = course.kind === 'course' && course.lms.some(function (link) { return /example\.edu/.test(link[2]); });
   var lmsStep = 'Replace the example LMS links with your own course\'s (<strong>More options › LMS links in the sidebar</strong>), or clear them, before you share the link.';
@@ -1598,7 +1678,8 @@ function editSection(course, folder) {
     text += 'Each ' + course.unit.toLowerCase() + ' has a placeholder banner named after its file, such as `' + folder + 'images/module-01.jpg` for `module-01.md`. ' +
       'To use your own photo, replace it, keeping the name, and in the first line of that file change `Image Description` to a few words describing it.\n';
   } else {
-    text += 'The ' + currentKit().imageName + ' (`' + folder + photo + '`) is a sample to replace with your own, keeping the same name – ' + photoCredits[photo] + '\n';
+    text += 'The cover (`' + folder + photo + '`) is a placeholder to replace with your own, keeping the same name. ' +
+      'For a portrait cover, such as a book cover, change `<div class="guide-cover">` in `home.md` to `<div class="guide-cover guide-cover-portrait">`, so it shows whole.\n';
   }
   return text;
 }
@@ -1669,15 +1750,8 @@ function addPhotos(zip, folder) {
     });
     return Promise.resolve();
   }
-  var images = currentKit().images;
-  zip.file(folder + 'images/credits.txt', images.map(function (image) {
-    return image + ' – ' + photoCredits[image];
-  }).join('\n') + '\n');
-  return Promise.all(images.map(function (image) {
-    return fetchFile(image, false).then(function (data) {
-      zip.file(folder + image, data);
-    });
-  }));
+  zip.file(folder + coverImage, guideCover(bannerColour(course)).split(',')[1], { base64: true });
+  return Promise.resolve();
 }
 
 // Is this one of the kit's files to leave out? Its sample pages and sample images (replaced by the generated
@@ -2086,10 +2160,10 @@ function showFieldsFor(kind) {
   ['other-pages-fieldset', 'lms-fieldset'].forEach(function (id) {
     document.getElementById(id).hidden = isGuide;
   });
-  ['objectives-fieldset'].forEach(function (id) {
+  ['objectives-fieldset', 'guide-pages-fieldset'].forEach(function (id) {
     document.getElementById(id).hidden = !isGuide;
   });
-  document.getElementById('more-options-list').textContent = isGuide ? 'licence, Learning Objectives, custom CSS and favicon' :
+  document.getElementById('more-options-list').textContent = isGuide ? 'licence, Learning Objectives, other pages, custom CSS and favicon' :
     'licence, other pages, LMS links, custom CSS and favicon';
   document.getElementById('guide-fields').hidden = !isGuide;
   document.getElementById('title-label').textContent = isGuide ? 'Guide title' : 'Course name';
