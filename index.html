@@ -491,6 +491,7 @@ Putting It into Practice
 
   <div class="text-[14px] text-stone-500 dark:text-stone-400 text-center mt-4 mb-4 max-w-[60ch] mx-auto">
     Already have a book or course to bring in? See the <a href="https://converters.hibbittsdesign.org/" class="underline underline-offset-2">Converters</a>.
+    Outgrowing Docsify later? The <a href="https://grav-docsify-bridge.hibbittsdesign.org/" class="underline underline-offset-2">Grav Docsify Bridge</a> moves a guide or course to Grav.
   </div>
   <div class="text-[14px] text-stone-500 dark:text-stone-400 text-center mt-4 max-w-[60ch] mx-auto">
     Built by Paul Hibbitts and Claude Code ·
@@ -1776,6 +1777,9 @@ function editSection(course, folder) {
     text += 'The cover (`' + folder + photo + '`) is a placeholder to replace with your own, keeping the same name. ' +
       'For a portrait cover, such as a book cover, change `<div class="guide-cover">` in `home.md` to `<div class="guide-cover guide-cover-portrait">`, so it shows whole.\n';
   }
+  // the way on to Grav, when a guide or course needs more than Docsify
+  text += '\nOutgrowing Docsify? The [Grav Docsify Bridge](https://grav-docsify-bridge.hibbittsdesign.org/) moves this ' + course.kind +
+    ' to Grav, as ' + (course.kind === 'guide' ? 'an Open Publishing Space' : 'an Open Course Space') + ' site.\n';
   return text;
 }
 
