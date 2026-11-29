@@ -358,7 +358,7 @@ Putting It into Practice
 
       <!-- options most people can skip, folded away -->
       <details id="more-options" class="more-options">
-        <summary>More options <span class="font-normal text-[14px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">licence, Learning Objectives, other pages, custom CSS and favicon</span></span></summary>
+        <summary>More options <span class="font-normal text-[14px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">licence, Learning Objectives, other pages, continue reading link, custom CSS and favicon</span></span></summary>
         <div class="mt-4">
       <fieldset id="license-fieldset">
         <legend>Licence</legend>
@@ -410,6 +410,15 @@ Putting It into Practice
       <input type="checkbox" id="own-colours" hidden>
       <input type="hidden" id="link-colour" value="#0374b5">
       <input type="hidden" id="theme-colour" value="#0374b5">
+
+      <!-- Keep My Place: a link on the home page back to the last page read (the kits' and Docsify-This's plugin) -->
+      <fieldset id="continue-fieldset">
+        <legend>Continue reading link</legend>
+        <label class="flex items-center gap-[7px] text-[15px] cursor-pointer mb-2"><input type="checkbox" id="keep-my-place" checked> On the home page, a link back to the last page read</label>
+        <label class="block text-[14px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="keep-my-place-label">Its wording <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
+        <input type="text" id="keep-my-place-label" aria-describedby="continue-help" class="field-input" placeholder="Continue reading">
+        <span class="block text-[13px] text-stone-500 dark:text-stone-400 mt-1" id="continue-help">Such as "Pick up where you left off".</span>
+      </fieldset>
 
       <input type="hidden" id="colour-scheme" value="auto">   <!-- set by the Auto | Light | Dark switch on the preview -->
 
@@ -604,7 +613,9 @@ function readForm() {
     lms: readLmsLinks(),
     customCSS: document.getElementById('custom-css').value.trim(),
     favicon: document.getElementById('favicon-data').value,   // a PNG as a data: address, or '' for none
-    scheme: document.getElementById('colour-scheme').value,   // 'auto' (follows each reader's device), 'light' or 'dark'
+    scheme: document.getElementById('colour-scheme').value,
+    keepMyPlace: document.getElementById('keep-my-place').checked,   // the Continue reading link on the home page
+    keepMyPlaceLabel: document.getElementById('keep-my-place-label').value.trim(),   // its wording ('' for the kit's)   // 'auto' (follows each reader's device), 'light' or 'dark'
     // null when the kit's own colours are kept
     colours: document.getElementById('own-colours').checked ? {
       link: colourValue('link-colour', '#0374b5'),
@@ -1247,6 +1258,7 @@ function makeFramedPage() {
   var kitAddress = kit.address;
   // 1. the kit's own files load from jsDelivr
   var html = switchOnDarkMode(kit.page.replace(/(src|href)="assets\//g, '$1="' + kitAddress + 'assets/'));
+  html = kitKeepMyPlace(html, course);   // the Continue reading link, off or in its own wording, as in the download
 
   // 2. first thing in the page: answer the page requests
   var answerer = '<script>(' + answerPageRequests.toString() + ')(' + asScriptValue(pagesForPreview()) + ', ' + asScriptValue(kitAddress) + ');</' + 'script>';
@@ -1561,9 +1573,12 @@ function docsifyThisLink(course, pages, basePath) {
     link += '&loadFooter=_footer.md';
   }
   // keep-my-place: a Continue reading link on the home page, as the Starter Kits have
-  link += '&pagination=true&searchbox=true&keep-my-place=true' + darkModeSetting(course) + '&name=' + encodeURIComponent(course.title);
+  link += '&pagination=true&searchbox=true' + (course.keepMyPlace ? '&keep-my-place=true' : '') + darkModeSetting(course) + '&name=' + encodeURIComponent(course.title);
   if (course.colours) {
     link += '&link-color=' + course.colours.link.slice(1) + '&theme-color=' + course.colours.theme.slice(1);
+  }
+  if (course.keepMyPlace && course.keepMyPlaceLabel) {
+    link += '&keepMyPlace.label=' + encodeURIComponent(course.keepMyPlaceLabel);   // the Continue reading link's wording
   }
   if (course.customCSS) {
     link += '&loadCSS=custom.css';
@@ -1572,6 +1587,24 @@ function docsifyThisLink(course, pages, basePath) {
     link += '&loadFavicon=favicon.png';
   }
   return link;
+}
+
+// The kit's Keep My Place plugin (the Continue reading link): taken out when switched off – its script line and the
+// comment above it, as the kit's comment says – or given its own wording, in the kit's keepMyPlace setting
+function kitKeepMyPlace(html, course) {
+  if (!course.keepMyPlace) {
+    return html.replace(/[ \t]*<!-- Keep My Place Plugin[^\n]*-->[ \t]*\n/, '')
+               .replace(/[ \t]*<script src="[^"]*docsify-keep-my-place\.js"><\/script>[ \t]*\n?/, '');
+  }
+  if (!course.keepMyPlaceLabel) return html;
+  var label = 'label: ' + JSON.stringify(course.keepMyPlaceLabel) + ',';
+  // the course kit has the setting already; the guide kit gets it after its window.$docsify = { line
+  if (/keepMyPlace:\s*\{/.test(html)) {
+    return html.replace(/(keepMyPlace:\s*\{\s*)label:\s*'[^']*',/, function (whole, start) { return start + label; });
+  }
+  return html.replace(/(window\.\$docsify\s*=\s*\{[ \t]*\n)/, function (whole, start) {
+    return start + '      keepMyPlace: {\n        ' + label + '\n      },\n';
+  });
 }
 
 // Docsify-This's dark-mode setting for the light and dark choice: auto follows each reader's device, on is always
@@ -1591,7 +1624,7 @@ function webPageBuilderLink(course, pages, homeFile) {
   if (pages['_footer.md']) {
     link += '&loadFooter=true';
   }
-  link += '&pagination=true&searchbox=true&keep-my-place=true' + darkModeSetting(course) + '&name=' + encodeURIComponent(course.title);
+  link += '&pagination=true&searchbox=true' + (course.keepMyPlace ? '&keep-my-place=true' : '') + darkModeSetting(course) + '&name=' + encodeURIComponent(course.title);
   if (course.colours) {
     link += '&link-color=' + course.colours.link.slice(1);
   }
@@ -1608,6 +1641,19 @@ function webPageBuilderLink(course, pages, homeFile) {
 function homeFileAddress(address, site) {
   var repo = repoParts(address) || { site: site, owner: 'YOUR-NAME', name: 'YOUR-REPO' };
   return repo.site === 'github' ? repoPage(repo, 'blob/main/home.md') : repoPage(repo, 'src/branch/main/home.md');
+}
+
+// The README's note on settings the Web Page Builder doesn't have (the theme colour, the Continue reading link's
+// wording), to add back to the end of the link it makes ('' when there are none)
+function builderMissingNote(course) {
+  var missing = [];
+  if (course.colours) missing.push(['theme colour', '&theme-color=' + course.colours.theme.slice(1)]);
+  if (course.keepMyPlace && course.keepMyPlaceLabel) {
+    missing.push(['Continue reading wording', '&keepMyPlace.label=' + encodeURIComponent(course.keepMyPlaceLabel)]);
+  }
+  if (!missing.length) return '';
+  return ' The Web Page Builder has no ' + missing.map(function (item) { return item[0] + ' setting'; }).join(' or ') +
+    ', so add `' + missing.map(function (item) { return item[1]; }).join('') + '` to the end of the new link.';
 }
 
 // The README for the Docsify-This download
@@ -1636,8 +1682,8 @@ function makeReadme(course, pages) {
     'To change them, such as its fonts or colours, [open it in the Docsify-This Web Page Builder](' +
     webPageBuilderLink(course, pages, homeFileAddress(document.getElementById('repo').value.trim(), 'github')) +
     ') with these settings filled in, then choose **Publish as a Web Page** for its new link.' +
-    // the Web Page Builder has a link colour but no theme colour
-    (course.colours ? ' The Web Page Builder has no theme colour setting, so add `&theme-color=' + course.colours.theme.slice(1) + '` to the end of the new link.' : '') +
+    // settings the Web Page Builder doesn't have, such as the theme colour
+    builderMissingNote(course) +
     '\n';
   return readme + '\n' + editSection(course, '');
 }
@@ -1779,6 +1825,7 @@ function buildKitZip(zip) {
             return start + escapeHtml(course.description || course.title) + end;
           });
           html = kitColourScheme(html, course.scheme);   // light, dark, or following each reader's device
+          html = kitKeepMyPlace(html, course);           // the Continue reading link, off or in its own wording
           // the kit's footer is off by default; with a licence line in _footer.md, it's switched on
           if (pages['_footer.md']) {
             html = html.replace('var footer = false;', 'var footer = true;');
@@ -2157,9 +2204,12 @@ function showFieldsFor(kind) {
   ['objectives-fieldset', 'guide-pages-fieldset'].forEach(function (id) {
     document.getElementById(id).hidden = !isGuide;
   });
-  document.getElementById('more-options-list').textContent = isGuide ? 'licence, Learning Objectives, other pages, custom CSS and favicon' :
-    'licence, other pages, LMS links, custom CSS and favicon';
+  document.getElementById('more-options-list').textContent = isGuide ? 'licence, Learning Objectives, other pages, continue reading link, custom CSS and favicon' :
+    'licence, other pages, LMS links, continue reading link, custom CSS and favicon';
   document.getElementById('guide-fields').hidden = !isGuide;
+  document.getElementById('keep-my-place-label').placeholder = isGuide ? 'Continue reading' : 'Continue where you left off';
+  document.getElementById('continue-help').textContent = isGuide ? 'Such as "Pick up where you left off".' : 'Such as "Last module viewed".';
+  document.getElementById('keep-my-place-label').disabled = !document.getElementById('keep-my-place').checked;
   document.getElementById('title-label').textContent = isGuide ? 'Guide title' : 'Course name';
   document.getElementById('description').placeholder = isGuide ? 'Shown below the cover on the home page' : 'Shown on the Course Welcome page';
   document.getElementById('kit-option-name').textContent = 'Docsify ' + kits[kind].label;
