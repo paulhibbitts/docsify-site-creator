@@ -878,7 +878,8 @@ function makeFileList(course, pages) {
     if (course.favicon) {
       lines.push('  assets/favicon/favicon.png <span class="dim">your favicon</span>');
     }
-    lines.push('README.md, LICENSE <span class="dim">from the kit</span>');
+    lines.push('README.md <span class="dim">how to publish yours, then the kit’s README</span>');
+    lines.push('LICENSE <span class="dim">from the kit</span>');
   } else {
     if (course.customCSS) {
       lines.push('custom.css <span class="dim">your CSS</span>');
@@ -1380,7 +1381,7 @@ function makeReadme(course, pages) {
   var link = docsifyThisLink(course, pages, basePath);
   var readme = '# ' + course.title + '\n\n' +
     (course.kind === 'guide' ? 'A guide' : 'A course site') +
-    ' made with Docsify Site Creator, shown by [Docsify-This](https://docsify-this.net).\n\n' +
+    ' made with [Docsify Site Creator](https://docsify-site-creator.hibbittsdesign.org/), shown by [Docsify-This](https://docsify-this.net).\n\n' +
     '## View it\n\n' +
     '1. Put these files in a public GitHub or Codeberg repo.\n' +
     '2. Open the ' + course.kind + ' with Docsify-This: [' + course.title + '](' + link + ')\n';
@@ -1398,18 +1399,39 @@ function makeReadme(course, pages) {
     // the Web Page Builder has a link colour but no theme colour
     (course.colours ? ' The Web Page Builder has no theme colour setting, so add `&theme-color=' + course.colours.theme.slice(1) + '` to the end of the new link.' : '') +
     '\n';
-  readme += '\n## Edit it\n\n';
-  var photo = currentKit().images[0];
-  var photoNote = 'The ' + currentKit().imageName + ' (`' + photo + '`) is a sample to replace with your own – ' + photoCredits[photo] + '\n';
+  return readme + '\n' + editSection(course, '');
+}
+
+// The README's "Edit it" section: where the pages are, how to add one, and the sample photo.
+// $folder: where the pages are – '' for Docsify-This, 'docs/' for a Starter Kit
+function editSection(course, folder) {
+  var where = folder ? ' in the `docs` folder' : '';
+  var text = '## Edit it\n\n';
   if (course.kind === 'guide') {
-    readme += 'Each page is a Markdown file. `home.md` is the cover, and each section has a folder with `README.md` (its overview) and a file per page. ' +
-      'The sidebar is `_sidebar.md`.\n\n' + addingLaterNote(course);
+    text += 'Each page is a Markdown file' + where + '. `home.md` is the cover, and each section has a folder with `README.md` (its overview) and a file per page. ' +
+      'The sidebar is `_sidebar.md`.\n\n';
   } else {
-    readme += 'Each page is a Markdown file, such as `home.md` and `module-01.md`. The sidebar is `_sidebar.md` and the navbar `_navbar.md`.\n\n' +
-      addingLaterNote(course);
+    text += 'Each page is a Markdown file' + where + ', such as `home.md` and `module-01.md`. The sidebar is `_sidebar.md` and the navbar `_navbar.md`.\n\n';
   }
-  readme += '\n' + photoNote;
-  return readme;
+  var photo = currentKit().images[0];
+  return text + addingLaterNote(course) + '\n' +
+    'The ' + currentKit().imageName + ' (`' + folder + photo + '`) is a sample to replace with your own – ' + photoCredits[photo] + '\n';
+}
+
+// For the Starter Kit download: how to publish and edit the guide or course, put above the kit's own README
+function kitReadmeTop(course) {
+  return '# ' + course.title + '\n\n' +
+    (course.kind === 'guide' ? 'A guide' : 'A course site') + ' made with [Docsify Site Creator](https://docsify-site-creator.hibbittsdesign.org/) ' +
+    'from the Docsify ' + currentKit().label + ', whose own README follows below.\n\n' +
+    '## Publish it\n\n' +
+    '1. In this repository\'s **Settings › Pages**, choose **Deploy from a branch**, then **main** and **/docs**, and **Save**.\n' +
+    '2. After a minute or two, your ' + course.kind + '\'s web address appears at the top of **Settings › Pages**.\n\n' +
+    editSection(course, 'docs/') + '\n---\n\n';
+}
+
+// Text made safe to put in HTML, such as a title with an & or a quote in it
+function escapeHtml(text) {
+  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
 // Fetches a file, as text or as binary data (for images, fonts and other files)
@@ -1476,16 +1498,29 @@ function buildKitZip(zip) {
       .filter(function (path) { return !leaveOutOfKit(path); });
 
     return Promise.all(paths.map(function (path) {
-      // index.html and custom.css are changed, so they're read as text
+      // index.html, custom.css and README.md are changed, so they're read as text
       if (path === 'docs/index.html') {
         return fetchFile(kitRoot + path, true).then(function (html) {
           html = html.replace(kit.nameLine, 'name: ' + JSON.stringify(course.title) + ',');
+          // the browser tab's title and the description for search results and link previews (the kit's own
+          // say "Open Education Essentials" or "Docsify Open Course Starter Kit")
+          html = html.replace(/<title>[^<]*<\/title>/, '<title>' + escapeHtml(course.title) + '</title>');
+          html = html.replace(/(<meta name="description" content=")[^"]*(")/, function (whole, start, end) {
+            return start + escapeHtml(course.description || course.title) + end;
+          });
           html = switchOnDarkMode(html);   // dark on readers' devices set to dark, as with Docsify-This
           // the kit's footer is off by default; with a licence line in _footer.md, it's switched on
           if (pages['_footer.md']) {
             html = html.replace('var footer = false;', 'var footer = true;');
           }
           zip.file(path, html);
+        });
+      }
+      if (path === 'README.md') {
+        return fetchFile(kitRoot + path, true).then(function (kitReadme) {
+          var top = kitReadmeTop(course);
+          if (kitReadme.indexOf('\r\n') !== -1) top = top.replace(/\n/g, '\r\n');   // the same line endings as the kit's README
+          zip.file(path, top + kitReadme);
         });
       }
       if (path === 'docs/assets/css/custom.css') {
