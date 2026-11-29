@@ -59,7 +59,7 @@
     .jumpstart-preview { grid-area: preview; position: sticky; top: calc(var(--header-height) + 1rem); }
     .jumpstart-preview iframe { height: calc(100vh - var(--header-height) - 15rem); min-height: 400px; }
   }
-  /* anything hidden stays hidden, even with a layout class such as flex (the course folder choice, for guides) */
+  /* anything hidden stays hidden, even with a layout class such as flex (such as an option for courses only) */
   [hidden] { display: none !important; }
   /* the course / guide cards: the chosen one gets a green border and a check mark */
   .kind-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
@@ -429,7 +429,6 @@ Putting It into Practice
     <div class="flex flex-col gap-2 mb-4">
       <label class="flex items-start gap-[7px] text-[15px] cursor-pointer"><input type="radio" name="destination" value="docsify-this" class="mt-[5px]" checked> <span><strong class="font-medium">Docsify-This</strong> <span class="block text-[13px] text-stone-500 dark:text-stone-400">Just your Markdown files in a GitHub or Codeberg repo – nothing else to manage</span></span></label>
       <label class="flex items-start gap-[7px] text-[15px] cursor-pointer"><input type="radio" name="destination" value="kit" class="mt-[5px]"> <span><strong class="font-medium" id="kit-option-name">Docsify Starter Kit</strong> <span class="block text-[13px] text-stone-500 dark:text-stone-400">Your own site on GitHub Pages, with its own web address (or your domain) and look</span></span></label>
-      <label class="flex items-start gap-[7px] text-[15px] cursor-pointer" id="courses-folder-option"><input type="radio" name="destination" value="courses-folder" class="mt-[5px]"> <span><strong class="font-medium">A course folder for a Courses site</strong> <span class="block text-[13px] text-stone-500 dark:text-stone-400">Just this course, to add to a site made from the Docsify Open Courses Starter Kit or the Docsify-This Courses Site template</span></span></label>
     </div>
     <div id="repo-field" class="mb-4">
       <label class="block text-[14px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="repo">Your repo's address <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
@@ -844,36 +843,9 @@ function makeGuidePages(course) {
   return pages;
 }
 
-// A course as a folder for a Courses site, laid out like the courses already there
-// (the site has the licence footer, so the folder has none)
-function makeCourseFolderPages(course, pages) {
-  var folder = slugify(course.title);
-  var folderPages = {};
-  Object.keys(pages).forEach(function (file) {
-    if (file === '_footer.md') return;
-    folderPages[file] = addFolderToLinks(pages[file], folder);
-  });
-  folderPages['_sidebar.md'] = '**' + course.title + '**\n\n- [Home](' + folder + '/home.md)\n' + folderPages['_sidebar.md'];
-  folderPages['_navbar.md'] = '- [' + course.title + '](' + folder + '/home.md ":class=site-title")\n- [Home](' + folder + '/home.md)\n' +
-    folderPages['_navbar.md'].replace(/^\* /gm, '- ');
-  // the home page: the banner photo and the course's name, then its headings one level down
-  folderPages['home.md'] = '![Image Description](' + bannerImage + ' \':class=banner-image\')\n\n# ' + course.title + '\n\n' +
-    folderPages['home.md'].replace(/^(#{1,5}) /gm, '#$1 ');
-  return folderPages;
-}
-
-// Links to the course's own pages get the folder's name: (module-01) → (my-course/module-01.md).
-// Photos (images/…) and other sites (https://…) have a / or : in them, so they're left as they are.
-function addFolderToLinks(text, folder) {
-  var pageLink = /\]\(([a-z0-9-]+)(?:\.md)?((?:\s+[^)]*)?)\)/g;   // ](page) or ](page.md ":option")
-  return text.replace(pageLink, function (whole, page, option) {
-    return '](' + folder + '/' + page + '.md' + option + ')';
-  });
-}
-
 // How to add a page after the download, for a README: for a guide, a page or a section; for a course, a week (or
-// module or unit). $linkStart: what the course's links start with, such as 'my-course/' in a Courses site ('' if none)
-function addingLaterNote(course, linkStart) {
+// module or unit)
+function addingLaterNote(course) {
   if (course.kind === 'guide') {
     return 'To add a page later, add its Markdown file to its section\'s folder, then a line for it in `_sidebar.md`. ' +
       'A new section is a new folder with its own `README.md`, a card on the cover (`home.md`) and its lines in `_sidebar.md`.\n';
@@ -882,47 +854,13 @@ function addingLaterNote(course, linkStart) {
   var last = 'module-' + String(course.count).padStart(2, '0') + '.md';
   var next = 'module-' + String(course.count + 1).padStart(2, '0') + '.md';
   return 'To add a ' + unit + ' later, copy the last ' + unit + '\'s file (such as `' + last + '` to `' + next + '`), change its heading and dates, ' +
-    'then add a line for it in `_sidebar.md`' + (course.pages.indexOf('schedule') !== -1 ? ' and `schedule.md`' : '') +
-    (linkStart ? ' (its link starts with `' + linkStart + '`)' : '') + '.\n';
-}
-
-// The course folder's README: how to add it to a Courses site, with the card for its Courses page
-function makeCourseFolderReadme(course) {
-  var folder = slugify(course.title);
-  var card = '<div class="card">\n\n![](' + folder + '/' + bannerImage + ' ":no-zoom")\n\n## [' + course.title + '](' + folder + '/home.md)\n\n' +
-    (course.description || 'Describe the course in a sentence or two.') + '\n\n</div>';
-  return '# ' + course.title + '\n\n' +
-    'A course folder made with Docsify Site Creator, ready to add to a site made from the ' +
-    '[Docsify Open Courses Starter Kit](https://github.com/hibbitts-design/docsify-open-courses-starter-kit) or the ' +
-    '[Docsify-This Courses Site Template](https://github.com/hibbitts-design/docsify-this-courses-site).\n\n' +
-    '## Add it to your site\n\n' +
-    '1. Copy the `' + folder + '` folder into your site – into its `docs` folder for the Starter Kit, or the top of the repo for the Docsify-This template.\n' +
-    '2. Add this card to the Courses page (`home.md`), inside `<div class="card-list-courses">`:\n\n' +
-    '```markdown\n' + card + '\n```\n\n' +
-    '## Edit it\n\n' +
-    'Each page is a Markdown file in the folder, such as `home.md` and `module-01.md`. The sidebar is `_sidebar.md` and the navbar `_navbar.md`. ' +
-    'Links start with the folder\'s name (`' + folder + '/`), as in the site\'s other courses, so if you rename the folder, change the links too. ' +
-    'The licence line at the bottom of each page is the site\'s own, in its `_footer.md`.' +
-    // colours and custom CSS are the whole site's too, so they're not in the folder
-    (course.colours || course.customCSS ? ' So are its colours and custom CSS – for the Starter Kit in `assets/css/custom.css`, for the Docsify-This template in its Docsify-This link\'s settings.' : '') +
-    '\n\n' + addingLaterNote(course, folder + '/') + '\n' +
-    'The banner photo (`' + bannerImage + '`) is a sample to replace with your own – ' + photoCredits[bannerImage] + '\n';
+    'then add a line for it in `_sidebar.md`' + (course.pages.indexOf('schedule') !== -1 ? ' and `schedule.md`' : '') + '.\n';
 }
 
 // The zip's files, as a folder list
 function makeFileList(course, pages) {
   var lines = [];
   var indent = '';
-  if (course.destination === 'courses-folder') {
-    var folder = slugify(course.title);
-    lines.push(folder + '/');
-    Object.keys(makeCourseFolderPages(course, pages)).forEach(function (file) {
-      lines.push('  ' + file);
-    });
-    lines.push('  ' + bannerImage + ', images/credits.txt <span class="dim">the banner photo and its credit</span>');
-    lines.push('README.md <span class="dim">how to add it to your Courses site, with its card</span>');
-    return lines.join('\n');
-  }
   if (course.destination === 'kit') {
     lines.push('docs/');
     lines.push('  index.html, assets/ <span class="dim">from the kit</span>');
@@ -1317,15 +1255,6 @@ function publishSteps(course) {
   // while the LMS links still point to the example course (example.edu), a reminder to change or clear them
   var exampleLms = course.kind === 'course' && course.lms.some(function (link) { return /example\.edu/.test(link[2]); });
   var lmsStep = 'Replace the example LMS links with your own course\'s (<strong>More options › LMS links in the sidebar</strong>), or clear them, before you share the link.';
-  if (course.destination === 'courses-folder') {
-    return [
-      '<strong>Unzip</strong> the download, and copy the <code>' + slugify(course.title) + '</code> folder into your Courses site – ' +
-        'into its <code>docs</code> folder for the Starter Kit, or the top of the repo for the Docsify-This template.',
-      'Add the course\'s card to the site\'s Courses page (<code>home.md</code>) – <code>README.md</code> in the download has it, ready to paste.',
-      exampleLms ? lmsStep : null,
-      'Commit the changes, and the course appears on your site\'s Courses page.'
-    ];
-  }
   if (course.destination === 'kit') {
     return [
       newRepo + '.',
@@ -1358,7 +1287,6 @@ function showDownloadDetails() {
   document.getElementById('next-steps-list').innerHTML = publishSteps(course).filter(Boolean).map(function (step) {
     return '<li>' + step + '</li>';
   }).join('');
-  document.getElementById('repo-field').style.display = course.destination === 'courses-folder' ? 'none' : 'block';
   document.getElementById('repo').placeholder = 'https://github.com/your-name/' + slugify(course.title);
   document.getElementById('repo-help').textContent = course.destination === 'kit' ?
     'The GitHub repo the files will go in, so the steps below can link straight to its upload page and Pages settings. You can also fill it in later.' :
@@ -1434,10 +1362,10 @@ function makeReadme(course, pages) {
   var photoNote = 'The ' + currentKit().imageName + ' (`' + photo + '`) is a sample to replace with your own – ' + photoCredits[photo] + '\n';
   if (course.kind === 'guide') {
     readme += 'Each page is a Markdown file. `home.md` is the cover, and each section has a folder with `README.md` (its overview) and a file per page. ' +
-      'The sidebar is `_sidebar.md`.\n\n' + addingLaterNote(course, '');
+      'The sidebar is `_sidebar.md`.\n\n' + addingLaterNote(course);
   } else {
     readme += 'Each page is a Markdown file, such as `home.md` and `module-01.md`. The sidebar is `_sidebar.md` and the navbar `_navbar.md`.\n\n' +
-      addingLaterNote(course, '');
+      addingLaterNote(course);
   }
   readme += '\n' + photoNote;
   return readme;
@@ -1538,21 +1466,10 @@ function buildKitZip(zip) {
   });
 }
 
-// A course folder for a Courses site: the folder (with its banner photo) and a README at the top
-function buildCourseFolderZip(zip) {
-  var folder = slugify(course.title);
-  var folderPages = makeCourseFolderPages(course, pages);
-  Object.keys(folderPages).forEach(function (name) {
-    zip.file(folder + '/' + name, folderPages[name]);
-  });
-  zip.file('README.md', makeCourseFolderReadme(course));
-  return addPhotos(zip, folder + '/');
-}
-
 // The zip's name, such as "my-open-course-docsify-this.zip"
 function zipName() {
   var slug = slugify(course.title);
-  var endings = { 'kit': '-starter-kit', 'courses-folder': '-course-folder', 'docsify-this': '-docsify-this' };
+  var endings = { 'kit': '-starter-kit', 'docsify-this': '-docsify-this' };
   return slug + endings[course.destination] + '.zip';
 }
 
@@ -1561,7 +1478,6 @@ function buildZip() {
   var zip = new JSZip();
   return loadKitVersion(currentKit()).then(function () {
     if (course.destination === 'kit') return buildKitZip(zip);
-    if (course.destination === 'courses-folder') return buildCourseFolderZip(zip);
     return buildDocsifyThisZip(zip);
   }).then(function () {
     return zip.generateAsync({ type: 'blob' });
@@ -1786,6 +1702,10 @@ function restoreForm() {
       field.value = values[item.key];
     }
   });
+  // a download choice that's no longer offered (such as the course folder, removed since it was saved) → Docsify-This
+  if (!document.querySelector('input[name="destination"]:checked')) {
+    document.querySelector('input[name="destination"][value="docsify-this"]').checked = true;
+  }
   // the colour fields' squares show their restored colours
   ['link-colour', 'theme-colour'].forEach(function (id) {
     setColourField(id, colourValue(id, '#0374b5'));
@@ -1885,11 +1805,6 @@ function showFieldsFor(kind) {
   document.getElementById('title-label').textContent = isGuide ? 'Guide title' : 'Course name';
   document.getElementById('description').placeholder = isGuide ? 'Shown below the cover on the home page' : 'Shown on the Course Welcome page';
   document.getElementById('kit-option-name').textContent = 'Docsify ' + kits[kind].label;
-  document.getElementById('courses-folder-option').hidden = isGuide;
-  var foldersChoice = document.querySelector('input[name="destination"][value="courses-folder"]');
-  if (isGuide && foldersChoice.checked) {
-    document.querySelector('input[name="destination"][value="docsify-this"]').checked = true;
-  }
   document.getElementById('preview-title').textContent = isGuide ? 'Your guide, live' : 'Your course, live';
   document.getElementById('site-frame').title = 'Preview of the ' + kind + ' as a site';
   document.getElementById('preview-hint').textContent = 'Click around – this is what your ' + (isGuide ? 'readers' : 'students') + ' will see.';
