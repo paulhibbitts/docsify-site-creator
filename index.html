@@ -1566,9 +1566,11 @@ function repoBasePath(address) {
   return 'https://raw.codeberg.page/' + repo.owner + '/' + repo.name;
 }
 
-// A GitHub or Codeberg repo's address → { site: 'github' or 'codeberg', owner, name } (null for anything else)
+// A GitHub or Codeberg repo's address → { site: 'github' or 'codeberg', owner, name } (null for anything else).
+// Only the letters, numbers, - _ and . that the two sites allow in names are accepted, so the owner and name can
+// go into the steps' links and the README as they are.
 function repoParts(address) {
-  var found = address.match(/^https?:\/\/(github\.com|codeberg\.org)\/([^\/]+)\/([^\/#?]+)/);
+  var found = address.match(/^https?:\/\/(github\.com|codeberg\.org)\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)(?:[\/#?]|$)/);
   if (!found) return null;
   return { site: found[1] === 'github.com' ? 'github' : 'codeberg', owner: found[2], name: found[3].replace(/\.git$/, '') };
 }
@@ -1614,7 +1616,7 @@ function kitKeepMyPlace(html, course) {
                .replace(/[ \t]*<script src="[^"]*docsify-keep-my-place\.js"><\/script>[ \t]*\n?/, '');
   }
   if (!course.keepMyPlaceLabel) return html;
-  var label = 'label: ' + JSON.stringify(course.keepMyPlaceLabel) + ',';
+  var label = 'label: ' + asScriptValue(course.keepMyPlaceLabel) + ',';   // asScriptValue: a "<" can't end the script
   // the course kit has the setting already; the guide kit gets it after its window.$docsify = { line
   if (/keepMyPlace:\s*\{/.test(html)) {
     return html.replace(/(keepMyPlace:\s*\{\s*)label:\s*'[^']*',/, function (whole, start) { return start + label; });
@@ -1834,10 +1836,10 @@ function buildKitZip(zip) {
       // index.html, custom.css and README.md are changed, so they're read as text
       if (path === 'docs/index.html') {
         return fetchFile(kitRoot + path, true).then(function (html) {
-          html = html.replace(kit.nameLine, 'name: ' + JSON.stringify(course.title) + ',');
+          html = html.replace(kit.nameLine, function () { return 'name: ' + asScriptValue(course.title) + ','; });   // a "<" can't end the script
           // the browser tab's title and the description for search results and link previews (the kit's own
           // say "Open Education Essentials" or "Docsify Open Course Starter Kit")
-          html = html.replace(/<title>[^<]*<\/title>/, '<title>' + escapeHtml(course.title) + '</title>');
+          html = html.replace(/<title>[^<]*<\/title>/, function () { return '<title>' + escapeHtml(course.title) + '</title>'; });
           html = html.replace(/(<meta name="description" content=")[^"]*(")/, function (whole, start, end) {
             return start + escapeHtml(course.description || course.title) + end;
           });
