@@ -1058,6 +1058,15 @@ function inlineStylesheets(html, kit) {
   return html.replace(/<head>/i, '<head>\n' + matchMediaScript);
 }
 
+// Runs inside the framed page: Docsify scrolls to a heading or glossary entry with scrollIntoView, which would also
+// scroll Jumpstart's own page around the frame, so scrolling stays inside the frame
+function scrollInsideFrame() {
+  Element.prototype.scrollIntoView = function () {
+    var top = this.getBoundingClientRect().top + window.pageYOffset;
+    window.scrollTo({ top: top, behavior: 'smooth' });
+  };
+}
+
 // The kit's page, changed to run here
 function makeFramedPage() {
   var kit = currentKit();
@@ -1067,7 +1076,7 @@ function makeFramedPage() {
 
   // 2. first thing in the page: answer the page requests
   var answerer = '<script>(' + answerPageRequests.toString() + ')(' + asScriptValue(pagesForPreview()) + ', ' + asScriptValue(kitAddress) + ');</' + 'script>';
-  html = html.replace(/<head>/i, '<head>\n' + answerer);
+  html = html.replace(/<head>/i, '<head>\n' + answerer + '\n<script>(' + scrollInsideFrame.toString() + ')();</' + 'script>');
 
   // 3. just before Docsify loads: pages and images come from the kit's address, the site's name is the course's,
   //    and the name links to the home page (Docsify's default link is the page's own address, which a blob: page can't use)
