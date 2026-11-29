@@ -43,8 +43,8 @@ The kits stay unchanged, so these are kept here. If a kit changes one of them, c
 | `assets/favicon/favicon.png` link | ✓ | ✓ | A favicon chosen in More options replaces that file (the preview swaps the link) |
 
 The kits' sample images (outside `assets/`) are all left out of the zips. The sample photos come from this
-folder's `images/` instead – `pencils-banner.jpg` for courses (Lucas George Wendt on Unsplash) and
-`planner-cover.jpg` for guides (Ionela Mat on Unsplash) – with an `images/credits.txt` in each zip. The preview
+folder's `images/` instead – `banner.jpg` for courses (Lucas George Wendt on Unsplash) and
+`cover.jpg` for guides (Ionela Mat on Unsplash) – with an `images/credits.txt` in each zip. The preview
 points the pages at them by full address, since a relative one would be looked for in the kit.
 
 The generated pages follow each kit's layout: one page per week or module for courses, and for guides a cover

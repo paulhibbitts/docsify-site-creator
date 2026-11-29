@@ -479,11 +479,11 @@ Putting It into Practice
 
 // The sample photos, kept in this folder's images/ (not in the kits): the banner at the top of each week's page,
 // and the cover on a guide's home page. The same path is used in the pages and in the zip.
-var bannerImage = 'images/pencils-banner.jpg';
-var coverImage = 'images/planner-cover.jpg';
+var bannerImage = 'images/banner.jpg';
+var coverImage = 'images/cover.jpg';
 var photoCredits = {
-  'images/pencils-banner.jpg': 'Photo by Lucas George Wendt on Unsplash – https://unsplash.com/photos/g43s3CMaZu8',
-  'images/planner-cover.jpg': 'Photo by Ionela Mat on Unsplash – https://unsplash.com/photos/0K5c8b8oSLs'
+  'images/banner.jpg': 'Photo by Lucas George Wendt on Unsplash – https://unsplash.com/photos/g43s3CMaZu8',
+  'images/cover.jpg': 'Photo by Ionela Mat on Unsplash – https://unsplash.com/photos/0K5c8b8oSLs'
 };
 
 var monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -1292,7 +1292,11 @@ function publishSteps(course) {
     'its files and folders, not the folder itself';
   // the sample photo can be swapped for your own: same name, so nothing else needs changing
   var photoPath = (course.destination === 'kit' ? 'docs/' : '') + kits[course.kind].images[0];
-  var ownPhoto = 'To use your own ' + kits[course.kind].imageName + ', replace <code>' + photoPath + '</code> with yours, keeping the same name.';
+  var ownPhoto = 'To use your own ' + kits[course.kind].imageName + ', replace <code>' + photoPath + '</code> with yours, keeping the same name.' +
+    // every week shows the same banner, so each can also have its own
+    (course.kind === 'course' ? ' That changes every ' + course.unit.toLowerCase() + '\'s banner – to give one its own, add a photo to the <code>' +
+      (course.destination === 'kit' ? 'docs/' : '') + 'images</code> folder and, in the first line of its file (such as <code>module-01.md</code>), change <code>banner.jpg</code> to your photo\'s name ' +
+      'and <code>Image Description</code> to a few words describing it.' : '');
   // while the LMS links still point to the example course (example.edu), a reminder to change or clear them
   var exampleLms = course.kind === 'course' && course.lms.some(function (link) { return /example\.edu/.test(link[2]); });
   var lmsStep = 'Replace the example LMS links with your own course\'s (<strong>More options › LMS links in the sidebar</strong>), or clear them, before you share the link.';
@@ -1512,8 +1516,14 @@ function editSection(course, folder) {
     text += 'The LMS links in `' + folder + '_sidebar.md` still point to example.edu – replace them with your own course\'s, or remove them.\n\n';
   }
   var photo = currentKit().images[0];
-  return text +
-    'The ' + currentKit().imageName + ' (`' + folder + photo + '`) is a sample to replace with your own – ' + photoCredits[photo] + '\n';
+  text += 'The ' + currentKit().imageName + ' (`' + folder + photo + '`) is a sample to replace with your own – ' + photoCredits[photo] + '\n';
+  // every week shows the same banner, so each can also have its own
+  if (course.kind === 'course') {
+    text += '\nEvery ' + course.unit.toLowerCase() + ' shows it, so replacing it (keeping its name) changes them all. To give one its own banner, ' +
+      'add a photo to `' + folder + 'images` and, in the first line of its file (such as `module-01.md`), change `banner.jpg` to your photo\'s name ' +
+      'and `Image Description` to a few words describing it.\n';
+  }
+  return text;
 }
 
 // For the Starter Kit download: how to publish and edit the guide or course, put above the kit's own README
