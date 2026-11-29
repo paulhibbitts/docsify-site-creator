@@ -1483,8 +1483,9 @@ function publishSteps(course) {
     'Each ' + course.unit.toLowerCase() + ' has a placeholder banner named after its file, such as <code>' + (course.destination === 'kit' ? 'docs/' : '') +
       'images/module-01.jpg</code> for <code>module-01.md</code>. To use your own photo, replace it, keeping the name, and in the first line of that file ' +
       'change <code>Image Description</code> to a few words describing it.' +
-      (course.pages.indexOf('welcome') !== -1 ? ' The Course Welcome\'s welcome photo (<code>' + (course.destination === 'kit' ? 'docs/' : '') +
-        welcomeImage + '</code>) can be replaced the same way.' : '') :
+      (course.pages.indexOf('welcome') !== -1 ? ' To use your own welcome photo, replace <code>' + (course.destination === 'kit' ? 'docs/' : '') +
+        welcomeImage + '</code>, keeping the name, and in the first line of <code>course-welcome.md</code> change <code>Welcome sign</code> ' +
+        'to a few words describing it.' : '') :
     'The cover is a placeholder – to use your own, replace <code>' + photoPath + '</code> with yours, keeping the same name. ' +
       // the kits and Docsify-This show a portrait cover whole with guide-cover-portrait
       'For a portrait cover, such as a book cover, change <code>&lt;div class="guide-cover"&gt;</code> in <code>home.md</code> to ' +
@@ -1763,7 +1764,8 @@ function editSection(course, folder) {
     text += 'Each ' + course.unit.toLowerCase() + ' has a placeholder banner named after its file, such as `' + folder + 'images/module-01.jpg` for `module-01.md`. ' +
       'To use your own photo, replace it, keeping the name, and in the first line of that file change `Image Description` to a few words describing it.\n';
     if (course.pages.indexOf('welcome') !== -1) {
-      text += '\nThe Course Welcome\'s welcome photo (`' + folder + welcomeImage + '`) can be replaced the same way – ' + welcomeCredit + '\n';
+      text += '\nTo use your own welcome photo, replace `' + folder + welcomeImage + '`, keeping the name, and in the first line of `course-welcome.md` ' +
+        'change `Welcome sign` to a few words describing it. The sample is a ' + welcomeCredit.charAt(0).toLowerCase() + welcomeCredit.slice(1) + '.\n';
     }
   } else {
     text += 'The cover (`' + folder + photo + '`) is a placeholder to replace with your own, keeping the same name. ' +
