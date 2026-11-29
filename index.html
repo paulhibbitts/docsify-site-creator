@@ -1244,6 +1244,21 @@ function inlineStylesheets(html, kit) {
   return html.replace(/<head>/i, '<head>\n' + matchMediaScript);
 }
 
+// Runs inside the framed page: Keep My Place saves the last page read under a key that starts with the page's
+// address, and each rebuilt preview has a new one (a blob: address), so its Continue reading link would be lost.
+// Here those keys get a steady address in place of the page's.
+function steadyPlaceInPreview() {
+  var steady = function (key) {
+    return String(key).replace(/^docsify-keep-my-place\|[^|]*\|/, 'docsify-keep-my-place|site-creator-preview|');
+  };
+  ['getItem', 'removeItem'].forEach(function (name) {
+    var original = Storage.prototype[name];
+    Storage.prototype[name] = function (key) { return original.call(this, steady(key)); };
+  });
+  var originalSet = Storage.prototype.setItem;
+  Storage.prototype.setItem = function (key, value) { return originalSet.call(this, steady(key), value); };
+}
+
 // Runs inside the framed page: Docsify scrolls to a heading or glossary entry with scrollIntoView, which would also
 // scroll Site Creator's own page around the frame, so scrolling stays inside the frame
 function scrollInsideFrame() {
@@ -1263,7 +1278,8 @@ function makeFramedPage() {
 
   // 2. first thing in the page: answer the page requests
   var answerer = '<script>(' + answerPageRequests.toString() + ')(' + asScriptValue(pagesForPreview()) + ', ' + asScriptValue(kitAddress) + ');</' + 'script>';
-  html = html.replace(/<head>/i, '<head>\n' + answerer + '\n<script>(' + scrollInsideFrame.toString() + ')();</' + 'script>');
+  html = html.replace(/<head>/i, '<head>\n' + answerer + '\n<script>(' + scrollInsideFrame.toString() + ')();</' + 'script>' +
+    '\n<script>(' + steadyPlaceInPreview.toString() + ')();</' + 'script>');
 
   // 3. just before Docsify loads: pages and images come from the kit's address, the site's name is the course's,
   //    and the name links to the home page (Docsify's default link is the page's own address, which a blob: page can't use)
@@ -2280,6 +2296,12 @@ document.getElementById('download-card').addEventListener('change', function () 
 
 restoreForm();
 showFavicon();
+// earlier previews left a Keep My Place entry for each rebuilt page's address (a long random code) – removed here
+try {
+  Object.keys(localStorage).forEach(function (key) {
+    if (/^docsify-keep-my-place\|[^|]*\/[0-9a-f-]{36}\|/.test(key)) localStorage.removeItem(key);
+  });
+} catch (error) { /* saving isn't allowed here */ }
 // a saved repo address picks the GitHub or Codeberg tab
 var savedRepo = repoParts(document.getElementById('repo').value.trim());
 if (savedRepo) publishSite = savedRepo.site;
