@@ -884,7 +884,7 @@ function makeFileList(course, pages) {
       lines.push('custom.css <span class="dim">your CSS</span>');
     }
     if (course.favicon) {
-      lines.push('images/favicon.png <span class="dim">your favicon</span>');
+      lines.push('favicon.png <span class="dim">your favicon</span>');
     }
     lines.push(kits[course.kind].images[0] + ', images/credits.txt <span class="dim">the ' + kits[course.kind].imageName + ' and its credit</span>');
     lines.push('README.md <span class="dim">with the Docsify-This link for the site' + docsifyThisSettingsNote(course) + '</span>');
@@ -902,7 +902,7 @@ function docsifyThisSettingsNote(course) {
     settings.push('loadCSS=custom.css');
   }
   if (course.favicon) {
-    settings.push('loadFavicon=images/favicon.png');
+    settings.push('loadFavicon=favicon.png');
   }
   return settings.length ? ', including ' + settings.join(', ') : '';
 }
@@ -1335,9 +1335,39 @@ function docsifyThisLink(course, pages, basePath) {
     link += '&loadCSS=custom.css';
   }
   if (course.favicon) {
-    link += '&loadFavicon=images/favicon.png';
+    link += '&loadFavicon=favicon.png';
   }
   return link;
+}
+
+// A link that opens the Docsify-This Web Page Builder with the same settings, to change them there.
+// $homeFile: home.md's address on GitHub or Codeberg (the builder's Markdown File URL)
+function webPageBuilderLink(course, pages, homeFile) {
+  var link = 'https://docsify-this.net/?advanced=true&url-field=' + homeFile + '&sidebar=true&loadSidebar=true';
+  if (pages['_navbar.md']) {
+    link += '&loadNavbar=true';
+  }
+  if (pages['_footer.md']) {
+    link += '&loadFooter=true';
+  }
+  link += '&pagination=true&searchbox=true&dark-mode=auto&name=' + encodeURIComponent(course.title);
+  if (course.colours) {
+    link += '&link-color=' + course.colours.link.slice(1);
+  }
+  if (course.customCSS) {
+    link += '&loadCSS=true';
+  }
+  if (course.favicon) {
+    link += '&loadFavicon=true';
+  }
+  return link;
+}
+
+// home.md's address on GitHub or Codeberg, for the Web Page Builder (with YOUR-NAME and YOUR-REPO without a repo)
+function homeFileAddress(address) {
+  var repo = repoParts(address);
+  if (!repo) return 'https://github.com/YOUR-NAME/YOUR-REPO/blob/main/home.md';
+  return repo.site === 'github' ? repoPage(repo, 'blob/main/home.md') : repoPage(repo, 'src/branch/main/home.md');
 }
 
 // The README for the Docsify-This download
@@ -1355,9 +1385,19 @@ function makeReadme(course, pages) {
     '1. Put these files in a public GitHub or Codeberg repo.\n' +
     '2. Open the ' + course.kind + ' with Docsify-This: [' + course.title + '](' + link + ')\n';
   if (placeholder) {
-    readme += '\nIn the link, replace YOUR-NAME and YOUR-REPO with your GitHub name and repo ' +
-      '(for Codeberg, use https://raw.codeberg.page/YOUR-NAME/YOUR-REPO in place of the raw.githubusercontent.com address).\n';
+    readme += '\nIn the links in this README, replace YOUR-NAME and YOUR-REPO with your GitHub name and repo ' +
+      '(for Codeberg, use https://raw.codeberg.page/YOUR-NAME/YOUR-REPO in place of the raw.githubusercontent.com address, ' +
+      'and https://codeberg.org/YOUR-NAME/YOUR-REPO/src/branch/main/home.md in place of the github.com one).\n';
   }
+  // its settings, one per line, and a link to change them in the Web Page Builder
+  readme += '\n## Change its settings\n\n' +
+    'The settings in its Docsify-This link:\n\n```\n' + link.split('?')[1].split('&').join('\n') + '\n```\n\n' +
+    'To change them, such as its fonts or colours, [open it in the Docsify-This Web Page Builder](' +
+    webPageBuilderLink(course, pages, homeFileAddress(document.getElementById('repo').value.trim())) +
+    ') with these settings filled in, then choose **Publish as a Web Page** for its new link.' +
+    // the Web Page Builder has a link colour but no theme colour
+    (course.colours ? ' The Web Page Builder has no theme colour setting, so add `&theme-color=' + course.colours.theme.slice(1) + '` to the end of the new link.' : '') +
+    '\n';
   readme += '\n## Edit it\n\n';
   var photo = currentKit().images[0];
   var photoNote = 'The ' + currentKit().imageName + ' (`' + photo + '`) is a sample to replace with your own – ' + photoCredits[photo] + '\n';
@@ -1390,7 +1430,7 @@ function buildDocsifyThisZip(zip) {
   if (course.customCSS) {
     zip.file('custom.css', course.customCSS + '\n');
   }
-  addFavicon(zip, 'images/favicon.png');
+  addFavicon(zip, 'favicon.png');   // at the top, where the Web Page Builder's favicon setting looks for it
   zip.file('README.md', makeReadme(course, pages));
   return addPhotos(zip, '');
 }
