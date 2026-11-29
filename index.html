@@ -354,7 +354,7 @@ Putting It into Practice
 
       <!-- options most people can skip, folded away -->
       <details id="more-options" class="more-options">
-        <summary>More options <span class="font-normal text-[14px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">licence, Learning Objectives, custom CSS and favicon</span></span></summary>
+        <summary>More options <span class="font-normal text-[14px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">licence, Learning Objectives, light and dark, custom CSS and favicon</span></span></summary>
         <div class="mt-4">
       <fieldset id="license-fieldset">
         <legend>Licence</legend>
@@ -396,6 +396,16 @@ Putting It into Practice
       <input type="checkbox" id="own-colours" hidden>
       <input type="hidden" id="link-colour" value="#0374b5">
       <input type="hidden" id="theme-colour" value="#0374b5">
+
+      <fieldset id="scheme-fieldset">
+        <legend>Light and dark</legend>
+        <label class="sr-only" for="colour-scheme">Light and dark</label>
+        <select id="colour-scheme" class="field-input">
+          <option value="auto" selected>Light or dark, following each reader's device</option>
+          <option value="light">Light only</option>
+          <option value="dark">Dark only</option>
+        </select>
+      </fieldset>
 
       <fieldset>
         <legend>Custom CSS <span class="font-normal text-[14px] text-stone-500 dark:text-stone-400">(optional)</span></legend>
@@ -587,6 +597,7 @@ function readForm() {
     lms: readLmsLinks(),
     customCSS: document.getElementById('custom-css').value.trim(),
     favicon: document.getElementById('favicon-data').value,   // a PNG as a data: address, or '' for none
+    scheme: document.getElementById('colour-scheme').value,   // 'auto' (follows each reader's device), 'light' or 'dark'
     // null when the kit's own colours are kept
     colours: document.getElementById('own-colours').checked ? {
       link: colourValue('link-colour', '#0374b5'),
@@ -1026,15 +1037,34 @@ function switchOnDarkMode(html) {
   return html.replace(/<!--\s*(<link[^>]*core-dark\.min\.css[^>]*>)\s*-->/, '$1');
 }
 
-var previewDark = false;   // the preview's Light | Dark switch
+// The kit's page for the light and dark choice: Light only leaves Core Dark off, Auto switches it on for devices set
+// to dark, and Dark only switches it on for every device (without its media="(prefers-color-scheme: dark)")
+function kitColourScheme(html, scheme) {
+  if (scheme === 'light') return html;
+  html = switchOnDarkMode(html);
+  if (scheme === 'dark') {
+    html = html.replace(/(<link[^>]*core-dark\.min\.css[^>]*?)\s*media="\(prefers-color-scheme:\s*dark\)"/, '$1');
+  }
+  return html;
+}
+
+var previewDark = false;   // the preview's Light | Dark switch (shown with Auto)
+
+// Whether the preview is dark: always with Dark only, never with Light only, and with Auto as the switch says
+function previewIsDark() {
+  if (course.scheme === 'dark') return true;
+  if (course.scheme === 'light') return false;
+  return previewDark;
+}
 
 // The preview can't ask the browser to pretend the device is dark, so in the preview the kit's stylesheets are
 // put into the page with their dark rules always on (Dark) or always off (Light), whatever the device is set to.
 function forcedColourScheme(css, stylesheetAddress) {
   var on = 'min-width: 0px';    // always true
   var off = 'max-width: 0px';   // never true
-  css = css.replace(/prefers-color-scheme:\s*dark/g, previewDark ? on : off)
-           .replace(/prefers-color-scheme:\s*light/g, previewDark ? off : on);
+  var dark = previewIsDark();
+  css = css.replace(/prefers-color-scheme:\s*dark/g, dark ? on : off)
+           .replace(/prefers-color-scheme:\s*light/g, dark ? off : on);
   // url(...) addresses point next to the stylesheet, as they did when it was linked
   return css.replace(/url\(\s*(['"]?)(?![a-z]+:|\/\/|#)([^'")]+)\1\s*\)/gi, function (whole, quote, path) {
     return 'url(' + quote + new URL(path, stylesheetAddress).href + quote + ')';
@@ -1059,7 +1089,7 @@ function inlineStylesheets(html, kit) {
     var css = kit.styles[link.href];
     if (css === undefined) return;   // couldn't be fetched: left as a link
     var darkOnly = /media="\(prefers-color-scheme:\s*dark\)"/.test(link.tag);
-    var style = (darkOnly && !previewDark) ? '' :
+    var style = (darkOnly && !previewIsDark()) ? '' :
       '<style>' + forcedColourScheme(css, link.href).replace(/<\//g, '<\\/') + '</style>';
     html = html.replace(link.tag, style);
   });
@@ -1068,7 +1098,7 @@ function inlineStylesheets(html, kit) {
     'window.matchMedia = function (query) { if (/prefers-color-scheme/.test(query)) { ' +
     'return { matches: /dark/.test(query) ? dark : !dark, media: query, addEventListener: function () {}, ' +
     'removeEventListener: function () {}, addListener: function () {}, removeListener: function () {} }; } ' +
-    'return original(query); }; })(' + previewDark + ');</' + 'script>';
+    'return original(query); }; })(' + previewIsDark() + ');</' + 'script>';
   return html.replace(/<head>/i, '<head>\n' + matchMediaScript);
 }
 
@@ -1328,7 +1358,7 @@ function docsifyThisLink(course, pages, basePath) {
   if (pages['_footer.md']) {
     link += '&loadFooter=_footer.md';
   }
-  link += '&pagination=true&searchbox=true&dark-mode=auto&name=' + encodeURIComponent(course.title);
+  link += '&pagination=true&searchbox=true' + darkModeSetting(course) + '&name=' + encodeURIComponent(course.title);
   if (course.colours) {
     link += '&link-color=' + course.colours.link.slice(1) + '&theme-color=' + course.colours.theme.slice(1);
   }
@@ -1341,6 +1371,13 @@ function docsifyThisLink(course, pages, basePath) {
   return link;
 }
 
+// Docsify-This's dark-mode setting for the light and dark choice: auto follows each reader's device, on is always
+// dark, and with none it's always light
+function darkModeSetting(course) {
+  if (course.scheme === 'light') return '';
+  return course.scheme === 'dark' ? '&dark-mode=on' : '&dark-mode=auto';
+}
+
 // A link that opens the Docsify-This Web Page Builder with the same settings, to change them there.
 // $homeFile: home.md's address on GitHub or Codeberg (the builder's Markdown File URL)
 function webPageBuilderLink(course, pages, homeFile) {
@@ -1351,7 +1388,7 @@ function webPageBuilderLink(course, pages, homeFile) {
   if (pages['_footer.md']) {
     link += '&loadFooter=true';
   }
-  link += '&pagination=true&searchbox=true&dark-mode=auto&name=' + encodeURIComponent(course.title);
+  link += '&pagination=true&searchbox=true' + darkModeSetting(course) + '&name=' + encodeURIComponent(course.title);
   if (course.colours) {
     link += '&link-color=' + course.colours.link.slice(1);
   }
@@ -1508,7 +1545,7 @@ function buildKitZip(zip) {
           html = html.replace(/(<meta name="description" content=")[^"]*(")/, function (whole, start, end) {
             return start + escapeHtml(course.description || course.title) + end;
           });
-          html = switchOnDarkMode(html);   // dark on readers' devices set to dark, as with Docsify-This
+          html = kitColourScheme(html, course.scheme);   // light, dark, or following each reader's device
           // the kit's footer is off by default; with a licence line in _footer.md, it's switched on
           if (pages['_footer.md']) {
             html = html.replace('var footer = false;', 'var footer = true;');
@@ -1682,7 +1719,7 @@ function showSwatchState() {
   if (ownColours && !isSwatch && document.activeElement !== custom) {
     setColourField('swatch-custom', link);
   }
-  document.getElementById('colour-note').textContent = ownColours && contrastRatio(link, '#ffffff') < 4.5 ?
+  document.getElementById('colour-note').textContent = ownColours && course.scheme !== 'dark' && contrastRatio(link, '#ffffff') < 4.5 ?
     'This link colour may be hard to read – a darker one would help.' : '';
 }
 
@@ -1884,8 +1921,8 @@ function showFieldsFor(kind) {
   ['objectives-fieldset'].forEach(function (id) {
     document.getElementById(id).hidden = !isGuide;
   });
-  document.getElementById('more-options-list').textContent = isGuide ? 'licence, Learning Objectives, custom CSS and favicon' :
-    'licence, other pages, LMS links, custom CSS and favicon';
+  document.getElementById('more-options-list').textContent = isGuide ? 'licence, Learning Objectives, light and dark, custom CSS and favicon' :
+    'licence, other pages, LMS links, light and dark, custom CSS and favicon';
   document.getElementById('guide-fields').hidden = !isGuide;
   document.getElementById('title-label').textContent = isGuide ? 'Guide title' : 'Course name';
   document.getElementById('description').placeholder = isGuide ? 'Shown below the cover on the home page' : 'Shown on the Course Welcome page';
@@ -1925,6 +1962,8 @@ function update() {
   saveForm();
   showSummaries(course);
   showSwatchState();
+  // the preview's Light | Dark switch is only needed when the site follows each reader's device
+  document.querySelector('.mode-switch').hidden = course.scheme !== 'auto';
   // the First day hint uses the real first week, such as "Week 1 (Nov 30 – Dec 6)"
   var unitName = course.unit.toLowerCase();
   document.getElementById('start-help').textContent = course.start ?
