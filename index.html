@@ -1238,7 +1238,10 @@ function showSite() {
   var oldAddress = siteAddress;
   siteAddress = URL.createObjectURL(new Blob([makeFramedPage()], { type: 'text/html' }));
   siteFrame.src = siteAddress + route;
-  siteNote.textContent = 'Shown with the ' + kit.label + ' – made in your browser, nothing is uploaded.';
+  // with Auto, a few words on what it means (the switch's own explanation only shows on hover)
+  siteNote.textContent = 'Shown with the ' + kit.label +
+    (course.scheme === 'auto' ? ' – Auto follows each reader\'s light or dark setting' : '') +
+    ' – made in your browser, nothing is uploaded.';
   // the old page may still be open in another tab, so it's kept for a minute
   if (oldAddress) {
     setTimeout(function () { URL.revokeObjectURL(oldAddress); }, 60000);
