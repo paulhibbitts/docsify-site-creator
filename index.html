@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="Answer a few questions and get a guide, textbook or course as Markdown files, laid out and ready for your own content, no web server required.">
 <title>Docsify Guide and Course Jumpstart – for Docsify-This and the Docsify Starter Kits</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><style>path{stroke:%232c2a27}@media (prefers-color-scheme:dark){path{stroke:%23e8e6e3}}</style><path d='M13 3v7h6l-8 11v-7H5l8-11'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='5' fill='%23317343'/><g fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='6' y='4' width='12' height='16' rx='1.5'/><path d='M9 9h6M9 12h6M9 15h4'/></g></svg>">
 <link rel="stylesheet" href="assets/shared.css">
 <!-- Coloris, the colour picker Docsify-This uses (the same copy, in assets/vendor/coloris) -->
 <link rel="stylesheet" href="assets/vendor/coloris/coloris.min.css">
@@ -47,6 +47,8 @@
   .more-options > summary { font-size: 15px; font-weight: 600; cursor: pointer; }
   /* the layout: preview first on narrow screens; side by side from 1100px, with the preview staying in view */
   .jumpstart-layout { display: flex; flex-direction: column; }
+  /* on phones the preview is shorter, so the form isn't two screens down */
+  @media (max-width: 640px) { .jumpstart-preview iframe { height: 420px; } }
   @media (min-width: 1100px) {
     .jumpstart-layout {
       /* the form grows with the window (a third of it, 400–480px), and the preview gets the rest */
@@ -1252,8 +1254,7 @@ function showSite() {
   var oldAddress = siteAddress;
   siteAddress = URL.createObjectURL(new Blob([makeFramedPage()], { type: 'text/html' }));
   siteFrame.src = siteAddress + route;
-  var versionNote = kit.fixedVersion ? 'its main branch, until its next release' : kit.version + ', its latest release';
-  siteNote.textContent = 'The ' + kit.label + ' (' + versionNote + '), with your pages – made in your browser, nothing is uploaded.';
+  siteNote.textContent = 'Shown with the ' + kit.label + ' – made in your browser, nothing is uploaded.';
   // the old page may still be open in another tab, so it's kept for a minute
   if (oldAddress) {
     setTimeout(function () { URL.revokeObjectURL(oldAddress); }, 60000);
