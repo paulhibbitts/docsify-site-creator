@@ -367,7 +367,7 @@ Putting It into Practice
         <!-- each kind's own choice and wording, kept here (and saved with the form); the fields above show the current kind's -->
         <input type="hidden" id="keep-my-place-guide" value="on">
         <input type="hidden" id="keep-my-place-label-guide" value="">
-        <input type="hidden" id="keep-my-place-course" value="on">
+        <input type="hidden" id="keep-my-place-course" value="off">   <!-- off for courses at first: students go by the week, not where they left off -->
         <input type="hidden" id="keep-my-place-label-course" value="">
       </fieldset>
 
@@ -2256,13 +2256,14 @@ var exampleTitles = { course: 'My Open Course', guide: 'My Open Guide' };
 var continueKind = null;
 
 // Guides and courses each keep their own Continue reading choice and wording: while one kind is shown, its choice is
-// kept in its hidden fields; on switching, the other kind's choice is put back in the fields
+// kept in its hidden fields; on switching (and at first, so each kind starts with its own default – on for guides,
+// off for courses – or its saved choice), that kind's choice is put in the fields
 function showContinueChoice(kind) {
   var box = document.getElementById('keep-my-place');
   var label = document.getElementById('keep-my-place-label');
   var keptBox = document.getElementById('keep-my-place-' + kind);
   var keptLabel = document.getElementById('keep-my-place-label-' + kind);
-  if (continueKind === null || continueKind === kind) {
+  if (continueKind === kind) {
     keptBox.value = box.checked ? 'on' : 'off';
     keptLabel.value = label.value;
   } else {
