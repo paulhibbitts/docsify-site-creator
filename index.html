@@ -141,6 +141,23 @@
     .mode-button { color: #cbcac4; }
     .mode-button[aria-pressed="true"] { background: #6fc484; color: #111214; }
   }
+  /* the Markdown view: the open page's Markdown, over the preview */
+  .markdown-view { position: absolute; inset: 1px; display: flex; flex-direction: column; border-radius: 0.5rem;
+    background: #fcfcfb; color: #2c2a27; }
+  /* Site | Markdown: pills, as on the converters' previews, in Jumpstart's green */
+  .view-tabs { display: flex; align-items: center; gap: 0.35rem; margin-bottom: 0.6rem; }
+  .view-tab { font-size: 0.74rem; padding: 4px 10px; border-radius: 99px; border: 1px solid #d6d3d1; background: transparent;
+    color: #57534e; cursor: pointer; }
+  .view-tab[aria-pressed="true"] { background: #ecf5ee; border-color: #b9dcc1; color: #285e37; font-weight: 600; }
+  .view-tab-file { margin-left: auto; font-size: 12px; color: #5c5e5a; }
+  .markdown-view pre { flex: 1; margin: 0; padding: 0.75rem; overflow: auto; font-size: 13px; line-height: 1.55;
+    white-space: pre-wrap; word-break: break-word; }
+  @media (prefers-color-scheme: dark) {
+    .markdown-view { background: #1e2023; color: #e8e6e3; }
+    .view-tab { border-color: #57534e; color: #a8a29e; }
+    .view-tab-file { color: #a8a6a1; }
+    .view-tab[aria-pressed="true"] { background: #1a2e20; border-color: #2d5a38; color: #8fd29e; }
+  }
   .checks-stacked { flex-direction: column; gap: 0.4rem; }   /* one choice per line */
   .checks label { display: inline-flex; align-items: center; gap: 7px; font-size: 15px; cursor: pointer; }
   /* the preview panel, as in the converters */
@@ -216,8 +233,18 @@
         </div>
       </div>
       <div class="px-4 pb-4">
+        <!-- two ways to see the same pages: the site, or the Markdown behind the open page -->
+        <div class="view-tabs" role="group" aria-label="Show the site or its Markdown">
+          <button type="button" id="view-site" class="view-tab" aria-pressed="true">Site</button>
+          <button type="button" id="view-markdown" class="view-tab" aria-pressed="false">Markdown</button>
+          <code id="markdown-file" class="view-tab-file" hidden></code>
+        </div>
         <div class="relative">
           <iframe id="site-frame" title="Preview of the guide as a site" class="w-full h-[620px] rounded-lg border border-stone-200 dark:border-stone-700 bg-white"></iframe>
+          <!-- the open page's Markdown, shown with the Site | Markdown switch -->
+          <div id="markdown-view" class="markdown-view" hidden>
+            <pre id="markdown-text" tabindex="0" aria-label="The open page's Markdown"></pre>
+          </div>
           <!-- shown while the kit loads, so the first moments feel friendly rather than blank -->
           <div id="site-loading" class="site-loading" role="status" aria-live="polite">
             <span class="site-loading-dot" aria-hidden="true"></span>
@@ -1120,7 +1147,45 @@ function showLoading(text) {
 siteFrame.addEventListener('load', function () {
   if (siteFrame.src) {
     document.getElementById('site-loading').hidden = true;
+    // the Markdown view follows the page open in the preview
+    siteFrame.contentWindow.addEventListener('hashchange', showMarkdown);
+    showMarkdown();
   }
+});
+
+// ---- the Markdown view ----
+
+// The file of the page open in the preview: #/ → home.md, #/core-ideas/ → core-ideas/README.md,
+// #/module-01?id=slides → module-01.md
+function openPageFile() {
+  var hash = '';
+  try {
+    hash = siteFrame.contentWindow.location.hash;
+  } catch (error) { /* the preview isn't ready yet */ }
+  var path = hash.replace(/^#\/?/, '').split('?')[0];
+  if (path === '') return 'home.md';
+  if (path.endsWith('/')) return path + 'README.md';
+  return path.endsWith('.md') ? path : path + '.md';
+}
+
+// Shows the open page's Markdown (when the Markdown view is on)
+function showMarkdown() {
+  var view = document.getElementById('markdown-view');
+  var fileName = document.getElementById('markdown-file');
+  view.hidden = document.getElementById('view-markdown').getAttribute('aria-pressed') !== 'true';
+  fileName.hidden = view.hidden;
+  if (view.hidden) return;
+  var file = openPageFile();
+  fileName.textContent = file;
+  document.getElementById('markdown-text').textContent = pages[file] || 'This page isn\'t one of the Markdown files in the download.';
+}
+
+['view-site', 'view-markdown'].forEach(function (id) {
+  document.getElementById(id).addEventListener('click', function () {
+    document.getElementById('view-site').setAttribute('aria-pressed', id === 'view-site' ? 'true' : 'false');
+    document.getElementById('view-markdown').setAttribute('aria-pressed', id === 'view-markdown' ? 'true' : 'false');
+    showMarkdown();
+  });
 });
 
 function showSite() {
@@ -1713,6 +1778,7 @@ function update() {
     'Adds each ' + unitName + '\'s dates to its name.';
   showDownloadDetails();
   showSiteSoon();
+  showMarkdown();
 }
 
 document.getElementById('course-form').addEventListener('input', update);
