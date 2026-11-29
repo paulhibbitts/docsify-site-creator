@@ -41,12 +41,14 @@ The kits stay unchanged, so these are kept here. If a kit changes one of them, c
 | `assets/css/custom.css` link | ✓ | ✓ | Colours and custom CSS go into that file; the preview adds them right after the link |
 | `assets/favicon/favicon.png` link | ✓ | ✓ | A favicon chosen in More options replaces that file (the preview swaps the link) |
 | Keep My Place script line and its `<!-- Keep My Place Plugin … -->` comment | ✓ | ✓ | Both taken out when the Continue reading link is switched off |
+| `docs/images/belinda-fewings-6wAGwpsXHE0-unsplash.jpg` (welcome photo) | ✓ | – | Saved as a course's `images/course-welcome.jpg`, for its Course Welcome page, with its credit |
 | `keepMyPlace: { label: '…', }` setting | ✓ | – | The Continue reading link's own wording replaces the label (the guide kit gets the setting after its `window.$docsify = {` line) |
 
 The kits' sample images (outside `assets/`) are all left out of the zips. Instead, the images are drawn in the
 browser in the site's colour: a guide's cover (`images/cover.jpg`) and each course week's banner (`images/module-01.jpg`
 and so on). The preview shows them as data: addresses and the zip saves them as files, so there are no photo files
-or credits in this folder.
+or credits in this folder. The one photo is the course kit's welcome photo, read from the kit for the Course Welcome
+page (`images/course-welcome.jpg`, with an `images/credits.txt`).
 
 The generated pages follow each kit's layout: one page per week or module for courses, and for guides a cover
 (`home.md`), a folder per section with a `README.md` overview, and a `_footer.md` copy in each section folder
