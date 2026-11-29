@@ -259,9 +259,11 @@
       </fieldset>
 
       <fieldset>
-        <legend>Name</legend>
+        <legend>Name and description</legend>
         <label class="block text-[14px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="title" id="title-label">Guide title</label>
         <input type="text" id="title" class="field-input" value="My Open Guide">
+        <label class="block text-[14px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="description">Short description <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
+        <input type="text" id="description" class="field-input" placeholder="Shown below the cover on the home page">
       </fieldset>
 
       <!-- course only -->
@@ -301,19 +303,20 @@ Putting It into Practice
 - An Example
 - Further Reading</textarea>
         <span class="block text-[13px] text-stone-500 dark:text-stone-400 mt-1" id="outline-help">A line on its own is a section; a line starting with "-" is a page in the section above it. Each section also gets an overview page.</span>
+        <label class="block text-[14px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="section-label">Sections are called</label>
+        <select id="section-label" aria-describedby="section-label-help" class="field-input" style="width:auto">
+          <option value="Section" selected>Sections</option>
+          <option value="Chapter">Chapters</option>
+          <option value="Part">Parts</option>
+        </select>
+        <span class="block text-[13px] text-stone-500 dark:text-stone-400 mt-1" id="section-label-help">Shown on each section's card and overview, such as "Chapter 1".</span>
       </fieldset>
       </div>
 
       <!-- options most people can skip, folded away -->
       <details id="more-options" class="more-options">
-        <summary>More options <span class="font-normal text-[14px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">description, licence, cover details, Learning Objectives and custom CSS</span></span></summary>
+        <summary>More options <span class="font-normal text-[14px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">licence, Learning Objectives and custom CSS</span></span></summary>
         <div class="mt-4">
-      <fieldset id="description-fieldset">
-        <legend>Description</legend>
-        <label class="block text-[14px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="description">Short description <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
-        <input type="text" id="description" class="field-input" placeholder="Shown on the Course Welcome page">
-      </fieldset>
-
       <fieldset id="license-fieldset">
         <legend>Licence</legend>
         <div id="license-field">
@@ -326,17 +329,6 @@ Putting It into Practice
             <option value="none">None</option>
           </select>
         </div>
-      </fieldset>
-
-      <fieldset id="cover-fieldset">
-        <legend>Cover</legend>
-        <label class="block text-[14px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="subtitle">Subtitle <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
-        <input type="text" id="subtitle" aria-describedby="cover-help" class="field-input" value="A Practical Guide for Educators">
-        <label class="block text-[14px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="authors">Author(s) <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
-        <input type="text" id="authors" class="field-input" placeholder="Your Name" value="Your Name">
-        <label class="block text-[14px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="edition">Edition or year <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
-        <input type="text" id="edition" aria-describedby="cover-help" class="field-input" value="First Edition, 2027">
-        <span class="block text-[13px] text-stone-500 dark:text-stone-400 mt-1" id="cover-help">The cover uses a sample photo for now – replace it with your own in the download.</span>
       </fieldset>
 
       <fieldset id="objectives-fieldset">
@@ -385,6 +377,7 @@ Putting It into Practice
     <div class="flex flex-col gap-2 mb-4">
       <label class="flex items-start gap-[7px] text-[15px] cursor-pointer"><input type="radio" name="destination" value="docsify-this" class="mt-[5px]" checked> <span><strong class="font-medium">Docsify-This</strong> <span class="block text-[13px] text-stone-500 dark:text-stone-400">Just the pages, for a GitHub or Codeberg repo</span></span></label>
       <label class="flex items-start gap-[7px] text-[15px] cursor-pointer"><input type="radio" name="destination" value="kit" class="mt-[5px]"> <span><strong class="font-medium" id="kit-option-name">Docsify Starter Kit</strong> <span class="block text-[13px] text-stone-500 dark:text-stone-400">The whole kit with your pages in its <code>docs/</code> folder</span></span></label>
+      <label class="flex items-start gap-[7px] text-[15px] cursor-pointer" id="courses-folder-option"><input type="radio" name="destination" value="courses-folder" class="mt-[5px]"> <span><strong class="font-medium">A course folder for a Courses site</strong> <span class="block text-[13px] text-stone-500 dark:text-stone-400">Just this course, to add to a site made from the Docsify Open Courses Starter Kit or the Docsify-This Courses Site template</span></span></label>
     </div>
     <div id="repo-field" class="mb-4">
       <label class="block text-[14px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="repo">Your repo's address <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
@@ -407,11 +400,8 @@ Putting It into Practice
 
   </div>
 
-  <div class="text-[14px] text-stone-500 dark:text-stone-400 text-center mt-4 max-w-[60ch] mx-auto">
-    Already have a Pressbooks book or an LMS course? Convert it with the <a href="https://grav-pressbooks-converter.hibbittsdesign.org/" class="underline underline-offset-2">Grav Pressbooks Converter</a> or the <a href="https://grav-common-cartridge-converter.hibbittsdesign.org/" class="underline underline-offset-2">Grav Common Cartridge Converter</a> – both can download it for Docsify-This or a Starter Kit.
-  </div>
   <div class="text-[14px] text-stone-500 dark:text-stone-400 text-center mt-4 mb-4 max-w-[60ch] mx-auto">
-    Using Grav? Move your course or guide to the free <a href="https://github.com/hibbitts-design/grav-skeleton-open-course-space" class="underline underline-offset-2">Open Course Space</a> or <a href="https://github.com/hibbitts-design/grav-skeleton-open-publishing-space" class="underline underline-offset-2">Open Publishing Space</a> with the <a href="https://grav-docsify-bridge.hibbittsdesign.org/" class="underline underline-offset-2">Grav Docsify Bridge</a>.
+    Already have a book or course to bring in? See the <a href="https://converters.hibbittsdesign.org/" class="underline underline-offset-2">Converters</a>.
   </div>
   <div class="text-[14px] text-stone-500 dark:text-stone-400 text-center mt-4 max-w-[60ch] mx-auto">
     Built by Paul Hibbitts and Claude Code ·
@@ -532,9 +522,7 @@ function readForm() {
     description: document.getElementById('description').value.trim(),
     license: document.getElementById('license').value,
     licenseLabel: document.getElementById('license').selectedOptions[0].textContent,   // such as "CC BY 4.0"
-    subtitle: document.getElementById('subtitle').value.trim(),
-    authors: document.getElementById('authors').value.trim(),
-    edition: document.getElementById('edition').value.trim(),
+    sectionLabel: document.getElementById('section-label').value,   // 'Section', 'Chapter' or 'Part'
     outline: document.getElementById('outline').value,
     objectives: document.getElementById('objectives').checked,
     count: count,
@@ -721,14 +709,15 @@ function readOutline(text) {
 // laid out like the Open Publishing Starter Kit
 function makeGuidePages(course) {
   var sections = readOutline(course.outline);
+  var label = course.sectionLabel || 'Section';   // what sections are called, such as "Chapter"
+
   var pages = {};
 
   // the home page: the cover, an introduction, a card for each section and a Start Reading link (with no sidebar),
   // as in the Open Publishing Starter Kit
   var cover = '<div class="guide-cover">\n\n![' + course.title + ' cover](' + coverImage + ' ":no-zoom")\n\n<div>\n\n# ' + course.title + '\n\n';
-  if (course.subtitle) cover += course.subtitle + '\n\n';
-  if (course.authors) cover += course.authors + '\n\n';
-  if (course.edition) cover += '<small>' + course.edition + '</small>\n\n';
+  // sample subtitle, author and edition lines, to change in home.md
+  cover += 'A Practical Guide for Educators\n\nYour Name\n\n<small>First Edition, 2027</small>\n\n';
   if (licenses[course.license]) {
     cover += '[' + course.licenseLabel + '](https://creativecommons.org/licenses/' + course.license + '/4.0/ ":class=navpill")\n\n';
   }
@@ -736,7 +725,7 @@ function makeGuidePages(course) {
   cover += (course.description || 'Introduce your guide here – who it\'s for and what your readers will get from it.') + '\n\n';
   cover += '<div class="card-list-rows">\n\n';
   sections.forEach(function (section, index) {
-    cover += '<div class="card">\n\nSection ' + (index + 1) + '\n\n## [' + section.title + '](' + section.folder +
+    cover += '<div class="card">\n\n' + label + ' ' + (index + 1) + '\n\n## [' + section.title + '](' + section.folder +
       '/README.md) <!-- {docsify-ignore} -->\n\nDescribe what this section covers.\n\n</div>\n\n';
   });
   cover += '</div>\n\n**[Start Reading →](' + sections[0].folder + '/README.md)**\n\n';
@@ -757,7 +746,7 @@ function makeGuidePages(course) {
 
   // each section's overview, then its pages
   sections.forEach(function (section, index) {
-    var overview = '# ' + section.title + '\n\nSection ' + (index + 1) + '\n\n';
+    var overview = '# ' + section.title + '\n\n' + label + ' ' + (index + 1) + '\n\n';
     if (course.objectives) {
       overview += '> [!TIP]\n> **Learning Objectives**\n>\n> - Add a learning objective\n> - Add another\n\n';
     }
@@ -801,10 +790,70 @@ function makeGuidePages(course) {
   return pages;
 }
 
+// A course as a folder for a Courses site, laid out like the courses already there
+// (the site has the licence footer, so the folder has none)
+function makeCourseFolderPages(course, pages) {
+  var folder = slugify(course.title);
+  var folderPages = {};
+  Object.keys(pages).forEach(function (file) {
+    if (file === '_footer.md') return;
+    folderPages[file] = addFolderToLinks(pages[file], folder);
+  });
+  folderPages['_sidebar.md'] = '**' + course.title + '**\n\n- [Home](' + folder + '/home.md)\n' + folderPages['_sidebar.md'];
+  folderPages['_navbar.md'] = '- [' + course.title + '](' + folder + '/home.md ":class=site-title")\n- [Home](' + folder + '/home.md)\n' +
+    folderPages['_navbar.md'].replace(/^\* /gm, '- ');
+  // the home page: the banner photo and the course's name, then its headings one level down
+  folderPages['home.md'] = '![Image Description](' + bannerImage + ' \':class=banner-image\')\n\n# ' + course.title + '\n\n' +
+    folderPages['home.md'].replace(/^(#{1,5}) /gm, '#$1 ');
+  return folderPages;
+}
+
+// Links to the course's own pages get the folder's name: (module-01) → (my-course/module-01.md).
+// Photos (images/…) and other sites (https://…) have a / or : in them, so they're left as they are.
+function addFolderToLinks(text, folder) {
+  var pageLink = /\]\(([a-z0-9-]+)(?:\.md)?((?:\s+[^)]*)?)\)/g;   // ](page) or ](page.md ":option")
+  return text.replace(pageLink, function (whole, page, option) {
+    return '](' + folder + '/' + page + '.md' + option + ')';
+  });
+}
+
+// The course folder's README: how to add it to a Courses site, with the card for its Courses page
+function makeCourseFolderReadme(course) {
+  var folder = slugify(course.title);
+  var card = '<div class="card">\n\n![](' + folder + '/' + bannerImage + ' ":no-zoom")\n\n## [' + course.title + '](' + folder + '/home.md)\n\n' +
+    (course.description || 'Describe the course in a sentence or two.') + '\n\n</div>';
+  return '# ' + course.title + '\n\n' +
+    'A course folder made with Docsify Guide and Course Jumpstart, ready to add to a site made from the ' +
+    '[Docsify Open Courses Starter Kit](https://github.com/hibbitts-design/docsify-open-courses-starter-kit) or the ' +
+    '[Docsify-This Courses Site Template](https://github.com/hibbitts-design/docsify-this-courses-site).\n\n' +
+    '## Add it to your site\n\n' +
+    '1. Copy the `' + folder + '` folder into your site – into its `docs` folder for the Starter Kit, or the top of the repo for the Docsify-This template.\n' +
+    '2. Add this card to the Courses page (`home.md`), inside `<div class="card-list-courses">`:\n\n' +
+    '```markdown\n' + card + '\n```\n\n' +
+    '## Edit it\n\n' +
+    'Each page is a Markdown file in the folder, such as `home.md` and `module-01.md`. The sidebar is `_sidebar.md` and the navbar `_navbar.md`. ' +
+    'Links start with the folder\'s name (`' + folder + '/`), as in the site\'s other courses, so if you rename the folder, change the links too. ' +
+    'The licence line at the bottom of each page is the site\'s own, in its `_footer.md`.' +
+    // colours and custom CSS are the whole site's too, so they're not in the folder
+    (course.colours || course.customCSS ? ' So are its colours and custom CSS – for the Starter Kit in `assets/css/custom.css`, for the Docsify-This template in its Docsify-This link\'s settings.' : '') +
+    '\n\n' +
+    'The banner photo (`' + bannerImage + '`) is a sample to replace with your own – ' + photoCredits[bannerImage] + '\n';
+}
+
 // The zip's files, as a folder list
 function makeFileList(course, pages) {
   var lines = [];
   var indent = '';
+  if (course.destination === 'courses-folder') {
+    var folder = slugify(course.title);
+    lines.push(folder + '/');
+    Object.keys(makeCourseFolderPages(course, pages)).forEach(function (file) {
+      lines.push('  ' + file);
+    });
+    lines.push('  ' + bannerImage + ', images/credits.txt <span class="dim">the banner photo and its credit</span>');
+    lines.push('README.md <span class="dim">how to add it to your Courses site, with its card</span>');
+    return lines.join('\n');
+  }
   if (course.destination === 'kit') {
     lines.push('docs/');
     lines.push('  index.html, assets/ <span class="dim">from the kit</span>');
@@ -1120,21 +1169,38 @@ document.getElementById('open-full').addEventListener('click', function () {
 // The steps to publish the download, for each choice (shown under "How to publish it")
 function publishSteps(course) {
   var thing = course.kind;   // "course" or "guide"
-  var newRepo = '<a href="https://github.com/new" target="_blank" rel="noopener">Create a new public repository</a> on GitHub, ' +
-    'such as <code>my-' + thing + '</code>';
-  var upload = '<strong>Unzip</strong> the download. In your new repository, choose <strong>Add file › Upload files</strong>, ' +
-    'drag in everything from the unzipped folder';
+  var repo = repoParts(document.getElementById('repo').value.trim());
+  // GitHub's new-repository page, with the name, description and Public filled in
+  var newRepoAddress = 'https://github.com/new?name=' + encodeURIComponent(slugify(course.title)) +
+    (course.description ? '&description=' + encodeURIComponent(course.description) : '') + '&visibility=public';
+  var newRepo = '<a href="' + newRepoAddress + '" target="_blank" rel="noopener">Create a new public repository</a> on GitHub – ' +
+    'the link fills in its name, <code>' + slugify(course.title) + '</code>';
+  // with the repo's address, straight to its upload page (GitHub: upload, Codeberg: _upload)
+  var uploadPage = repo ? 'Open <a href="' + repoPage(repo, (repo.site === 'github' ? 'upload' : '_upload') + '/main') +
+    '" target="_blank" rel="noopener">your repository\'s upload page</a>' : 'In your new repository, choose <strong>Add file › Upload files</strong>';
+  var upload = '<strong>Unzip</strong> the download. ' + uploadPage + ' and drag in everything <em>inside</em> the unzipped folder – ' +
+    'its files and folders, not the folder itself';
   // the sample photo can be swapped for your own: same name, so nothing else needs changing
   var photoPath = (course.destination === 'kit' ? 'docs/' : '') + kits[course.kind].images[0];
   var ownPhoto = 'To use your own ' + kits[course.kind].imageName + ', replace <code>' + photoPath + '</code> with yours, keeping the same name.';
   // while the LMS links still point to the example course (example.edu), a reminder to change or clear them
   var exampleLms = course.kind === 'course' && course.lms.some(function (link) { return /example\.edu/.test(link[2]); });
   var lmsStep = 'Replace the example LMS links with your own course\'s (<strong>More options › LMS links in the sidebar</strong>), or clear them, before you share the link.';
+  if (course.destination === 'courses-folder') {
+    return [
+      '<strong>Unzip</strong> the download, and copy the <code>' + slugify(course.title) + '</code> folder into your Courses site – ' +
+        'into its <code>docs</code> folder for the Starter Kit, or the top of the repo for the Docsify-This template.',
+      'Add the course\'s card to the site\'s Courses page (<code>home.md</code>) – <code>README.md</code> in the download has it, ready to paste.',
+      exampleLms ? lmsStep : null,
+      'Commit the changes, and the course appears on your site\'s Courses page.'
+    ];
+  }
   if (course.destination === 'kit') {
     return [
       newRepo + '.',
       upload + ', including the <code>docs</code> folder, then choose <strong>Commit changes</strong>.',
-      'In the repository\'s <strong>Settings › Pages</strong>, choose <strong>Deploy from a branch</strong>, then <strong>main</strong> and ' +
+      'In the repository\'s ' + (repo && repo.site === 'github' ? '<a href="' + repoPage(repo, 'settings/pages') + '" target="_blank" rel="noopener"><strong>Settings › Pages</strong></a>' : '<strong>Settings › Pages</strong>') +
+        ', choose <strong>Deploy from a branch</strong>, then <strong>main</strong> and ' +
         '<strong>/docs</strong>, and <strong>Save</strong>.',
       'After a minute or two, your ' + thing + '\'s web address appears at the top of <strong>Settings › Pages</strong>.',
       ownPhoto,
@@ -1161,20 +1227,34 @@ function showDownloadDetails() {
   document.getElementById('next-steps-list').innerHTML = publishSteps(course).filter(Boolean).map(function (step) {
     return '<li>' + step + '</li>';
   }).join('');
-  document.getElementById('repo-field').style.display = course.destination === 'docsify-this' ? 'block' : 'none';
+  document.getElementById('repo-field').style.display = course.destination === 'courses-folder' ? 'none' : 'block';
+  document.getElementById('repo').placeholder = 'https://github.com/your-name/' + slugify(course.title);
+  document.getElementById('repo-help').textContent = course.destination === 'kit' ?
+    'The GitHub repo the files will go in, so the steps below can link straight to its upload page and Pages settings. You can also fill it in later.' :
+    'The GitHub or Codeberg repo the files will go in, so the Docsify-This link in the README is ready to use and the steps below link straight to its upload page. You can also fill it in later.';
 }
 
 // A repo's address → where Docsify-This reads its files (null if it isn't a GitHub or Codeberg repo)
 function repoBasePath(address) {
-  var github = address.match(/^https?:\/\/github\.com\/([^\/]+)\/([^\/#?]+)/);
-  if (github) {
-    return 'https://raw.githubusercontent.com/' + github[1] + '/' + github[2].replace(/\.git$/, '') + '/main';
+  var repo = repoParts(address);
+  if (!repo) return null;
+  if (repo.site === 'github') {
+    return 'https://raw.githubusercontent.com/' + repo.owner + '/' + repo.name + '/main';
   }
-  var codeberg = address.match(/^https?:\/\/codeberg\.org\/([^\/]+)\/([^\/#?]+)/);
-  if (codeberg) {
-    return 'https://raw.codeberg.page/' + codeberg[1] + '/' + codeberg[2].replace(/\.git$/, '');
-  }
-  return null;
+  return 'https://raw.codeberg.page/' + repo.owner + '/' + repo.name;
+}
+
+// A GitHub or Codeberg repo's address → { site: 'github' or 'codeberg', owner, name } (null for anything else)
+function repoParts(address) {
+  var found = address.match(/^https?:\/\/(github\.com|codeberg\.org)\/([^\/]+)\/([^\/#?]+)/);
+  if (!found) return null;
+  return { site: found[1] === 'github.com' ? 'github' : 'codeberg', owner: found[2], name: found[3].replace(/\.git$/, '') };
+}
+
+// A repo's page on its site, such as its upload page ('upload') or Pages settings ('settings/pages')
+function repoPage(repo, page) {
+  var site = repo.site === 'github' ? 'https://github.com/' : 'https://codeberg.org/';
+  return site + repo.owner + '/' + repo.name + '/' + page;
 }
 
 // The Docsify-This link for the course, with its settings
@@ -1313,17 +1393,31 @@ function buildKitZip(zip) {
   });
 }
 
+// A course folder for a Courses site: the folder (with its banner photo) and a README at the top
+function buildCourseFolderZip(zip) {
+  var folder = slugify(course.title);
+  var folderPages = makeCourseFolderPages(course, pages);
+  Object.keys(folderPages).forEach(function (name) {
+    zip.file(folder + '/' + name, folderPages[name]);
+  });
+  zip.file('README.md', makeCourseFolderReadme(course));
+  return addPhotos(zip, folder + '/');
+}
+
 // The zip's name, such as "my-open-course-docsify-this.zip"
 function zipName() {
   var slug = slugify(course.title);
-  return slug + (course.destination === 'kit' ? '-starter-kit' : '-docsify-this') + '.zip';
+  var endings = { 'kit': '-starter-kit', 'courses-folder': '-course-folder', 'docsify-this': '-docsify-this' };
+  return slug + endings[course.destination] + '.zip';
 }
 
 // Makes the zip for the chosen destination (used by the button, and handy for testing)
 function buildZip() {
   var zip = new JSZip();
   return loadKitVersion(currentKit()).then(function () {
-    return course.destination === 'kit' ? buildKitZip(zip) : buildDocsifyThisZip(zip);
+    if (course.destination === 'kit') return buildKitZip(zip);
+    if (course.destination === 'courses-folder') return buildCourseFolderZip(zip);
+    return buildDocsifyThisZip(zip);
   }).then(function () {
     return zip.generateAsync({ type: 'blob' });
   });
@@ -1510,6 +1604,11 @@ function restoreForm() {
     if (!(item.key in values)) return;
     if (field.type === 'checkbox' || field.type === 'radio') {
       field.checked = values[item.key];
+    } else if (field.tagName === 'SELECT') {
+      // a choice that's no longer in the list (such as an option removed since it was saved) keeps the default
+      var choices = Array.from(field.options).map(function (option) { return option.value; });
+      var stillOffered = choices.indexOf(values[item.key]) !== -1;
+      if (stillOffered) field.value = values[item.key];
     } else {
       field.value = values[item.key];
     }
@@ -1522,9 +1621,14 @@ function restoreForm() {
 
 document.getElementById('start-over').addEventListener('click', function () {
   if (!window.confirm('Start over with the example? Everything you\'ve entered will be cleared.')) return;
+  // everything is cleared except what's being made, so a course starts over as a course
+  var kind = document.querySelector('input[name="kind"]:checked').value;
+  var kept = {};
+  kept['kind:guide'] = kind === 'guide';
+  kept['kind:course'] = kind === 'course';
   try {
-    localStorage.removeItem(savedFormKey);
-  } catch (error) { /* nothing to clear */ }
+    localStorage.setItem(savedFormKey, JSON.stringify(kept));
+  } catch (error) { /* saving isn't allowed here */ }
   window.location.reload();
 });
 
@@ -1541,15 +1645,20 @@ function showFieldsFor(kind) {
   ['other-pages-fieldset', 'lms-fieldset'].forEach(function (id) {
     document.getElementById(id).hidden = isGuide;
   });
-  ['cover-fieldset', 'objectives-fieldset'].forEach(function (id) {
+  ['objectives-fieldset'].forEach(function (id) {
     document.getElementById(id).hidden = !isGuide;
   });
-  document.getElementById('more-options-list').textContent = isGuide ? 'description, licence, cover details, Learning Objectives and custom CSS' :
-    'description, licence, other pages, LMS links and custom CSS';
+  document.getElementById('more-options-list').textContent = isGuide ? 'licence, Learning Objectives and custom CSS' :
+    'licence, other pages, LMS links and custom CSS';
   document.getElementById('guide-fields').hidden = !isGuide;
   document.getElementById('title-label').textContent = isGuide ? 'Guide title' : 'Course name';
   document.getElementById('description').placeholder = isGuide ? 'Shown below the cover on the home page' : 'Shown on the Course Welcome page';
   document.getElementById('kit-option-name').textContent = 'Docsify ' + kits[kind].label;
+  document.getElementById('courses-folder-option').hidden = isGuide;
+  var foldersChoice = document.querySelector('input[name="destination"][value="courses-folder"]');
+  if (isGuide && foldersChoice.checked) {
+    document.querySelector('input[name="destination"][value="docsify-this"]').checked = true;
+  }
   document.getElementById('preview-title').textContent = isGuide ? 'Your guide, live' : 'Your course, live';
   document.getElementById('site-frame').title = 'Preview of the ' + kind + ' as a site';
   document.getElementById('preview-hint').textContent = 'Click around – this is what your ' + (isGuide ? 'readers' : 'students') + ' will see.';
@@ -1575,7 +1684,7 @@ function showSummaries(course) {
 
   var sections = readOutline(course.outline);
   var pageCount = sections.reduce(function (total, section) { return total + section.pages.length; }, 0);
-  document.getElementById('guide-summary').textContent = 'cover · ' + plural(sections.length, 'section') + ' · ' + plural(pageCount, 'page') + ' · glossary';
+  document.getElementById('guide-summary').textContent = 'cover · ' + plural(sections.length, (course.sectionLabel || 'Section').toLowerCase()) + ' · ' + plural(pageCount, 'page') + ' · glossary';
 }
 
 function update() {

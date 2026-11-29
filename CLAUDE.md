@@ -46,6 +46,10 @@ folder's `images/` instead – `pencils-banner.jpg` for courses (Lucas George We
 `planner-cover.jpg` for guides (Ionela Mat on Unsplash) – with an `images/credits.txt` in each zip. The preview
 points the pages at them by full address, since a relative one would be looked for in the kit.
 
+A course can also be downloaded as a folder for a site of several courses (the Docsify Open Courses Starter Kit or the
+Docsify-This Courses Site template), laid out like the courses in them: links start with the folder's name, the sidebar
+and navbar start with the course's name, and a README gives the card for the Courses page. It needs no kit files.
+
 The generated pages follow each kit's layout: one page per week or module for courses, and for guides a cover
 (`home.md`), a folder per section with a `README.md` overview, and a `_footer.md` copy in each section folder
 (Docsify's footer plugin only looks in the current page's folder).

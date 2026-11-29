@@ -23,7 +23,7 @@
 <body>
 <main>
   <h1>Jumpstart check</h1>
-  <p>Builds a course and a guide from fixed answers and compares them with the copies in <code>tests/expected/</code>,
+  <p>Builds a course and a guide from fixed answers (and the course as a folder for a Courses site) and compares them with the copies in <code>tests/expected/</code>,
     then checks that each Starter Kit still has the lines Jumpstart relies on (see CLAUDE.md). Open it from a
     web server, such as <code>python3 -m http.server 8790</code> → http://localhost:8790/tests/check.html.</p>
   <ul id="results"><li>Checking…</li></ul>
@@ -45,7 +45,7 @@ var lmsExamples = [
 var answers = {
   course: {
     kind: 'course', title: 'My Open Course', description: '', license: 'by-nc', licenseLabel: 'CC BY-NC 4.0',
-    subtitle: '', authors: '', edition: '', outline: '', objectives: false,
+    outline: '', objectives: false,
     count: 6, unit: 'Week', start: new Date('2027-01-04T00:00:00Z'),
     sections: ['Overview', 'Slides', 'Readings', 'Activities'],
     pages: ['welcome', 'schedule', 'resources', 'contact'], lms: lmsExamples,
@@ -53,7 +53,7 @@ var answers = {
   },
   guide: {
     kind: 'guide', title: 'My Open Guide', description: '', license: 'by-nc', licenseLabel: 'CC BY-NC 4.0',
-    subtitle: 'A Practical Guide for Educators', authors: '', edition: 'First Edition, 2027',
+    sectionLabel: 'Section',
     outline: 'Getting Started\n- Why This Guide\n- How to Use It\nCore Ideas\n- The First Idea\n- The Second Idea\n' +
       'Putting It into Practice\n- An Example\n- Further Reading',
     objectives: true, count: 6, unit: 'Week', start: null, sections: [], pages: [], lms: [],
@@ -148,6 +148,14 @@ document.getElementById('app').addEventListener('load', function () {
         report('The example ' + kind + '\'s pages are the same as before', pageDifferences(expected, made), kind + '.json', made);
       });
   });
+
+  // 1b. the example course as a folder for a Courses site, compared with its saved copy
+  pageChecks.push(fetch('expected/course-folder.json', { cache: 'no-store' })
+    .then(function (response) { return response.ok ? response.json() : {}; })
+    .then(function (expected) {
+      var made = app.makeCourseFolderPages(answers.course, app.makePages(answers.course));
+      report('The example course as a folder for a Courses site is the same as before', pageDifferences(expected, made), 'course-folder.json', made);
+    }));
 
   // 2. each kit still has what Jumpstart relies on (the course kit's latest release, the guide kit's main)
   Promise.all(pageChecks).then(function () {
