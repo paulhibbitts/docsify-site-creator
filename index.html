@@ -477,12 +477,10 @@ Putting It into Practice
 // Makes a course's or guide's Docsify pages from the form, in the browser, previews them as a site
 // and downloads them as a zip.
 
-// The sample photos, kept in this folder's images/ (not in the kits): the banner at the top of each week's page,
-// and the cover on a guide's home page. The same path is used in the pages and in the zip.
-var bannerImage = 'images/banner.jpg';
+// The sample cover photo for a guide's home page, kept in this folder's images/ (not in the kit). The same path is
+// used in the pages and in the zip. (A course's weeks get banners drawn in the browser instead.)
 var coverImage = 'images/cover.jpg';
 var photoCredits = {
-  'images/banner.jpg': 'Photo by Lucas George Wendt on Unsplash – https://unsplash.com/photos/g43s3CMaZu8',
   'images/cover.jpg': 'Photo by Ionela Mat on Unsplash – https://unsplash.com/photos/0K5c8b8oSLs'
 };
 
@@ -1009,8 +1007,7 @@ var kits = {
     label: 'Open Course Starter Kit',
     repo: 'hibbitts-design/docsify-open-course-starter-kit',
     nameLine: "name: 'Docsify Open Course Starter Kit',",   // the line in its index.html with the site's name
-    images: [bannerImage],                                    // the sample photo the pages use (from this folder)
-    imageName: 'banner photo',
+    images: [],                                               // none: each week's banner is drawn (see moduleBanner)
     fixedVersion: null                                        // null: its latest release
   },
   guide: {
@@ -1090,9 +1087,7 @@ function pagesForPreview() {
   var previewPages = {};
   Object.keys(pages).forEach(function (name) {
     var text = pages[name];
-    [bannerImage, coverImage].forEach(function (image) {
-      text = text.split('](' + image).join('](' + new URL(image, window.location.href).href);
-    });
+    text = text.split('](' + coverImage).join('](' + new URL(coverImage, window.location.href).href);
     if (course.kind === 'course') {
       makeModules(course).forEach(function (module, index) {
         text = text.split('](' + moduleImage(module)).join('](' + moduleBanner(index, bannerColour(course)));
@@ -1363,7 +1358,7 @@ function publishSteps(course) {
   var upload = '<strong>Unzip</strong> the download. ' + uploadPage + ' and drag in everything <em>inside</em> the unzipped folder – ' +
     'its files and folders, not the folder itself';
   // the sample photo can be swapped for your own: same name, so nothing else needs changing
-  var photoPath = (course.destination === 'kit' ? 'docs/' : '') + kits[course.kind].images[0];
+  var photoPath = (course.destination === 'kit' ? 'docs/' : '') + coverImage;   // a guide's cover photo
   var ownPhoto = course.kind === 'course' ?
     // each week has its own placeholder banner, named after its page
     'Each ' + course.unit.toLowerCase() + ' has a placeholder banner named after its file, such as <code>' + (course.destination === 'kit' ? 'docs/' : '') +
@@ -1593,7 +1588,7 @@ function editSection(course, folder) {
   if (course.kind === 'course' && course.lms.some(function (link) { return /example\.edu/.test(link[2]); })) {
     text += 'The LMS links in `' + folder + '_sidebar.md` still point to example.edu – replace them with your own course\'s, or remove them.\n\n';
   }
-  var photo = currentKit().images[0];
+  var photo = coverImage;
   if (course.kind === 'course') {
     // each week has its own placeholder banner, named after its page
     text += 'Each ' + course.unit.toLowerCase() + ' has a placeholder banner named after its file, such as `' + folder + 'images/module-01.jpg` for `module-01.md`. ' +
