@@ -150,7 +150,7 @@ document.getElementById('app').addEventListener('load', function () {
       });
   });
 
-  // 2. each kit still has what Site Creator relies on (the course kit's latest release, the guide kit's main)
+  // 2. each kit still has what Site Creator relies on (each kit's latest release)
   Promise.all(pageChecks).then(function () {
     return Promise.all(['course', 'guide'].map(function (kind) {
       var kit = app.kits[kind];
