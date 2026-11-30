@@ -2159,11 +2159,12 @@ function addPhotos(zip, folder) {
 }
 
 // Is this one of the kit's files to leave out? Its sample pages and sample images (replaced by the generated
-// pages and the drawn images; images in assets/ are kept), its screenshots and its CHANGELOG
+// pages and the drawn images; images in assets/ are kept), its README screenshots and its CHANGELOG
 function leaveOutOfKit(path) {
   if (path.startsWith('docs/') && path.endsWith('.md')) return true;
   var isSampleImage = path.startsWith('docs/') && !path.startsWith('docs/assets/') && /\.(jpe?g|png|gif|webp|svg)$/i.test(path);
   if (isSampleImage) return true;
+  if (path.startsWith('screenshots/')) return true;   // the README's screenshot grid
   return /^screenshot.*\.(jpg|png)$/.test(path) || path === 'CHANGELOG.md';
 }
 
