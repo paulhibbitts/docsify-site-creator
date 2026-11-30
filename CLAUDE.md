@@ -52,9 +52,28 @@ The generated pages follow each kit's layout: one page per week or module for co
 (`home.md`), a folder per section with a `README.md` overview, and a `_footer.md` copy in each section folder
 (Docsify's footer plugin only looks in the current page's folder).
 
+Kit releases reach Site Creator through jsDelivr, which can take a few hours to notice a new tag. Until then the
+preview and downloads keep using the previous release – that's expected, not a bug.
+
+The preview card (courses, More options) writes the kit's own Embedly line into `home.md`. On a real site Embedly
+finds the card by itself, but not in the preview's `blob:` page, so the preview asks Embedly to draw each card
+after every page, light or dark to match the preview's switch. The kits (from v2.2.1, Open Courses v1.1.1) set the
+card's theme from their own `isDarkMode()`.
+
 ## Working with Paul
 
-- Paul makes all commits and pushes. Suggest a commit message as one plain sentence, with no colon.
+- Paul makes all commits, pushes and deploys. Never open pull requests. Suggest a commit message as one plain
+  sentence, with no colon.
 - Keep code readable for junior and intermediate developers: plain steps, clear names, brief comments.
-- Use en dashes (–), never em dashes, in anything people read.
+- Use en dashes (–), never em dashes, in anything people read. Say "web server", never a bare "server".
+- Word things positively: say what people get, not what they're spared ("ready to publish for free", not "no web
+  server needed").
+- A new form field must save work that's tedious or easy to get wrong in Markdown – changes across many files, or
+  tricky syntax (like the Embedly line). Something typed once on one page (an instructor's name, office hours) stays
+  out, so the form stays short. Optional extras go in More options.
+- "Use the example" links fill a field from its placeholder, and only show while the field is empty.
+- Site Creator belongs to the Docsify and Grav Site Tools family (https://tools.hibbittsdesign.org/), with the
+  converters and the Bridge: the same family bar at the top of the header, type and card styles. Docsify things are
+  green, Grav things purple, the Bridge blue. Its look stays with the tools, not docsify-this.net.
+- List Docsify before Grav, and free projects before Grav Premium Helios.
 - Keep extra files in this folder, not in the Starter Kits.
