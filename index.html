@@ -290,7 +290,7 @@
       <summary class="text-[16px] text-stone-500 dark:text-stone-400 cursor-pointer select-none">New to Docsify?</summary>
       <ul class="text-[16px] text-stone-500 dark:text-stone-400 leading-relaxed list-disc pl-5 mt-2 space-y-1">
         <li><strong>Docsify</strong> turns plain Markdown files into a website, right in the browser – it works straight from your files.</li>
-        <li><strong>Markdown</strong> is plain text with a few marks for headings, lists and links, so your pages stay easy to edit and move.</li>
+        <li><strong>Markdown</strong> is plain text with a few marks for headings, lists and links, so your pages stay easy to edit and move. New to it? <a href="https://commonmark.org/help/" class="tlink underline underline-offset-2">Learn Markdown in 60 seconds</a>.</li>
         <li><strong>Docsify-This</strong> shows those files as a site straight from a public GitHub or Codeberg repo – the quickest way to publish.</li>
         <li><strong>The Docsify Starter Kits</strong> give you your own site on GitHub or Codeberg Pages, with its own web address and look.</li>
       </ul>
@@ -1944,6 +1944,9 @@ function editSection(course, folder) {
   var editButton = { github: 'the pencil (**Edit**)', codeberg: '**Edit**' }[readmeSite()] || '**Edit** (the pencil on GitHub)';
   text += 'When you want to change a page, open its `.md` file in this repository, choose ' + editButton + ', then **Commit changes** – ' +
     'the ' + course.kind + ' updates within a few minutes.\n\n';
+  // a quick start for people new to Markdown, and a page to look things up while editing
+  text += 'New to Markdown? [Learn it in 60 seconds](https://commonmark.org/help/), and keep the ' +
+    '[Markdown Guide cheat sheet](https://www.markdownguide.org/cheat-sheet/) handy.\n\n';
   text += addingLaterNote(course) + '\n';
   // weeks are often named by topic, such as "Week 1: Introduction (Jan 4 – 10)"
   if (course.kind === 'course') {
