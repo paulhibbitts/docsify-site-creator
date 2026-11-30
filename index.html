@@ -37,13 +37,13 @@
   code { font-family: var(--font-mono); font-size: 0.88em; }
   /* "form fieldset" so Tailwind's reset (added after this style) doesn't take the spacing away */
   form fieldset { border: 0; padding: 0; margin: 0 0 1.75rem; min-width: 0; counter-increment: step; }
-  form legend { font-size: 15px; font-weight: 600; margin-bottom: 0.6rem; }
+  form legend { font-size: 16px; font-weight: 600; margin-bottom: 0.6rem; }
   /* step numbers ("1.", "2." …) count only the fieldsets shown, so they stay in order for courses and guides */
   #course-form { counter-reset: step; }
   #course-form legend::before { content: counter(step) ". "; }
   .more-options { border-top: 1px solid #e6e5e1; padding-top: 1.25rem; }
   @media (prefers-color-scheme: dark) { .more-options { border-top-color: #2e3033; } }
-  .more-options > summary { font-size: 15px; font-weight: 600; cursor: pointer; }
+  .more-options > summary { font-size: 16px; font-weight: 600; cursor: pointer; }
   /* the layout: preview first on narrow screens; side by side from 1100px, with the preview staying in view */
   .jumpstart-layout { display: flex; flex-direction: column; }
   /* on phones the preview is shorter, so the form isn't two screens down */
@@ -67,9 +67,9 @@
   .kind-card { position: relative; display: flex; flex-direction: column; gap: 0.25rem; padding: 0.75rem 0.85rem 0.85rem;
     border: 2px solid #e6e5e1; border-radius: 0.75rem; background: #fff; cursor: pointer; transition: border-color 0.15s; }
   .kind-card:hover { border-color: #a3d1ab; }
-  .kind-card-title { font-size: 15px; font-weight: 600; padding-right: 2rem; }   /* room for the check mark */
-  .kind-card-text { font-size: 13px; line-height: 1.4; color: #5c5e5a; }
-  .kind-card-summary { font-size: 12px; color: #317343; font-weight: 600; margin-top: 0.15rem; }
+  .kind-card-title { font-size: 16px; font-weight: 600; padding-right: 2rem; }   /* room for the check mark */
+  .kind-card-text { font-size: 15px; line-height: 1.4; color: #5c5e5a; }
+  .kind-card-summary { font-size: 13px; color: #317343; font-weight: 600; margin-top: 0.15rem; }
   .kind-card-check { position: absolute; top: 0.65rem; right: 0.65rem; width: 1.5rem; height: 1.5rem; border-radius: 50%;
     display: none; align-items: center; justify-content: center; background: #317343; color: #fff; font-size: 14px; font-weight: 700; }
   .kind-card:has(input:checked) { border-color: #317343; background: #f1f8f2; }
@@ -84,7 +84,7 @@
     .kind-card:has(input:checked) { border-color: #6fc484; background: #1e3324; }
   }
   #next-steps-list a { color: var(--link); text-decoration: underline; text-underline-offset: 2px; }
-  .field-input { width: 100%; padding: 0.5rem 0.75rem; font-size: 15px; border: 1px solid #cbcac4; border-radius: 0.5rem; background: #fff; color: #2e3033; }
+  .field-input { width: 100%; padding: 0.5rem 0.75rem; font-size: 16px; border: 1px solid #cbcac4; border-radius: 0.5rem; background: #fff; color: #2e3033; }
   .field-input:focus { border-color: #5a8dbd; }   /* the focus ring itself comes from shared.css :focus-visible */
   @media (prefers-color-scheme: dark) { .field-input { border-color: #4a4c48; background: #191a1c; color: #e6e5e1; } }
   .checks { display: flex; flex-wrap: wrap; gap: 0.35rem 1.1rem; }
@@ -101,20 +101,20 @@
   .skip-link:focus { position: static; display: inline-block; margin-bottom: 0.5rem; padding: 0.4rem 0.75rem; border-radius: 0.5rem;
     background: #317343; color: #fff; font-size: 14px; font-weight: 600; }
   /* the preview's invitation and colour swatches */
-  .preview-hint { font-size: 13px; color: #5c5e5a; margin: 0.15rem 0 0; }
+  .preview-hint { font-size: 15px; color: #5c5e5a; margin: 0.15rem 0 0; }
   .swatches { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }   /* on narrow screens the hex field moves to the next line */
-  .swatches-label { font-size: 13px; font-weight: 600; color: #4a4c48; white-space: nowrap; }
+  .swatches-label { font-size: 14px; font-weight: 600; color: #4a4c48; white-space: nowrap; }
   .swatch { width: 1.4rem; height: 1.4rem; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #cbcac4; cursor: pointer; }
   .swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px #191a1c; }
   /* the custom colour: a small Coloris field with the hex code; a green border when it's the colour in use */
-  .custom-colour { width: 7rem !important; padding: 0.3rem 2.6rem 0.3rem 0.5rem !important; font-size: 13px; }   /* room on the right for Coloris's colour square */
+  .custom-colour { width: 7rem !important; padding: 0.3rem 2.6rem 0.3rem 0.5rem !important; font-size: 14px; }   /* room on the right for Coloris's colour square */
   .custom-colour.chosen { border-color: #317343; box-shadow: 0 0 0 1px #317343; }
   /* Coloris's colour square sits inside the field's rounded border, as a small rounded square (its default is a
      full-height block against the edge, which covers the corners) */
   .clr-field:has(> .colour-field) button { width: 1.4rem; height: calc(100% - 0.7rem); right: 0.35rem; border-radius: 0.3rem; }
   /* the More options colour fields: the code, with Coloris's colour square inside */
   .colour-field { width: 7.5rem !important; padding-right: 2.4rem !important; text-transform: uppercase; }
-  .colour-note { font-size: 13px; color: #9a3412; margin: 0.15rem 0 0; }
+  .colour-note { font-size: 15px; color: #9a3412; margin: 0.15rem 0 0; }
   .colour-note:empty { display: none; }
   @media (prefers-color-scheme: dark) {
     .preview-hint { color: #a8a29e; }
@@ -135,7 +135,7 @@
   @media (prefers-color-scheme: dark) { .site-loading { background: #1e2023; color: #cbcac4; } }
   /* the Auto | Light | Dark switch on the preview */
   .mode-switch { display: inline-flex; border: 1px solid #cbcac4; border-radius: 0.5rem; overflow: hidden; }
-  .mode-button { font-size: 13px; padding: 0.3rem 0.6rem; background: transparent; color: #4a4c48; cursor: pointer; }
+  .mode-button { font-size: 14px; padding: 0.3rem 0.6rem; background: transparent; color: #4a4c48; cursor: pointer; }
   .mode-button[aria-pressed="true"] { background: #317343; color: #fff; }
   @media (prefers-color-scheme: dark) {
     .mode-switch { border-color: #4a4c48; }
@@ -147,7 +147,7 @@
     background: #fcfcfb; color: #2c2a27; }
   /* Preview | Markdown: tabs joined to the top of the preview, so they read as part of it (not a styling option) */
   .view-tabs { display: flex; align-items: flex-end; gap: 0.25rem; border-bottom: 1px solid #e7e5e4; }
-  .view-tab { font-size: 0.8rem; padding: 6px 14px; margin-bottom: -1px; border: 1px solid transparent; border-radius: 0.5rem 0.5rem 0 0;
+  .view-tab { font-size: 0.875rem; padding: 6px 14px; margin-bottom: -1px; border: 1px solid transparent; border-radius: 0.5rem 0.5rem 0 0;
     background: transparent; color: #57534e; cursor: pointer; }
   .view-tab:hover { color: #285e37; }
   /* the chosen tab opens into the preview below it */
@@ -155,9 +155,9 @@
   .publish-tabs { margin-bottom: 0.25rem; }
   .view-tab-file { margin-left: auto; align-self: center; font-size: 12px; color: #5c5e5a; }
   /* bigger tabs on touch screens, easier to tap */
-  @media (pointer: coarse) { .view-tab { padding: 10px 16px; font-size: 0.85rem; } }
-  .markdown-note { margin: 0; padding: 0.6rem 0.75rem 0; font-size: 13px; color: #5c5e5a; }
-  .markdown-view pre { flex: 1; margin: 0; padding: 0.75rem; overflow: auto; font-size: 13px; line-height: 1.55;
+  @media (pointer: coarse) { .view-tab { padding: 10px 16px; font-size: 0.9rem; } }
+  .markdown-note { margin: 0; padding: 0.6rem 0.75rem 0; font-size: 15px; color: #5c5e5a; }
+  .markdown-view pre { flex: 1; margin: 0; padding: 0.75rem; overflow: auto; font-size: 14px; line-height: 1.55;
     white-space: pre-wrap; word-break: break-word; }
   @media (prefers-color-scheme: dark) {
     .markdown-view { background: #1e2023; color: #e8e6e3; }
@@ -177,13 +177,13 @@
   /* once the page is scrolled, the sticky header hides its description, leaving more room for the form and preview */
   @media (min-width: 768px) { .header-scrolled .header-description { display: none; } }
   .checks-stacked { flex-direction: column; gap: 0.4rem; }   /* one choice per line */
-  .checks label { display: inline-flex; align-items: center; gap: 7px; font-size: 15px; cursor: pointer; }
+  .checks label { display: inline-flex; align-items: center; gap: 7px; font-size: 16px; cursor: pointer; }
   /* the preview panel, as in the converters */
   .pv-panel { border: 1px solid #d6d3d1; border-radius: 12px; overflow: hidden; background: #fff; }
   @media (prefers-color-scheme: dark) { .pv-panel { border-color: #44403c; background: #1e2023; } }
   .pv-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 0.7rem; flex-wrap: wrap; padding: 0.75rem 1rem; }
-  .pv-panel-head .pv-label { font-size: 0.85rem; font-weight: 600; }
-  .pv-tree { margin: 0; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 0.78rem; line-height: 1.6; white-space: pre; overflow-x: auto; color: #221F19; }
+  .pv-panel-head .pv-label { font-size: 0.9rem; font-weight: 600; }
+  .pv-tree { margin: 0; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 0.85rem; line-height: 1.6; white-space: pre; overflow-x: auto; color: #221F19; }
   @media (prefers-color-scheme: dark) { .pv-tree { color: #EDE9DD; } }
   .pv-tree .dim { color: #8B856E; }
 </style>
@@ -200,7 +200,7 @@
         <div class="w-11 h-11 rounded-[10px] flex items-center justify-center shrink-0 bg-sky-100 dark:bg-sky-900 text-sky-700 dark:text-sky-400" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div>
         <div>
           <h1 class="text-2xl font-bold tracking-tight">Docsify Site Creator <span class="inline-block text-[11px] leading-[1.3] font-semibold px-[7px] py-[3px] rounded-full bg-sky-100 dark:bg-sky-900 text-sky-700 dark:text-sky-400 align-middle ml-1 tracking-[0.02em]">v0.9.0 Beta</span></h1>
-          <div class="header-description text-[14px] text-stone-500 dark:text-stone-400 mt-0.5">Answer a few questions and get a guide, textbook or course as a ready-to-fill template of Markdown files, no web server required.</div>
+          <div class="header-description text-[16px] text-stone-500 dark:text-stone-400 mt-0.5">Answer a few questions and get a guide, textbook or course as a ready-to-fill template of Markdown files, no web server required.</div>
         </div>
       </div>
     </div>
@@ -215,7 +215,18 @@
   <div class="jumpstart-layout">
   <div class="jumpstart-intro max-w-[68ch] mx-auto mb-5">
     <p class="text-[16px] text-stone-500 dark:text-stone-400 mb-2 leading-relaxed"><strong>Works with</strong> <a href="https://docsify-this.net" class="tlink underline underline-offset-2">Docsify-This</a> and the Docsify <a href="https://github.com/hibbitts-design/docsify-open-publishing-starter-kit" class="tlink underline underline-offset-2">Open Publishing</a> and <a href="https://github.com/hibbitts-design/docsify-open-course-starter-kit" class="tlink underline underline-offset-2">Open Course</a> Starter Kits – all built on <a href="https://docsify.js.org/" class="tlink underline underline-offset-2">Docsify</a>.</p>
-    <p class="text-[14px] text-stone-500 dark:text-stone-400 leading-relaxed">Already have a Markdown file to show as one page? Use the <a href="https://docsify-this.net" class="tlink underline underline-offset-2">Docsify-This Web Page Builder</a>.</p>
+    <!-- for people meeting Docsify here first: the terms on this page, in a line each (folded, so the form stays near the top) -->
+    <details class="mb-2">
+      <summary class="text-[16px] text-stone-500 dark:text-stone-400 cursor-pointer select-none">New to Docsify?</summary>
+      <ul class="text-[16px] text-stone-500 dark:text-stone-400 leading-relaxed list-disc pl-5 mt-2 space-y-1">
+        <li><strong>Docsify</strong> turns plain Markdown files into a website, right in the browser – no build step, nothing to install.</li>
+        <li><strong>Markdown</strong> is plain text with a few marks for headings, lists and links, so your pages stay easy to edit and move.</li>
+        <li><strong>Docsify-This</strong> shows those files as a site straight from a public GitHub or Codeberg repo – the quickest way to publish.</li>
+        <li><strong>The Docsify Starter Kits</strong> give you your own site on GitHub or Codeberg Pages, with its own web address and look.</li>
+      </ul>
+      <p class="text-[16px] text-stone-500 dark:text-stone-400 leading-relaxed mt-2">Your guide or course stays yours either way: plain files you can edit anywhere, and move to Grav later with the <a href="https://grav-docsify-bridge.hibbittsdesign.org/" class="tlink underline underline-offset-2">Grav Docsify Bridge</a>.</p>
+    </details>
+    <p class="text-[16px] text-stone-500 dark:text-stone-400 leading-relaxed">Already have a Markdown file to show as one page? Use the <a href="https://docsify-this.net" class="tlink underline underline-offset-2">Docsify-This Web Page Builder</a>.</p>
   </div>
 
   <div class="jumpstart-preview">
@@ -245,7 +256,7 @@
             <button type="button" id="scheme-light" class="mode-button" aria-pressed="false" title="Light only">Light</button>
             <button type="button" id="scheme-dark" class="mode-button" aria-pressed="false" title="Dark only">Dark</button>
           </div>
-          <button type="button" id="open-full" class="text-[13px] font-medium text-sky-700 dark:text-sky-400 border border-sky-200 dark:border-sky-800 rounded-lg px-3 py-1.5 hover:bg-sky-50 dark:hover:bg-sky-950">Open preview in new tab <span aria-hidden="true">↗</span></button>
+          <button type="button" id="open-full" class="text-[15px] font-medium text-sky-700 dark:text-sky-400 border border-sky-200 dark:border-sky-800 rounded-lg px-3 py-1.5 hover:bg-sky-50 dark:hover:bg-sky-950">Open preview in new tab <span aria-hidden="true">↗</span></button>
         </div>
       </div>
       <div class="px-4 pb-4">
@@ -268,7 +279,7 @@
             <span id="site-loading-text">Setting up your guide…</span>
           </div>
         </div>
-        <p class="text-[13px] text-stone-500 dark:text-stone-400 mt-2" id="site-note"></p>
+        <p class="text-[16px] text-stone-500 dark:text-stone-400 mt-2" id="site-note"></p>
       </div>
     </div>
   </div>
@@ -278,7 +289,7 @@
   <div class="max-w-[68ch] mx-auto bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-xl p-6 mb-4 shadow-[0_4px_16px_-4px_rgba(0,0,0,0.08)]">
     <h2 class="text-[17px] font-semibold mb-1">Your guide or course</h2>
     <p class="text-[15px] text-stone-500 dark:text-stone-400 mb-5">Everything but the title is optional. The preview shows it as a site, and changes as you go.
-      <span class="block text-[13px] mt-1">Kept in this browser as you go · <button type="button" id="start-over" class="underline underline-offset-2 hover:text-stone-700 dark:hover:text-stone-200">Start over</button></span></p>
+      <span class="block text-[15px] mt-1">Kept in this browser as you go · <button type="button" id="start-over" class="underline underline-offset-2 hover:text-stone-700 dark:hover:text-stone-200">Start over</button></span></p>
 
     <form id="course-form">
       <fieldset>
@@ -304,9 +315,9 @@
 
       <fieldset>
         <legend>Name and description</legend>
-        <label class="block text-[14px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="title" id="title-label">Guide title</label>
+        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="title" id="title-label">Guide title</label>
         <input type="text" id="title" class="field-input" value="My Open Guide">
-        <label class="block text-[14px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="description">Short description <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
+        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="description">Short description <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
         <input type="text" id="description" class="field-input" placeholder="Shown below the cover on the home page">
       </fieldset>
 
@@ -314,7 +325,7 @@
       <div id="course-fields" hidden>
       <fieldset>
         <legend>Weeks or modules</legend>
-        <label class="block text-[14px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="count">How many</label>
+        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="count">How many</label>
         <!-- the number, with what they're called beside it, such as "13 Weeks" -->
         <div class="flex gap-2 items-center">
           <input type="number" id="count" class="field-input" style="width:6rem" min="1" max="52" value="6">
@@ -325,9 +336,9 @@
             <option value="Unit">Units</option>
           </select>
         </div>
-        <label class="block text-[14px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="start">First day <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
+        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="start">First day <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
         <input type="date" id="start" aria-describedby="start-help" class="field-input" style="width:auto">
-        <span class="block text-[13px] text-stone-500 dark:text-stone-400 mt-1" id="start-help">Adds each week's dates to its name.</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="start-help">Adds each week's dates to its name.</span>
       </fieldset>
 
       </div>
@@ -336,8 +347,8 @@
       <div id="guide-fields">
       <fieldset>
         <legend>Sections and pages</legend>
-        <label class="block text-[14px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="outline">Outline</label>
-        <textarea id="outline" aria-describedby="outline-help" rows="9" class="field-input font-mono !text-[13px]" spellcheck="false">Getting Started
+        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="outline">Outline</label>
+        <textarea id="outline" aria-describedby="outline-help" rows="9" class="field-input font-mono !text-[15px]" spellcheck="false">Getting Started
 - Why This Guide
 - How to Use It
 Core Ideas
@@ -346,14 +357,14 @@ Core Ideas
 Putting It into Practice
 - An Example
 - Further Reading</textarea>
-        <span class="block text-[13px] text-stone-500 dark:text-stone-400 mt-1" id="outline-help">A line on its own is a section; a line starting with "-" is a page in the section above it. Each section also gets an overview page.</span>
-        <label class="block text-[14px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="section-label">Sections are called</label>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="outline-help">A line on its own is a section; a line starting with "-" is a page in the section above it. Each section also gets an overview page.</span>
+        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="section-label">Sections are called</label>
         <select id="section-label" aria-describedby="section-label-help" class="field-input" style="width:auto">
           <option value="Section" selected>Sections</option>
           <option value="Chapter">Chapters</option>
           <option value="Part">Parts</option>
         </select>
-        <span class="block text-[13px] text-stone-500 dark:text-stone-400 mt-1" id="section-label-help">Shown on each section's card and overview, such as "Chapter 1".</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="section-label-help">Shown on each section's card and overview, such as "Chapter 1".</span>
       </fieldset>
       </div>
 
@@ -361,9 +372,9 @@ Putting It into Practice
       <fieldset id="continue-fieldset">
         <legend>Continue reading link</legend>
         <label class="flex items-center gap-[7px] text-[15px] cursor-pointer mb-2"><input type="checkbox" id="keep-my-place" checked> On the home page, a link back to the last page read</label>
-        <label class="block text-[14px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="keep-my-place-label">Its wording <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
+        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="keep-my-place-label">Its wording <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
         <input type="text" id="keep-my-place-label" aria-describedby="continue-help" class="field-input" placeholder="Continue reading">
-        <span class="block text-[13px] text-stone-500 dark:text-stone-400 mt-1" id="continue-help">Such as "Pick up where you left off".</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="continue-help">Such as "Pick up where you left off".</span>
         <!-- each kind's own choice and wording, kept here (and saved with the form); the fields above show the current kind's -->
         <input type="hidden" id="keep-my-place-guide" value="on">
         <input type="hidden" id="keep-my-place-label-guide" value="">
@@ -373,12 +384,12 @@ Putting It into Practice
 
       <!-- options most people can skip, folded away -->
       <details id="more-options" class="more-options">
-        <summary>More options <span class="font-normal text-[14px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">licence, Learning Objectives, other pages, custom CSS and favicon</span></span></summary>
+        <summary>More options <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">licence, Learning Objectives, other pages, custom CSS and favicon</span></span></summary>
         <div class="mt-4">
       <fieldset id="license-fieldset">
         <legend>Licence</legend>
         <div id="license-field">
-          <label class="block text-[14px] font-medium text-stone-600 dark:text-stone-300 mb-1 sr-only" for="license">Licence</label>
+          <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1 sr-only" for="license">Licence</label>
           <select id="license" class="field-input">
             <option value="by">CC BY 4.0</option>
             <option value="by-sa">CC BY-SA 4.0</option>
@@ -416,9 +427,9 @@ Putting It into Practice
       </fieldset>
 
       <fieldset id="lms-fieldset">
-        <legend>LMS links in the sidebar <span class="font-normal text-[14px] text-stone-500 dark:text-stone-400">(optional)</span></legend>
+        <legend>LMS links in the sidebar <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">(optional)</span></legend>
         <div id="lms-rows" class="flex flex-col gap-2"></div>
-        <span class="block text-[13px] text-stone-500 dark:text-stone-400 mt-1" id="lms-rows-help">Untick any you don't use, and paste the address of each page from your LMS.</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="lms-rows-help">Untick any you don't use, and paste the address of each page from your LMS.</span>
       </fieldset>
 
       <!-- The colours chosen above the preview (a swatch or a hex code), kept here so they're saved with the form -->
@@ -430,24 +441,24 @@ Putting It into Practice
       <input type="hidden" id="colour-scheme" value="auto">   <!-- set by the Auto | Light | Dark switch on the preview -->
 
       <fieldset>
-        <legend>Custom CSS <span class="font-normal text-[14px] text-stone-500 dark:text-stone-400">(optional)</span></legend>
-        <label class="block text-[14px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="custom-css">Your own styles for the whole course</label>
-        <textarea id="custom-css" aria-describedby="css-help" rows="5" spellcheck="false" class="field-input font-mono !text-[13px]" placeholder=".markdown-section h1 { font-family: Georgia, serif; }"></textarea>
-        <span class="block text-[13px] text-stone-500 dark:text-stone-400 mt-1" id="css-help">Saved as <code>custom.css</code> – for Docsify-This, its link gets <code>loadCSS=custom.css</code>. For link and theme colours, use "Try a colour" above the preview.</span>
+        <legend>Custom CSS <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">(optional)</span></legend>
+        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="custom-css">Your own styles for the whole course</label>
+        <textarea id="custom-css" aria-describedby="css-help" rows="5" spellcheck="false" class="field-input font-mono !text-[15px]" placeholder=".markdown-section h1 { font-family: Georgia, serif; }"></textarea>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="css-help">Saved as <code>custom.css</code> – for Docsify-This, its link gets <code>loadCSS=custom.css</code>. For link and theme colours, use "Try a colour" above the preview.</span>
       </fieldset>
 
       <!-- an optional favicon (the browser tab's icon): made into a PNG in the browser, and kept with the form -->
       <fieldset>
-        <legend>Favicon <span class="font-normal text-[14px] text-stone-500 dark:text-stone-400">(optional)</span></legend>
-        <label class="block text-[14px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="favicon-file">Your own icon for the browser tab</label>
+        <legend>Favicon <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">(optional)</span></legend>
+        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="favicon-file">Your own icon for the browser tab</label>
         <div class="flex items-center gap-3 flex-wrap">
-          <input type="file" id="favicon-file" accept="image/*" aria-describedby="favicon-help" class="text-[14px]">
+          <input type="file" id="favicon-file" accept="image/*" aria-describedby="favicon-help" class="text-[15px]">
           <img id="favicon-preview" alt="Your favicon" width="32" height="32" class="rounded" hidden>
-          <button type="button" id="favicon-change" aria-label="Change favicon" class="text-[13px] underline text-stone-600 dark:text-stone-300" hidden>Change</button>
-          <button type="button" id="favicon-remove" aria-label="Remove favicon" class="text-[13px] underline text-stone-600 dark:text-stone-300" hidden>Remove</button>
+          <button type="button" id="favicon-change" aria-label="Change favicon" class="text-[15px] underline text-stone-600 dark:text-stone-300" hidden>Change</button>
+          <button type="button" id="favicon-remove" aria-label="Remove favicon" class="text-[15px] underline text-stone-600 dark:text-stone-300" hidden>Remove</button>
         </div>
         <input type="hidden" id="favicon-data" value="">
-        <span class="block text-[13px] text-stone-500 dark:text-stone-400 mt-1" id="favicon-help">A square image, such as your logo, works best. Without one, the default Docsify icon is used.</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="favicon-help">A square image, such as your logo, works best. Without one, the default Docsify icon is used.</span>
       </fieldset>
         </div>
       </details>
@@ -460,20 +471,20 @@ Putting It into Practice
     <h2 class="text-[17px] font-semibold mb-1">Looks right? Download it</h2>
     <p class="text-[15px] text-stone-500 dark:text-stone-400 mb-4">Choose where it's going. Either way, every page is a Markdown file you can edit with any text editor.</p>
     <div class="flex flex-col gap-2 mb-4">
-      <label class="flex items-start gap-[7px] text-[15px] cursor-pointer"><input type="radio" name="destination" value="docsify-this" class="mt-[5px]" checked> <span><strong class="font-medium">Docsify-This</strong> <span class="block text-[13px] text-stone-500 dark:text-stone-400">Just your Markdown files in a GitHub or Codeberg repo – nothing else to manage</span></span></label>
-      <label class="flex items-start gap-[7px] text-[15px] cursor-pointer"><input type="radio" name="destination" value="kit" class="mt-[5px]"> <span><strong class="font-medium" id="kit-option-name">Docsify Starter Kit</strong> <span class="block text-[13px] text-stone-500 dark:text-stone-400">Your own site on GitHub Pages or Codeberg Pages, with its own web address (or your domain) and look</span></span></label>
+      <label class="flex items-start gap-[7px] text-[16px] cursor-pointer"><input type="radio" name="destination" value="docsify-this" class="mt-[5px]" checked> <span><strong class="font-medium">Docsify-This</strong> <span class="block text-[15px] text-stone-500 dark:text-stone-400">Just your Markdown files in a GitHub or Codeberg repo – nothing else to manage</span></span></label>
+      <label class="flex items-start gap-[7px] text-[16px] cursor-pointer"><input type="radio" name="destination" value="kit" class="mt-[5px]"> <span><strong class="font-medium" id="kit-option-name">Docsify Starter Kit</strong> <span class="block text-[15px] text-stone-500 dark:text-stone-400">Your own site on GitHub Pages or Codeberg Pages, with its own web address (or your domain) and look</span></span></label>
     </div>
     <div id="repo-field" class="mb-4">
-      <label class="block text-[14px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="repo">Your repo's address <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
+      <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="repo">Your repo's address <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
       <input type="url" id="repo" aria-describedby="repo-help" class="field-input" placeholder="https://github.com/your-name/your-course">
-      <span class="block text-[13px] text-stone-500 dark:text-stone-400 mt-1" id="repo-help">The GitHub or Codeberg repo the files will go in, so the Docsify-This link in the README is ready to use. You can also fill it in later.</span>
+      <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="repo-help">The GitHub or Codeberg repo the files will go in, so the Docsify-This link in the README is ready to use. You can also fill it in later.</span>
     </div>
     <details class="mb-5">
-      <summary class="text-[14px] text-stone-500 dark:text-stone-400 cursor-pointer select-none">What's in the zip</summary>
+      <summary class="text-[16px] text-stone-500 dark:text-stone-400 cursor-pointer select-none">What's in the zip</summary>
       <pre class="pv-tree mt-2" id="file-list"></pre>
     </details>
     <button type="button" id="download" class="w-full py-[10px] text-[16px] font-medium bg-sky-700 dark:bg-sky-600 text-white border border-sky-800 dark:border-sky-500 rounded-lg cursor-pointer transition-colors duration-150 hover:bg-sky-800">Download ZIP</button>
-    <p class="text-[14px] text-stone-600 dark:text-stone-300 mt-3" id="download-status" role="status" aria-live="polite"></p>
+    <p class="text-[16px] text-stone-600 dark:text-stone-300 mt-3" id="download-status" role="status" aria-live="polite"></p>
     <!-- how to publish the download, always shown so people can see what's ahead -->
     <div id="next-steps" class="mt-4">
       <h3 class="text-[15px] font-semibold">How to publish it</h3>
@@ -482,18 +493,18 @@ Putting It into Practice
         <button type="button" id="publish-github" class="view-tab" aria-pressed="true">GitHub</button>
         <button type="button" id="publish-codeberg" class="view-tab" aria-pressed="false">Codeberg</button>
       </div>
-      <ol id="next-steps-list" class="list-decimal pl-5 mt-2 space-y-2 text-[14px] text-stone-600 dark:text-stone-300 leading-relaxed"></ol>
+      <ol id="next-steps-list" class="list-decimal pl-5 mt-2 space-y-2 text-[16px] text-stone-600 dark:text-stone-300 leading-relaxed"></ol>
     </div>
   </div>
   </div>
 
   </div>
 
-  <div class="text-[14px] text-stone-500 dark:text-stone-400 text-center mt-4 mb-4 max-w-[60ch] mx-auto">
+  <div class="text-[16px] text-stone-500 dark:text-stone-400 text-center mt-4 mb-4 max-w-[60ch] mx-auto">
     Already have a book or course to bring in? See the <a href="https://converters.hibbittsdesign.org/" class="underline underline-offset-2">Converters</a>.
     Outgrowing Docsify later? The <a href="https://grav-docsify-bridge.hibbittsdesign.org/" class="underline underline-offset-2">Grav Docsify Bridge</a> moves a guide or course to Grav.
   </div>
-  <div class="text-[14px] text-stone-500 dark:text-stone-400 text-center mt-4 max-w-[60ch] mx-auto">
+  <div class="text-[15px] text-stone-500 dark:text-stone-400 text-center mt-4 max-w-[60ch] mx-auto">
     Built by Paul Hibbitts and Claude Code ·
     Works with <a href="https://docsify-this.net/" class="underline underline-offset-2">Docsify-This</a> and the Docsify
     <a href="https://github.com/hibbitts-design/docsify-open-publishing-starter-kit" class="underline underline-offset-2">Open Publishing</a> and
