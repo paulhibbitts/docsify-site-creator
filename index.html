@@ -132,6 +132,23 @@
     animation: site-loading-spin 0.9s linear infinite; }
   @keyframes site-loading-spin { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .site-loading-dot { animation: none; } }
+  /* while the preview rebuilds after a change, it dims a little and fades back in, instead of blinking */
+  #site-frame { transition: opacity 0.25s ease; }
+  #site-frame.is-updating { opacity: 0.6; }
+  /* folded sections (More options, New to Docsify?, What's in the zip) ease open and closed in browsers that can */
+  @supports (interpolate-size: allow-keywords) {
+    :root { interpolate-size: allow-keywords; }
+    details::details-content { height: 0; overflow: clip; transition: height 0.25s ease, content-visibility 0.25s allow-discrete; }
+    details[open]::details-content { height: auto; }
+  }
+  /* after a download, the steps light up briefly, so the eye goes to what's next */
+  @keyframes steps-arrive { from { background: #e3f1e6; } to { background: transparent; } }
+  .steps-arrive { animation: steps-arrive 2s ease-out; border-radius: 0.5rem; }
+  @media (prefers-color-scheme: dark) { @keyframes steps-arrive { from { background: #23402b; } to { background: transparent; } } }
+  @media (prefers-reduced-motion: reduce) {
+    #site-frame, details::details-content { transition: none; }
+    .steps-arrive { animation: none; }
+  }
   @media (prefers-color-scheme: dark) { .site-loading { background: #1e2023; color: #cbcac4; } }
   /* the Auto | Light | Dark switch on the preview */
   .mode-switch { display: inline-flex; border: 1px solid #cbcac4; border-radius: 0.5rem; overflow: hidden; }
@@ -214,6 +231,7 @@
        on narrower screens the introduction, then the preview, then the form -->
   <div class="jumpstart-layout">
   <div class="jumpstart-intro max-w-[68ch] mx-auto mb-5">
+    <p class="text-[17px] font-medium text-stone-700 dark:text-stone-200 mb-2 leading-relaxed">Setting up a site shouldn't take longer than writing your first page – start with the writing.</p>
     <p class="text-[16px] text-stone-500 dark:text-stone-400 mb-2 leading-relaxed"><strong>Works with</strong> <a href="https://docsify-this.net" class="tlink underline underline-offset-2">Docsify-This</a> and the Docsify <a href="https://github.com/hibbitts-design/docsify-open-publishing-starter-kit" class="tlink underline underline-offset-2">Open Publishing</a> and <a href="https://github.com/hibbitts-design/docsify-open-course-starter-kit" class="tlink underline underline-offset-2">Open Course</a> Starter Kits – all built on <a href="https://docsify.js.org/" class="tlink underline underline-offset-2">Docsify</a>.</p>
     <!-- for people meeting Docsify here first: the terms on this page, in a line each (folded, so the form stays near the top) -->
     <details class="mb-2">
@@ -483,7 +501,7 @@ Putting It into Practice
       <summary class="text-[16px] text-stone-500 dark:text-stone-400 cursor-pointer select-none">What's in the zip</summary>
       <pre class="pv-tree mt-2" id="file-list"></pre>
     </details>
-    <button type="button" id="download" class="w-full py-[10px] text-[16px] font-medium bg-sky-700 dark:bg-sky-600 text-white border border-sky-800 dark:border-sky-500 rounded-lg cursor-pointer transition-colors duration-150 hover:bg-sky-800">Download ZIP</button>
+    <button type="button" id="download" class="w-full py-[10px] text-[16px] font-medium bg-sky-700 dark:bg-sky-600 text-white border border-sky-800 dark:border-sky-500 rounded-lg cursor-pointer transition-colors duration-150 hover:bg-sky-800 inline-flex items-center justify-center gap-2"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>Download ZIP</button>
     <p class="text-[16px] text-stone-600 dark:text-stone-300 mt-3" id="download-status" role="status" aria-live="polite"></p>
     <!-- how to publish the download, always shown so people can see what's ahead -->
     <div id="next-steps" class="mt-4">
@@ -1373,6 +1391,7 @@ function showLoading(text) {
 }
 siteFrame.addEventListener('load', function () {
   if (siteFrame.src) {
+    siteFrame.classList.remove('is-updating');
     document.getElementById('site-loading').hidden = true;
     // the Markdown view follows the page open in the preview
     siteFrame.contentWindow.addEventListener('hashchange', showMarkdown);
@@ -1451,6 +1470,7 @@ function showSite() {
   shownKit = kit;
   var oldAddress = siteAddress;
   siteAddress = URL.createObjectURL(new Blob([makeFramedPage()], { type: 'text/html' }));
+  siteFrame.classList.add('is-updating');
   siteFrame.src = siteAddress + route;
   // with Auto, a few words on what it means (the switch's own explanation only shows on hover)
   siteNote.textContent = 'Shown with the ' + kit.label +
@@ -1502,19 +1522,19 @@ function publishSteps(course) {
   var ownPhoto = course.kind === 'course' ?
     // each week has its own placeholder banner, named after its page
     'Each ' + course.unit.toLowerCase() + ' has a placeholder banner named after its file, such as <code>' + (course.destination === 'kit' ? 'docs/' : '') +
-      'images/module-01.jpg</code> for <code>module-01.md</code>. To use your own photo, replace it, keeping the name, and in the first line of that file ' +
+      'images/module-01.jpg</code> for <code>module-01.md</code>. When you have your own photo, replace it, keeping the name, and in the first line of that file ' +
       'change <code>Image Description</code> to a few words describing it.' +
-      (course.pages.indexOf('welcome') !== -1 ? ' To use your own welcome photo, replace <code>' + (course.destination === 'kit' ? 'docs/' : '') +
+      (course.pages.indexOf('welcome') !== -1 ? ' When you have your own welcome photo, replace <code>' + (course.destination === 'kit' ? 'docs/' : '') +
         welcomeImage + '</code>, keeping the name, and in the first line of <code>course-welcome.md</code> change <code>Welcome sign</code> ' +
         'to a few words describing it.' : '') :
-    'The cover is a placeholder – to use your own, replace <code>' + photoPath + '</code> with yours, keeping the same name. ' +
+    'The cover is a placeholder – when you have your own, replace <code>' + photoPath + '</code> with it, keeping the same name. ' +
       // the kits and Docsify-This show a portrait cover whole with guide-cover-portrait
       'For a portrait cover, such as a book cover, change <code>&lt;div class="guide-cover"&gt;</code> in <code>home.md</code> to ' +
       '<code>&lt;div class="guide-cover guide-cover-portrait"&gt;</code>, so it shows whole.';
   // while the LMS links still point to the example course (example.edu), a reminder to change or clear them
   var exampleLms = course.kind === 'course' && course.lms.some(function (link) { return /example\.edu/.test(link[2]); });
   var lmsStep = 'Replace the example LMS links with your own course\'s (<strong>More options › LMS links in the sidebar</strong>), or clear them, before you share the link.';
-  var editStep = 'To change a page later, open its <code>.md</code> file' + (course.destination === 'kit' ? ' in the <code>docs</code> folder' : '') +
+  var editStep = 'When you want to change a page, open its <code>.md</code> file' + (course.destination === 'kit' ? ' in the <code>docs</code> folder' : '') +
     ', choose ' + (onGitHub ? 'the pencil (<strong>Edit</strong>)' : '<strong>Edit</strong>') + ', then <strong>Commit changes</strong> – the ' + thing + ' updates within a few minutes.';
 
   if (course.destination === 'kit' && !onGitHub) {
@@ -1773,7 +1793,7 @@ function editSection(course, folder) {
     text += 'Each page is a Markdown file' + where + ', such as `home.md` and `module-01.md`. The sidebar is `_sidebar.md` and the navbar `_navbar.md`.\n\n';
   }
   var editButton = { github: 'the pencil (**Edit**)', codeberg: '**Edit**' }[readmeSite()] || '**Edit** (the pencil on GitHub)';
-  text += 'To change a page, open its `.md` file in this repository, choose ' + editButton + ', then **Commit changes** – ' +
+  text += 'When you want to change a page, open its `.md` file in this repository, choose ' + editButton + ', then **Commit changes** – ' +
     'the ' + course.kind + ' updates within a few minutes.\n\n';
   text += addingLaterNote(course) + '\n';
   // weeks are often named by topic, such as "Week 1: Introduction (Jan 4 – 10)"
@@ -1789,9 +1809,9 @@ function editSection(course, folder) {
   if (course.kind === 'course') {
     // each week has its own placeholder banner, named after its page
     text += 'Each ' + course.unit.toLowerCase() + ' has a placeholder banner named after its file, such as `' + folder + 'images/module-01.jpg` for `module-01.md`. ' +
-      'To use your own photo, replace it, keeping the name, and in the first line of that file change `Image Description` to a few words describing it.\n';
+      'When you have your own photo, replace it, keeping the name, and in the first line of that file change `Image Description` to a few words describing it.\n';
     if (course.pages.indexOf('welcome') !== -1) {
-      text += '\nTo use your own welcome photo, replace `' + folder + welcomeImage + '`, keeping the name, and in the first line of `course-welcome.md` ' +
+      text += '\nWhen you have your own welcome photo, replace `' + folder + welcomeImage + '`, keeping the name, and in the first line of `course-welcome.md` ' +
         'change `Welcome sign` to a few words describing it. The sample is a ' + welcomeCredit.charAt(0).toLowerCase() + welcomeCredit.slice(1) + '.\n';
     }
   } else {
@@ -1976,6 +1996,11 @@ document.getElementById('download').addEventListener('click', function () {
       setTimeout(function () { URL.revokeObjectURL(link.href); }, 10000);
       status.textContent = 'Your ' + course.kind + ' is ready! Here\'s how to share it with your ' +
         (course.kind === 'guide' ? 'readers' : 'students') + '.';
+      // the steps light up briefly (removing the class first lets it play again on the next download)
+      var steps = document.getElementById('next-steps-list');
+      steps.classList.remove('steps-arrive');
+      void steps.offsetWidth;
+      steps.classList.add('steps-arrive');
     })
     .catch(function (error) {
       status.textContent = 'The zip couldn\'t be made – check your connection and try again. (' + error.message + ')';
