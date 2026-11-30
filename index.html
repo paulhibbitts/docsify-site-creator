@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="Answer a few questions and get a guide, textbook or course as portable Markdown files for GitHub or Codeberg – ready to publish for free.">
 <title>Docsify Site Creator – for Docsify-This and the Docsify Starter Kits</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='5' fill='%23317343'/><g fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='6' y='4' width='12' height='16' rx='1.5'/><path d='M9 9h6M9 12h6M9 15h4'/></g></svg>">
+<!-- the Docsify and Grav Site Tools mark, the same on every tool (each page keeps its own icon by its title) -->
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><style>path{stroke:%232c2a27}@media (prefers-color-scheme:dark){path{stroke:%23e8e6e3}}</style><path d='M3 21h4l13 -13a1.5 1.5 0 0 0 -4 -4l-13 13v4'/><path d='M14.5 5.5l4 4'/><path d='M12 8l-5 -5l-4 4l5 5'/><path d='M7 8l-1.5 1.5'/><path d='M16 12l5 5l-4 4l-5 -5'/><path d='M16 17l-1.5 1.5'/></svg>">
 <link rel="stylesheet" href="assets/shared.css">
 <!-- Coloris, the colour picker Docsify-This uses (the same copy, in assets/vendor/coloris) -->
 <link rel="stylesheet" href="assets/vendor/coloris/coloris.min.css">
@@ -120,11 +121,11 @@
     .kind-card-summary { color: #6fc484; }
     .kind-card:has(input:checked) { border-color: #6fc484; background: #1e3324; }
   }
-  #next-steps-list a { color: var(--link); text-decoration: underline; text-underline-offset: 2px; }
+  #next-steps a { color: var(--link); text-decoration: underline; text-underline-offset: 2px; }
   /* links in the text: a light underline in the link's own colour, so the text breathes; full strength on hover */
-  a.underline, #next-steps-list a { text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  a.underline, #next-steps a { text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
     text-decoration-thickness: 1px; text-underline-offset: 3px; }
-  a.underline:hover, #next-steps-list a:hover { text-decoration-color: currentColor; }
+  a.underline:hover, #next-steps a:hover { text-decoration-color: currentColor; }
   .field-input { width: 100%; padding: 0.5rem 0.75rem; font-size: 16px; border: 1px solid #cbcac4; border-radius: 0.5rem; background: #fff; color: #2e3033; }
   .field-input:focus { border-color: #5a8dbd; }   /* the focus ring itself comes from shared.css :focus-visible */
   @media (prefers-color-scheme: dark) { .field-input { border-color: #4a4c48; background: #191a1c; color: #e6e5e1; } }
@@ -588,7 +589,11 @@ Putting It into Practice
         <button type="button" id="publish-github" class="mode-button" aria-pressed="true">GitHub</button>
         <button type="button" id="publish-codeberg" class="mode-button" aria-pressed="false">Codeberg</button>
       </div>
+      <p id="next-steps-account" class="mt-3 text-[16px] text-stone-600 dark:text-stone-300 leading-relaxed"></p>
       <ol id="next-steps-list" class="list-decimal pl-5 mt-2 space-y-2 text-[16px] text-stone-600 dark:text-stone-300 leading-relaxed"></ol>
+      <!-- after it's live: the placeholder images and changing pages, kept apart so publishing looks as short as it is -->
+      <h4 class="text-[16px] font-semibold mt-5">Making it yours</h4>
+      <ol id="later-steps-list" class="list-decimal pl-5 mt-2 space-y-2 text-[16px] text-stone-600 dark:text-stone-300 leading-relaxed"></ol>
     </div>
   </div>
   </div>
@@ -1617,7 +1622,8 @@ document.getElementById('open-full').addEventListener('click', function () {
 
 // ---- the download ----
 
-// The steps to publish the download, for each choice (shown under "How to publish it")
+// The steps to publish the download, for each choice: { account: the sign-up line above them,
+// publish: the steps under "How to publish it", later: the steps under "Making it yours" }
 function publishSteps(course) {
   var thing = course.kind;   // "course" or "guide"
   var onGitHub = publishSite === 'github';
@@ -1634,8 +1640,8 @@ function publishSteps(course) {
     (onGitHub ? 'https://github.com/signup' : 'https://codeberg.org/user/sign_up') +
     '" target="_blank" rel="noopener">Sign up free</a> first – it takes a minute.';
   var newRepoStep = onGitHub ?
-    '<a href="' + newRepoAddress + '" target="_blank" rel="noopener">Create a new public repository</a> on GitHub – the link fills in its name, ' + name + '. ' + signUp :
-    '<a href="https://codeberg.org/repo/create" target="_blank" rel="noopener">Create a new public repository</a> on Codeberg, named ' + name + '. ' + signUp;
+    '<a href="' + newRepoAddress + '" target="_blank" rel="noopener">Create a new public repository</a> on GitHub – the link fills in its name, ' + name + '.' :
+    '<a href="https://codeberg.org/repo/create" target="_blank" rel="noopener">Create a new public repository</a> on Codeberg, named ' + name + '.';
   // with the repo's address, straight to its upload page (GitHub: upload, Codeberg: _upload)
   var uploadPage = repo ? 'Open <a href="' + repoPage(repo, (onGitHub ? 'upload' : '_upload') + '/main') +
     '" target="_blank" rel="noopener">your repository\'s upload page</a>' :
@@ -1666,31 +1672,27 @@ function publishSteps(course) {
   if (course.destination === 'kit' && !onGitHub) {
     // Codeberg Pages shows any branch's files, so the kit's docs folder needs nothing set up
     var address = codebergPagesAddress(repo ? repo.owner : 'YOUR-NAME', repoName);
-    return [
+    return { account: signUp, publish: [
       newRepoStep,
       upload + ', including the <code>docs</code> folder, then choose <strong>Commit changes</strong>.',
       'There\'s nothing to set up: within a minute or two, Codeberg Pages shows your ' + thing + ' at ' +
         (repo ? '<a href="' + address + '" target="_blank" rel="noopener">' + address + '</a>.' :
           '<code>' + address + '</code>, with your Codeberg user name for YOUR-NAME.'),
-      ownPhoto,
-      exampleLms ? lmsStep : null,
-      editStep
-    ];
+      exampleLms ? lmsStep : null
+    ], later: [ownPhoto, editStep] };
   }
   if (course.destination === 'kit') {
-    return [
+    return { account: signUp, publish: [
       newRepoStep,
       upload + ', including the <code>docs</code> folder, then choose <strong>Commit changes</strong>.',
       'In the repository\'s ' + (repo ? '<a href="' + repoPage(repo, 'settings/pages') + '" target="_blank" rel="noopener"><strong>Settings › Pages</strong></a>' : '<strong>Settings › Pages</strong>') +
         ', choose <strong>Deploy from a branch</strong>, then <strong>main</strong> and ' +
         '<strong>/docs</strong>, and <strong>Save</strong>.',
       'After a minute or two, your ' + thing + '\'s web address appears at the top of <strong>Settings › Pages</strong>.',
-      ownPhoto,
-      exampleLms ? lmsStep : null,
-      editStep
-    ];
+      exampleLms ? lmsStep : null
+    ], later: [ownPhoto, editStep] };
   }
-  return [
+  return { account: signUp, publish: [
     newRepoStep,
     upload + ', then choose <strong>Commit changes</strong>.',
     'Open <code>README.md</code> in your repository and follow its Docsify-This link – that\'s your ' + thing + '. ' +
@@ -1698,10 +1700,8 @@ function publishSteps(course) {
       (repo ? '' : onGitHub ? 'Without a repo address above, first replace YOUR-NAME and YOUR-REPO in the link. ' :
         'Without a repo address above, first change the link as the note under it explains. '),
     exampleLms ? lmsStep : null,
-    'Share that link with your ' + (thing === 'guide' ? 'readers' : 'students') + ', or add it to your LMS.',
-    ownPhoto,
-    editStep
-  ];
+    'Share that link with your ' + (thing === 'guide' ? 'readers' : 'students') + ', or add it to your LMS.'
+  ], later: [ownPhoto, editStep] };
 }
 
 // The site the steps are shown for: the GitHub or Codeberg tab (set from the repo address when one is entered)
@@ -1729,9 +1729,14 @@ function codebergPagesAddress(owner, name) {
 
 function showDownloadDetails() {
   document.getElementById('file-list').innerHTML = makeFileList(course, pages);
-  document.getElementById('next-steps-list').innerHTML = publishSteps(course).filter(Boolean).map(function (step) {
-    return '<li>' + step + '</li>';
-  }).join('');
+  var steps = publishSteps(course);
+  // each list's steps as list items (steps that don't apply are null and left out)
+  function asListItems(list) {
+    return list.filter(Boolean).map(function (step) { return '<li>' + step + '</li>'; }).join('');
+  }
+  document.getElementById('next-steps-account').innerHTML = steps.account;
+  document.getElementById('next-steps-list').innerHTML = asListItems(steps.publish);
+  document.getElementById('later-steps-list').innerHTML = asListItems(steps.later);
   ['github', 'codeberg'].forEach(function (site) {
     document.getElementById('publish-' + site).setAttribute('aria-pressed', publishSite === site ? 'true' : 'false');
   });
