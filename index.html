@@ -57,6 +57,11 @@
     text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
   .family-link:hover span, .family-link:focus-visible span, .family-by:hover span, .family-by:focus-visible span { text-decoration-color: currentColor; }
   @media (max-width: 640px) { .family-by { display: none; } }   /* on phones, the footer says who made it */
+  /* "Use the example" under a field (the preview card, custom CSS): a small link-style button, in the Site Creator's green */
+  .use-example { margin-top: 0.5rem; padding: 0; border: 0; background: none; cursor: pointer; font-size: 16px; font-weight: 600; color: #285e37;
+    text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
+  .use-example:hover, .use-example:focus-visible { text-decoration-color: currentColor; }
+  @media (prefers-color-scheme: dark) { .use-example { color: #8fd29e; } }
   /* each step number in a small green circle, like a friendly checklist */
   #course-form legend::before { content: counter(step); display: inline-flex; align-items: center; justify-content: center;
     width: 1.55em; height: 1.55em; margin-right: 0.5em; border-radius: 50%; vertical-align: 0.1em;
@@ -498,6 +503,18 @@ Putting It into Practice
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="lms-rows-help">Untick any you don't use, and paste the address of each page from your LMS.</span>
       </fieldset>
 
+      <!-- a reading, video, slides or other page shown as a preview card on the home page, as in the Open Course Starter Kit -->
+      <fieldset id="home-card-fieldset">
+        <legend>Preview card on the home page <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">(optional)</span></legend>
+        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="home-card-url">Address</label>
+        <input type="url" id="home-card-url" aria-describedby="home-card-help" class="field-input" placeholder="https://creativecommons.org/about/cclicenses/">
+        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-3 mb-1" for="home-card-heading">Heading above it <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
+        <input type="text" id="home-card-heading" class="field-input" placeholder="Required Reading or Watch Before Class">
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="home-card-help">Shown under Looking Ahead to Next Week as an Embedly preview card, with the page's title, image and summary.</span>
+        <!-- fills in the example address and a heading, so people can see a card in the preview before choosing their own -->
+        <button type="button" id="home-card-example" class="use-example">Use the example</button>
+      </fieldset>
+
       <!-- The colours chosen above the preview (a swatch or a hex code), kept here so they're saved with the form -->
       <input type="checkbox" id="own-colours" hidden>
       <input type="hidden" id="link-colour" value="#0374b5">
@@ -509,8 +526,9 @@ Putting It into Practice
       <fieldset>
         <legend>Custom CSS <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">(optional)</span></legend>
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="custom-css">Your own styles for the whole course</label>
-        <textarea id="custom-css" aria-describedby="css-help" rows="5" spellcheck="false" class="field-input font-mono !text-[15px]" placeholder=".markdown-section h1 { font-family: Georgia, serif; }"></textarea>
+        <textarea id="custom-css" aria-describedby="css-help" rows="5" spellcheck="false" class="field-input font-mono !text-[15px]" placeholder=":root { --font-family: Charter, Cambria, serif; }"></textarea>
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="css-help">Saved as <code>custom.css</code> – for Docsify-This, its link gets <code>loadCSS=custom.css</code>. For link and theme colours, use "Try a colour" above the preview.</span>
+        <button type="button" class="use-example" data-example-for="custom-css">Use the example</button>
       </fieldset>
 
       <!-- an optional favicon (the browser tab's icon): made into a PNG in the browser, and kept with the form -->
@@ -688,6 +706,14 @@ function dueDate(start, weekNumber) {
   return 'Due ' + dayNames[due.getUTCDay()] + ' ' + monthNames[due.getUTCMonth()] + ' ' + due.getUTCDate();
 }
 
+// The home page's preview card: its address and the heading above it, or null when there's no usable web address
+function readHomeCard() {
+  var url = document.getElementById('home-card-url').value.trim();
+  if (!/^https?:\/\/\S+$/.test(url)) return null;
+  // the heading on one line, as Markdown headings are
+  return { url: url, heading: document.getElementById('home-card-heading').value.replace(/\s+/g, ' ').trim() };
+}
+
 // The form's answers, tidied up
 function readForm() {
   var kind = document.querySelector('input[name="kind"]:checked').value;
@@ -711,6 +737,7 @@ function readForm() {
     pages: checkedValues('pages'),
     guidePages: checkedValues('guide-pages'),   // a guide's other pages: 'about', 'accessibility', 'versions'
     lms: readLmsLinks(),
+    homeCard: readHomeCard(),   // { url, heading } for the home page's preview card, or null for none
     customCSS: document.getElementById('custom-css').value.trim(),
     favicon: document.getElementById('favicon-data').value,   // a PNG as a data: address, or '' for none
     scheme: document.getElementById('colour-scheme').value,   // 'auto' (follows each reader's device), 'light' or 'dark'
@@ -898,7 +925,8 @@ function makeCoursePages(course) {
     '## Required Reading\n* List this week\'s required reading\n\n' +
     '[View ' + course.unit + ' 1 »](' + modules[0].file.replace('.md', '') + ' \':class=button\')\n\n' +
     '</blockquote>\n\n# Looking Ahead to Next Week\n' +
-    (modules[1] ? '## ' + modules[1].name + '\n' : '') + 'Let your students know what to read or prepare for next week.\n';
+    (modules[1] ? '## ' + modules[1].name + '\n' : '') + (course.homeCard ? homeCardLine(course.homeCard, modules[1] ? '###' : '##') :
+      'Let your students know what to read or prepare for next week.\n');
 
   if (has('welcome')) {
     // then a course policy, folded away (as real course sites do), for the policies to add
@@ -1425,7 +1453,15 @@ function makeFramedPage() {
   //    and the name links to the home page (Docsify's default link is the page's own address, which a blob: page can't use)
   var settings = '<script>window.$docsify.basePath = ' + asScriptValue(kitAddress) +
     '; window.$docsify.name = ' + asScriptValue(course.title) +
-    '; window.$docsify.nameLink = "#/";</' + 'script>\n';
+    '; window.$docsify.nameLink = "#/";' +
+    // Embedly finds its cards by itself on a real site, but not in this blob: preview, so after each page the
+    // preview asks it to draw them (trying again for a few seconds while Embedly's script loads), light or dark as the
+    // preview is (the kit's own light-or-dark check can't see its stylesheets here, as the preview builds them in)
+    ' window.$docsify.plugins = (window.$docsify.plugins || []).concat(function (hook) { hook.doneEach(function () {' +
+    ' var tries = 0; (function drawCards() { var cards = document.querySelectorAll("a.embedly-card"); if (!cards.length) return;' +
+    ' if (window.embedly) { cards.forEach(function (card) { card.setAttribute("data-card-theme", ' + asScriptValue(previewIsDark() ? 'dark' : 'light') + ');' +
+    ' window.embedly("card", card); }); }' +
+    ' else if (tries++ < 20) { setTimeout(drawCards, 250); } })(); }); });</' + 'script>\n';
   var docsifyScript = html.lastIndexOf('<script', html.indexOf('docsify@5/dist/docsify.min.js'));
   html = html.slice(0, docsifyScript) + settings + html.slice(docsifyScript);
   // the footer (licence line) shows, as in the download
@@ -2242,6 +2278,16 @@ updateHeader();
 updateHeaderHeight();
 
 // ---- remembering the form in this browser ----
+// The preview card as the Open Course Starter Kit writes it: an Embedly card link, which the kit and Docsify-This
+// turn into a preview of the page (light card, no share buttons, aligned left), with the page's own title and image.
+// The address is the link's text, shown until the card loads (and on GitHub, which doesn't draw cards).
+// level is the heading's level: "###", a level below next week's name (as in the kit: "### Week 5 Required Reading"),
+// or "##" when there's no next week (a one-week course), right under "# Looking Ahead to Next Week"
+function homeCardLine(card, level) {
+  return (card.heading ? level + ' ' + card.heading + '\n' : '') + '<a class="embedly-card" data-card-theme="light" data-card-controls="0" data-card-align="left" href="' +
+    escapeHtml(card.url) + '">' + escapeHtml(card.url) + '</a>\n';
+}
+
 // Every field is saved (in localStorage) after each change and filled back in next time. If the browser
 // doesn't allow saving (a private window, for example), the page works as usual, it just doesn't remember.
 var savedFormKey = 'docsify-course-and-guide-jumpstart';
@@ -2411,14 +2457,14 @@ function showFieldsFor(kind) {
   var isGuide = kind === 'guide';
   document.getElementById('course-fields').hidden = isGuide;
   // options inside More options for one or the other
-  ['other-pages-fieldset', 'lms-fieldset'].forEach(function (id) {
+  ['other-pages-fieldset', 'lms-fieldset', 'home-card-fieldset'].forEach(function (id) {
     document.getElementById(id).hidden = isGuide;
   });
   ['objectives-fieldset', 'guide-pages-fieldset'].forEach(function (id) {
     document.getElementById(id).hidden = !isGuide;
   });
   document.getElementById('more-options-list').textContent = isGuide ? 'licence, Learning Objectives, other pages, custom CSS and favicon' :
-    'licence, other pages, LMS links, custom CSS and favicon';
+    'licence, other pages, LMS links, a preview card, custom CSS and favicon';
   document.getElementById('guide-fields').hidden = !isGuide;
   document.getElementById('keep-my-place-label').placeholder = isGuide ? 'Continue reading' : 'Continue where you left off';
   document.getElementById('continue-help').textContent = isGuide ? 'Such as "Pick up where you left off".' : 'Such as "Last module viewed".';
@@ -2474,6 +2520,25 @@ function update() {
   showSiteSoon();
   showMarkdown();
 }
+
+// "Use the example": fills in the example address (the field's placeholder) and a heading, if there isn't one yet.
+// The input event updates the preview and saves the form, as typing would.
+document.getElementById('home-card-example').addEventListener('click', function () {
+  var address = document.getElementById('home-card-url');
+  var heading = document.getElementById('home-card-heading');
+  address.value = address.placeholder;
+  if (!heading.value.trim()) heading.value = 'Required Reading';
+  address.dispatchEvent(new Event('input', { bubbles: true }));
+});
+
+// Other "Use the example" links: each fills its field (data-example-for) with the field's placeholder, the same way
+document.querySelectorAll('.use-example[data-example-for]').forEach(function (button) {
+  button.addEventListener('click', function () {
+    var field = document.getElementById(button.getAttribute('data-example-for'));
+    field.value = field.placeholder;
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+});
 
 document.getElementById('course-form').addEventListener('input', update);
 document.getElementById('course-form').addEventListener('change', update);
