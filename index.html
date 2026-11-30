@@ -1629,9 +1629,13 @@ function publishSteps(course) {
   // GitHub's new-repository page fills in the name, description and Public; Codeberg's can't
   var newRepoAddress = 'https://github.com/new?name=' + encodeURIComponent(repoName) +
     (course.description ? '&description=' + encodeURIComponent(course.description) : '') + '&visibility=public';
+  // for people without an account yet, a free sign-up link on the same site
+  var signUp = 'New to ' + (onGitHub ? 'GitHub' : 'Codeberg') + '? <a href="' +
+    (onGitHub ? 'https://github.com/signup' : 'https://codeberg.org/user/sign_up') +
+    '" target="_blank" rel="noopener">Sign up free</a> first – it takes a minute.';
   var newRepoStep = onGitHub ?
-    '<a href="' + newRepoAddress + '" target="_blank" rel="noopener">Create a new public repository</a> on GitHub – the link fills in its name, ' + name + '.' :
-    '<a href="https://codeberg.org/repo/create" target="_blank" rel="noopener">Create a new public repository</a> on Codeberg, named ' + name + '.';
+    '<a href="' + newRepoAddress + '" target="_blank" rel="noopener">Create a new public repository</a> on GitHub – the link fills in its name, ' + name + '. ' + signUp :
+    '<a href="https://codeberg.org/repo/create" target="_blank" rel="noopener">Create a new public repository</a> on Codeberg, named ' + name + '. ' + signUp;
   // with the repo's address, straight to its upload page (GitHub: upload, Codeberg: _upload)
   var uploadPage = repo ? 'Open <a href="' + repoPage(repo, (onGitHub ? 'upload' : '_upload') + '/main') +
     '" target="_blank" rel="noopener">your repository\'s upload page</a>' :
@@ -1655,7 +1659,8 @@ function publishSteps(course) {
   // while the LMS links still point to the example course (example.edu), a reminder to change or clear them
   var exampleLms = course.kind === 'course' && course.lms.some(function (link) { return /example\.edu/.test(link[2]); });
   var lmsStep = 'Replace the example LMS links with your own course\'s (<strong>More options › LMS links in the sidebar</strong>), or clear them, before you share the link.';
-  var editStep = 'When you want to change a page, open its <code>.md</code> file' + (course.destination === 'kit' ? ' in the <code>docs</code> folder' : '') +
+  // after publishing, the repository holds the pages, so changes are made there (a new download here wouldn't have them)
+  var editStep = 'From here, your repository holds your ' + thing + ', so make changes there: open a page\'s <code>.md</code> file' + (course.destination === 'kit' ? ' in the <code>docs</code> folder' : '') +
     ', choose ' + (onGitHub ? 'the pencil (<strong>Edit</strong>)' : '<strong>Edit</strong>') + ', then <strong>Commit changes</strong> – the ' + thing + ' updates within a few minutes.';
 
   if (course.destination === 'kit' && !onGitHub) {
