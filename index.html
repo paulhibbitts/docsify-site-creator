@@ -8,6 +8,7 @@
 <!-- the Docsify and Grav Site Tools mark, the same on every tool (each page keeps its own icon by its title) -->
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><style>path{stroke:%232c2a27}@media (prefers-color-scheme:dark){path{stroke:%23e8e6e3}}</style><path d='M3 21h4l13 -13a1.5 1.5 0 0 0 -4 -4l-13 13v4'/><path d='M14.5 5.5l4 4'/><path d='M12 8l-5 -5l-4 4l5 5'/><path d='M7 8l-1.5 1.5'/><path d='M16 12l5 5l-4 4l-5 -5'/><path d='M16 17l-1.5 1.5'/></svg>">
 <link rel="stylesheet" href="assets/shared.css">
+<link rel="stylesheet" href="assets/tools.css">
 <!-- Coloris, the colour picker Docsify-This uses (the same copy, in assets/vendor/coloris) -->
 <link rel="stylesheet" href="assets/vendor/coloris/coloris.min.css">
 <script src="assets/vendor/coloris/coloris.min.js"></script>
@@ -42,22 +43,6 @@
   form legend { font-size: 18px; font-weight: 600; margin-bottom: 0.6rem; }
   /* step numbers ("1.", "2." …) count only the fieldsets shown, so they stay in order for courses and guides */
   #course-form { counter-reset: step; }
-  /* the family bar at the top of the header, the same on all the Docsify and Grav Site Tools */
-  .family-bar { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; flex-wrap: wrap; }
-  .family-link { display: inline-flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; color: #1d1e1c; text-decoration: none; }
-  .family-link svg { color: #5c5e5a; }
-  .family-link:hover, .family-link:focus-visible { color: #3d6f9e; }
-  .family-by { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: #73756f; text-decoration: none; }
-  .family-by img { height: 16px; width: auto; }
-  .family-by span { font-family: var(--font-mono); font-weight: 700; letter-spacing: 0.02em; }
-  .family-by:hover, .family-by:focus-visible { color: #3d6f9e; }
-  @media (prefers-color-scheme: dark) { .family-link { color: #eeefec; } .family-link svg { color: #b3b5b0; } .family-by { color: #a8a6a1; }
-    .family-link:hover, .family-link:focus-visible, .family-by:hover, .family-by:focus-visible { color: #7fabd6; } }
-  /* a light underline, as on the pages' other links, so both read as links on touch screens too */
-  .family-link span, .family-by span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px;
-    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
-  .family-link:hover span, .family-link:focus-visible span, .family-by:hover span, .family-by:focus-visible span { text-decoration-color: currentColor; }
-  @media (max-width: 640px) { .family-by { display: none; } }   /* on phones, the footer says who made it */
   /* "Use the example" under a field (the preview card, custom CSS): a small link-style button, in the Site Creator's green */
   .use-example { margin-top: 0.5rem; padding: 0; border: 0; background: none; cursor: pointer; font-size: 16px; font-weight: 600; color: #285e37;
     text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
@@ -71,12 +56,6 @@
   .more-options { border-top: 1px solid #e6e5e1; padding-top: 1.25rem; }
   @media (prefers-color-scheme: dark) { .more-options { border-top-color: #2e3033; } }
   .more-options > summary { font-size: 18px; font-weight: 600; cursor: pointer; }
-  /* folded sections: a small chevron that turns down when open, instead of the browser's triangle */
-  summary { list-style: none; }
-  summary::-webkit-details-marker { display: none; }   /* Safari's own triangle */
-  summary::before { content: ""; display: inline-block; width: 0.42em; height: 0.42em; margin: 0 0.6em 0.12em 0.1em;
-    border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform 0.2s ease; }
-  details[open] > summary::before { transform: rotate(45deg); }
   /* the layout: preview first on narrow screens; side by side from 1100px, with the preview staying in view */
   .jumpstart-layout { display: flex; flex-direction: column; }
   /* on phones the preview is shorter, so the form isn't two screens down */
@@ -122,10 +101,10 @@
     .kind-card:has(input:checked) { border-color: #6fc484; background: #1e3324; }
   }
   #next-steps a { color: var(--link); text-decoration: underline; text-underline-offset: 2px; }
-  /* links in the text: a light underline in the link's own colour, so the text breathes; full strength on hover */
-  a.underline, #next-steps a { text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  /* the steps' links get the same light underline as a.underline in tools.css */
+  #next-steps a { text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
     text-decoration-thickness: 1px; text-underline-offset: 3px; }
-  a.underline:hover, #next-steps a:hover { text-decoration-color: currentColor; }
+  #next-steps a:hover { text-decoration-color: currentColor; }
   .field-input { width: 100%; padding: 0.5rem 0.75rem; font-size: 16px; border: 1px solid #cbcac4; border-radius: 0.5rem; background: #fff; color: #2e3033; }
   .field-input:focus { border-color: #5a8dbd; }   /* the focus ring itself comes from shared.css :focus-visible */
   @media (prefers-color-scheme: dark) { .field-input { border-color: #4a4c48; background: #191a1c; color: #e6e5e1; } }
@@ -177,18 +156,12 @@
   /* while the preview rebuilds after a change, it dims a little and fades back in, instead of blinking */
   #site-frame { transition: opacity 0.25s ease; }
   #site-frame.is-updating { opacity: 0.6; }
-  /* folded sections (More options, New to Docsify?, What's in the zip) ease open and closed in browsers that can */
-  @supports (interpolate-size: allow-keywords) {
-    :root { interpolate-size: allow-keywords; }
-    details::details-content { height: 0; overflow: clip; transition: height 0.25s ease, content-visibility 0.25s allow-discrete; }
-    details[open]::details-content { height: auto; }
-  }
   /* after a download, the steps light up briefly, so the eye goes to what's next */
   @keyframes steps-arrive { from { background: #e3f1e6; } to { background: transparent; } }
   .steps-arrive { animation: steps-arrive 2s ease-out; border-radius: 0.5rem; }
   @media (prefers-color-scheme: dark) { @keyframes steps-arrive { from { background: #23402b; } to { background: transparent; } } }
   @media (prefers-reduced-motion: reduce) {
-    #site-frame, details::details-content, summary::before { transition: none; }
+    #site-frame { transition: none; }
     .steps-arrive { animation: none; }
   }
   @media (prefers-color-scheme: dark) { .site-loading { background: #1e2023; color: #cbcac4; } }
@@ -726,6 +699,14 @@ function readForm() {
   var count = parseInt(document.getElementById('count').value, 10);
   if (!(count >= 1)) count = 1;
   if (count > 52) count = 52;
+  // null when the kit's own colours are kept
+  var colours = null;
+  if (document.getElementById('own-colours').checked) {
+    colours = {
+      link: colourValue('link-colour', '#0374b5'),
+      theme: colourValue('theme-colour', '#0374b5')
+    };
+  }
   return {
     kind: kind,   // 'course' or 'guide'
     title: document.getElementById('title').value.trim() || (kind === 'guide' ? 'My Guide' : 'My Course'),
@@ -748,11 +729,7 @@ function readForm() {
     scheme: document.getElementById('colour-scheme').value,   // 'auto' (follows each reader's device), 'light' or 'dark'
     keepMyPlace: document.getElementById('keep-my-place').checked,   // the Continue reading link on the home page
     keepMyPlaceLabel: document.getElementById('keep-my-place-label').value.trim(),   // its wording ('' for the kit's)
-    // null when the kit's own colours are kept
-    colours: document.getElementById('own-colours').checked ? {
-      link: colourValue('link-colour', '#0374b5'),
-      theme: colourValue('theme-colour', '#0374b5')
-    } : null,
+    colours: colours,
     destination: document.querySelector('input[name="destination"]:checked').value
   };
 }
@@ -793,7 +770,11 @@ function moduleBanner(index, colour) {
     var y = ((index + 1) * 151 + n * 113) % canvas.height;
     context.beginPath();
     context.arc(x, y, 120 + n * 70, 0, 2 * Math.PI);
-    context.fillStyle = n % 2 ? 'rgba(255,255,255,0.35)' : mixWithWhite(colour, 0.25 + n * 0.1);
+    if (n % 2) {
+      context.fillStyle = 'rgba(255,255,255,0.35)';
+    } else {
+      context.fillStyle = mixWithWhite(colour, 0.25 + n * 0.1);
+    }
     context.globalAlpha = 0.6;
     context.fill();
     context.globalAlpha = 1;
@@ -890,7 +871,10 @@ function makeModules(course) {
 
 // All the generated pages, as file name => Markdown
 function makePages(course) {
-  return course.kind === 'guide' ? makeGuidePages(course) : makeCoursePages(course);
+  if (course.kind === 'guide') {
+    return makeGuidePages(course);
+  }
+  return makeCoursePages(course);
 }
 
 // The licence line at the bottom of every page ('' with no licence)
@@ -924,19 +908,38 @@ function makeCoursePages(course) {
 
   // the home page: the kit's "What's Happening This Week" box, with example reminders (the Course Welcome first, as
   // it's week 1, then one with a due-date badge), reading and a button to the first week (## headings under the # title, so screen readers hear a tidy outline)
+  var welcomeReminder = '';
+  if (has('welcome')) {
+    welcomeReminder = '* Start with the [Course Welcome](course-welcome) page\n';
+  }
+  // next week's heading (when there is a next week), then the preview card or a line to replace
+  var nextWeek = '';
+  var cardHeadingLevel = '##';
+  if (modules[1]) {
+    nextWeek = '## ' + modules[1].name + '\n';
+    cardHeadingLevel = '###';
+  }
+  if (course.homeCard) {
+    nextWeek += homeCardLine(course.homeCard, cardHeadingLevel);
+  } else {
+    nextWeek += 'Let your students know what to read or prepare for next week.\n';
+  }
   pages['home.md'] = '<blockquote class="announcement">\n\n# What’s Happening This Week\n\n' +
-    '## Important Reminders\n' + (has('welcome') ? '* Start with the [Course Welcome](course-welcome) page\n' : '') +
+    '## Important Reminders\n' + welcomeReminder +
     '* Add a reminder, such as an assignment <span class=\'badge\'>' + dueDate(course.start, 1) + '</span>\n\n' +
     '## Required Reading\n* List this week\'s required reading\n\n' +
     '[View ' + course.unit + ' 1 »](' + modules[0].file.replace('.md', '') + ' \':class=button\')\n\n' +
     '</blockquote>\n\n# Looking Ahead to Next Week\n' +
-    (modules[1] ? '## ' + modules[1].name + '\n' : '') + (course.homeCard ? homeCardLine(course.homeCard, modules[1] ? '###' : '##') :
-      'Let your students know what to read or prepare for next week.\n');
+    nextWeek;
 
   if (has('welcome')) {
+    var welcomeDescription = '';
+    if (course.description) {
+      welcomeDescription = course.description + '\n\n';
+    }
     // then a course policy, folded away (as real course sites do), for the policies to add
     pages['course-welcome.md'] = '![Image Description](' + welcomeImage + ' \':class=banner-image\')\n\n# Welcome to ' + course.title + '\n\n' +
-      (course.description ? course.description + '\n\n' : '') + 'Welcome your students here – a sentence or two about the course and how to get started.\n\n' +
+      welcomeDescription + 'Welcome your students here – a sentence or two about the course and how to get started.\n\n' +
       '## Course Policies\n\n<details>\n<summary>Use of generative AI tools</summary>\n\n' +
       'Describe when students may use AI tools such as ChatGPT, and how to say when they have.\n\n</details>\n';
   }
@@ -966,11 +969,17 @@ function makeCoursePages(course) {
       '| :--- ' + (dates ? '| :--- ' : '') + '| :--- | :--- |\n';
     modules.forEach(function (module, index) {
       var number = index + 1;
-      schedule += '| [' + course.unit + ' ' + number + '](' + module.file.replace('.md', '') + ')' +
-        (dates ? ' | ' + dateRange(course.start, number) : '') +
-        ' | Add topics | Add what\'s due' +
+      var datesCell = '';
+      var dueBadge = '';
+      if (dates) {
+        datesCell = ' | ' + dateRange(course.start, number);
         // the column is already called Due, so the badge shows just the day, such as "Fri Jan 8"
-        (dates ? ' <span class=\'badge\'>' + dueDate(course.start, number).replace('Due ', '') + '</span>' : '') + ' |\n';
+        dueBadge = ' <span class=\'badge\'>' + dueDate(course.start, number).replace('Due ', '') + '</span>';
+      }
+      schedule += '| [' + course.unit + ' ' + number + '](' + module.file.replace('.md', '') + ')' +
+        datesCell +
+        ' | Add topics | Add what\'s due' +
+        dueBadge + ' |\n';
     });
     pages['schedule.md'] = schedule;
   }
@@ -1107,7 +1116,10 @@ function makeGuidePages(course) {
 
   // the guide's first page shows a glossary term (linked at its first use) and a footnote, as examples
   var firstSection = sections[0];
-  var examplePage = firstSection.pages.length ? firstSection.folder + '/' + firstSection.pages[0].file : firstSection.folder + '/README.md';
+  var examplePage = firstSection.folder + '/README.md';
+  if (firstSection.pages.length) {
+    examplePage = firstSection.folder + '/' + firstSection.pages[0].file;
+  }
   pages[examplePage] += '\nThis guide is an [open educational resource](glossary.md?id=glossary-open-educational-resource ' +
     '"Teaching and learning materials that are free to use and openly licensed.") – a term like this links to its ' +
     'entry in the glossary and shows its definition.[^1]\n\n' +
@@ -1117,7 +1129,10 @@ function makeGuidePages(course) {
 
   // the next page shows an Exercise and Key Takeaways, callouts that textbooks often have (and that move to
   // Grav Open Publishing Space as its own callouts)
-  var calloutPage = firstSection.pages.length > 1 ? firstSection.folder + '/' + firstSection.pages[1].file : examplePage;
+  var calloutPage = examplePage;
+  if (firstSection.pages.length > 1) {
+    calloutPage = firstSection.folder + '/' + firstSection.pages[1].file;
+  }
   pages[calloutPage] += '\n> [!TIP]\n> **Exercise**\n>\n> Give your readers something to try – a question to answer or a task to do.\n\n' +
     '> [!NOTE]\n> **Key Takeaways**\n>\n> - Sum up what your readers should remember from this page\n';
 
@@ -1171,8 +1186,12 @@ function addingLaterNote(course) {
   var unit = course.unit.toLowerCase();
   var last = 'module-' + String(course.count).padStart(2, '0') + '.md';
   var next = 'module-' + String(course.count + 1).padStart(2, '0') + '.md';
+  var scheduleToo = '';
+  if (course.pages.indexOf('schedule') !== -1) {
+    scheduleToo = ' and `schedule.md`';
+  }
   return 'To add a ' + unit + ' later, copy the last ' + unit + '\'s file (such as `' + last + '` to `' + next + '`), change its heading and dates, ' +
-    'then add a line for it in `_sidebar.md`' + (course.pages.indexOf('schedule') !== -1 ? ' and `schedule.md`' : '') + '.\n';
+    'then add a line for it in `_sidebar.md`' + scheduleToo + '.\n';
 }
 
 // The zip's files, as a folder list
@@ -1190,7 +1209,8 @@ function makeFileList(course, pages) {
   });
   if (course.destination === 'kit') {
     if (course.customCSS || course.colours) {
-      lines.push('  assets/css/custom.css <span class="dim">the kit’s, with your ' + (course.customCSS ? 'CSS' : 'colours') + ' added</span>');
+      var added = course.customCSS ? 'CSS' : 'colours';
+      lines.push('  assets/css/custom.css <span class="dim">the kit’s, with your ' + added + ' added</span>');
     }
     if (course.favicon) {
       lines.push('  assets/favicon/favicon.png <span class="dim">your favicon</span>');
@@ -1214,10 +1234,15 @@ function makeFileList(course, pages) {
 function photoListLine(course) {
   if (course.kind === 'course') {
     var modules = makeModules(course);
-    var banners = moduleImage(modules[0]) + (modules.length > 1 ? ' … ' + modules[modules.length - 1].file.replace('.md', '.jpg') : '') +
-      ' <span class="dim">a placeholder banner for each ' + course.unit.toLowerCase() + '</span>';
+    // such as "images/module-01.jpg … images/module-12.jpg"
+    var banners = moduleImage(modules[0]);
+    if (modules.length > 1) {
+      banners += ' … ' + modules[modules.length - 1].file.replace('.md', '.jpg');
+    }
+    banners += ' <span class="dim">a placeholder banner for each ' + course.unit.toLowerCase() + '</span>';
     if (!pages['course-welcome.md']) return banners;
-    return welcomeImage + ' <span class="dim">a placeholder banner for the Course Welcome page</span>\n' + (course.destination === 'kit' ? '  ' : '') + banners;
+    var indent = course.destination === 'kit' ? '  ' : '';
+    return welcomeImage + ' <span class="dim">a placeholder banner for the Course Welcome page</span>\n' + indent + banners;
   }
   return coverImage + ' <span class="dim">a placeholder cover</span>';
 }
@@ -1234,7 +1259,10 @@ function docsifyThisSettingsNote(course) {
   if (course.favicon) {
     settings.push('loadFavicon=favicon.png');
   }
-  return settings.length ? ', including ' + settings.join(', ') : '';
+  if (settings.length === 0) {
+    return '';
+  }
+  return ', including ' + settings.join(', ');
 }
 
 // The Starter Kit's custom.css additions: the colours as the kit's CSS variables, then the course's own CSS
@@ -1279,9 +1307,13 @@ function loadKitVersion(kit) {
   if (kit.version) {
     return Promise.resolve();
   }
-  var lookup = kit.fixedVersion ? Promise.resolve(kit.fixedVersion) :
-    fetchFile('https://data.jsdelivr.com/v1/packages/gh/' + kit.repo + '/resolved?specifier=latest', true)
+  var lookup;
+  if (kit.fixedVersion) {
+    lookup = Promise.resolve(kit.fixedVersion);
+  } else {
+    lookup = fetchFile('https://data.jsdelivr.com/v1/packages/gh/' + kit.repo + '/resolved?specifier=latest', true)
       .then(function (text) { return JSON.parse(text).version; });
+  }
   return lookup.then(function (version) {
     kit.version = version;
     kit.address = 'https://cdn.jsdelivr.net/gh/' + kit.repo + '@' + version + '/docs/';
@@ -1381,6 +1413,7 @@ function forcedColourScheme(css, stylesheetAddress) {
   css = css.replace(/prefers-color-scheme:\s*dark/g, dark ? on : off)
            .replace(/prefers-color-scheme:\s*light/g, dark ? off : on);
   // url(...) addresses point next to the stylesheet, as they did when it was linked
+  // (matches url(fonts/a.woff2) or url('a.png'), not url(https://…), url(//…) or url(#id))
   return css.replace(/url\(\s*(['"]?)(?![a-z]+:|\/\/|#)([^'")]+)\1\s*\)/gi, function (whole, quote, path) {
     return 'url(' + quote + new URL(path, stylesheetAddress).href + quote + ')';
   });
@@ -1392,7 +1425,7 @@ function stylesheetLinks(html) {
   var links = [];
   var outsideScripts = html.replace(/<script[\s\S]*?<\/script>/gi, '');
   outsideScripts.replace(/<link[^>]*rel="stylesheet"[^>]*>/g, function (tag) {
-    var href = (tag.match(/href="([^"]+)"/) || [])[1];
+    var href = (tag.match(/href="([^"]+)"/) || [])[1];   // undefined when the tag has no href
     if (href && !/media="print"/.test(tag)) links.push({ tag: tag, href: href });
   });
   return links;
@@ -1404,8 +1437,10 @@ function inlineStylesheets(html, kit) {
     var css = kit.styles[link.href];
     if (css === undefined) return;   // couldn't be fetched: left as a link
     var darkOnly = /media="\(prefers-color-scheme:\s*dark\)"/.test(link.tag);
-    var style = (darkOnly && !previewIsDark()) ? '' :
-      '<style>' + forcedColourScheme(css, link.href).replace(/<\//g, '<\\/') + '</style>';
+    var style = '';   // a dark-only stylesheet is left out of a light preview
+    if (!darkOnly || previewIsDark()) {
+      style = '<style>' + forcedColourScheme(css, link.href).replace(/<\//g, '<\\/') + '</style>';
+    }
     html = html.replace(link.tag, style);
   });
   // the kit's scripts that check for dark mode (such as Mermaid's) get the same answer
@@ -1456,6 +1491,7 @@ function makeFramedPage() {
 
   // 3. just before Docsify loads: pages and images come from the kit's address, the site's name is the course's,
   //    and the name links to the home page (Docsify's default link is the page's own address, which a blob: page can't use)
+  var cardTheme = previewIsDark() ? 'dark' : 'light';
   var settings = '<script>window.$docsify.basePath = ' + asScriptValue(kitAddress) +
     '; window.$docsify.name = ' + asScriptValue(course.title) +
     '; window.$docsify.nameLink = "#/";' +
@@ -1464,7 +1500,7 @@ function makeFramedPage() {
     // preview is (the kit's own light-or-dark check can't see its stylesheets here, as the preview builds them in)
     ' window.$docsify.plugins = (window.$docsify.plugins || []).concat(function (hook) { hook.doneEach(function () {' +
     ' var tries = 0; (function drawCards() { var cards = document.querySelectorAll("a.embedly-card"); if (!cards.length) return;' +
-    ' if (window.embedly) { cards.forEach(function (card) { card.setAttribute("data-card-theme", ' + asScriptValue(previewIsDark() ? 'dark' : 'light') + ');' +
+    ' if (window.embedly) { cards.forEach(function (card) { card.setAttribute("data-card-theme", ' + asScriptValue(cardTheme) + ');' +
     ' window.embedly("card", card); }); }' +
     ' else if (tries++ < 20) { setTimeout(drawCards, 250); } })(); }); });</' + 'script>\n';
   var docsifyScript = html.lastIndexOf('<script', html.indexOf('docsify@5/dist/docsify.min.js'));
@@ -1591,7 +1627,10 @@ function showSite() {
     return;
   }
   // stay on the same page when the preview is rebuilt, but start at the home page after switching kits
-  var route = kit === shownKit ? currentRoute() : '';
+  var route = '';
+  if (kit === shownKit) {
+    route = currentRoute();
+  }
   if (!routeHasPage(route)) route = '';   // its page was taken away (such as an unticked page or a removed week)
   shownKit = kit;
   var oldAddress = siteAddress;
@@ -1599,9 +1638,11 @@ function showSite() {
   siteFrame.classList.add('is-updating');
   siteFrame.src = siteAddress + route;
   // with Auto, a few words on what it means (the switch's own explanation only shows on hover)
-  siteNote.textContent = 'Shown with the ' + kit.label +
-    (course.scheme === 'auto' ? ' – Auto follows each reader\'s light or dark setting' : '') +
-    ' – made in your browser, nothing is uploaded.';
+  var autoNote = '';
+  if (course.scheme === 'auto') {
+    autoNote = ' – Auto follows each reader\'s light or dark setting';
+  }
+  siteNote.textContent = 'Shown with the ' + kit.label + autoNote + ' – made in your browser, nothing is uploaded.';
   // the old page may still be open in another tab, so it's kept for a minute
   if (oldAddress) {
     setTimeout(function () { URL.revokeObjectURL(oldAddress); }, 60000);
@@ -1630,31 +1671,51 @@ function publishSteps(course) {
   var repo = repoParts(document.getElementById('repo').value.trim());
   if (repo && repo.site !== publishSite) repo = null;   // a repo on the other site isn't used for these steps
   // the repo's name: from its address if entered, otherwise from the title
-  var repoName = repo ? repo.name : slugify(course.title);
+  var repoName = slugify(course.title);
+  if (repo) {
+    repoName = repo.name;
+  }
   var name = '<code>' + repoName + '</code>';
   // GitHub's new-repository page fills in the name, description and Public; Codeberg's can't
-  var newRepoAddress = 'https://github.com/new?name=' + encodeURIComponent(repoName) +
-    (course.description ? '&description=' + encodeURIComponent(course.description) : '') + '&visibility=public';
+  var newRepoAddress = 'https://github.com/new?name=' + encodeURIComponent(repoName);
+  if (course.description) {
+    newRepoAddress += '&description=' + encodeURIComponent(course.description);
+  }
+  newRepoAddress += '&visibility=public';
   // for people without an account yet, a free sign-up link on the same site
-  var signUp = 'New to ' + (onGitHub ? 'GitHub' : 'Codeberg') + '? <a href="' +
-    (onGitHub ? 'https://github.com/signup' : 'https://codeberg.org/user/sign_up') +
+  var signUpAddress = onGitHub ? 'https://github.com/signup' : 'https://codeberg.org/user/sign_up';
+  var signUp = 'New to ' + (onGitHub ? 'GitHub' : 'Codeberg') + '? <a href="' + signUpAddress +
     '" target="_blank" rel="noopener">Sign up free</a> first – it takes a minute.';
-  var newRepoStep = onGitHub ?
-    '<a href="' + newRepoAddress + '" target="_blank" rel="noopener">Create a new public repository</a> on GitHub – the link fills in its name, ' + name + '.' :
-    '<a href="https://codeberg.org/repo/create" target="_blank" rel="noopener">Create a new public repository</a> on Codeberg, named ' + name + '.';
+  var newRepoStep;
+  if (onGitHub) {
+    newRepoStep = '<a href="' + newRepoAddress + '" target="_blank" rel="noopener">Create a new public repository</a> on GitHub – the link fills in its name, ' + name + '.';
+  } else {
+    newRepoStep = '<a href="https://codeberg.org/repo/create" target="_blank" rel="noopener">Create a new public repository</a> on Codeberg, named ' + name + '.';
+  }
   // with the repo's address, straight to its upload page (GitHub: upload, Codeberg: _upload)
-  var uploadPage = repo ? 'Open <a href="' + repoPage(repo, (onGitHub ? 'upload' : '_upload') + '/main') +
-    '" target="_blank" rel="noopener">your repository\'s upload page</a>' :
-    'In your new repository, choose ' + (onGitHub ? '<strong>Add file › Upload files</strong>' : '<strong>Add File › Upload File</strong>');
+  var uploadPage;
+  if (repo) {
+    var uploadPath = (onGitHub ? 'upload' : '_upload') + '/main';
+    uploadPage = 'Open <a href="' + repoPage(repo, uploadPath) + '" target="_blank" rel="noopener">your repository\'s upload page</a>';
+  } else {
+    var addFileMenu = onGitHub ? '<strong>Add file › Upload files</strong>' : '<strong>Add File › Upload File</strong>';
+    uploadPage = 'In your new repository, choose ' + addFileMenu;
+  }
   var upload = '<strong>Unzip</strong> the download. ' + uploadPage + ' and drag in everything <em>inside</em> the unzipped folder – ' +
     'its files and folders, not the folder itself';
   // GitHub's upload page takes up to 100 files at a time. A long course goes over that (a 52-week Starter Kit course
   // has about 150 files, a third of them images), so the images folder goes up on its own, after everything else.
   // The count: the pages and the drawn images (one per week, plus the welcome banner or a guide's cover), then
   // README.md for Docsify-This, or about 40 files of the Starter Kit's own (its README included).
-  var imageCount = course.kind === 'course' ? course.count + (course.pages.indexOf('welcome') !== -1 ? 1 : 0) : 1;
-  var fileCount = Object.keys(pages).length + imageCount + (course.destination === 'kit' ? 40 : 1);
-  var imagesFolder = '<code>' + (course.destination === 'kit' ? 'docs/' : '') + 'images</code>';
+  var imageCount = 1;
+  if (course.kind === 'course') {
+    imageCount = course.count;
+    if (course.pages.indexOf('welcome') !== -1) imageCount += 1;
+  }
+  var otherFileCount = course.destination === 'kit' ? 40 : 1;
+  var fileCount = Object.keys(pages).length + imageCount + otherFileCount;
+  var docsFolder = course.destination === 'kit' ? 'docs/' : '';   // where the pages are in the download
+  var imagesFolder = '<code>' + docsFolder + 'images</code>';
   var tooManyFiles = onGitHub && fileCount > 100;
   if (tooManyFiles) {
     upload = '<strong>Unzip</strong> the download. Your ' + thing + ' has about ' + fileCount + ' files, and GitHub takes up to 100 at a time, ' +
@@ -1662,61 +1723,88 @@ function publishSteps(course) {
       'not the folder itself – except the ' + imagesFolder + ' folder';
   }
   // the sample photo can be swapped for your own: same name, so nothing else needs changing
-  var photoPath = (course.destination === 'kit' ? 'docs/' : '') + coverImage;   // a guide's cover photo
-  var ownPhoto = course.kind === 'course' ?
+  var photoPath = docsFolder + coverImage;   // a guide's cover photo
+  var ownPhoto;
+  if (course.kind === 'course') {
     // each week has its own placeholder banner, named after its page
-    'Each ' + course.unit.toLowerCase() + ' has a placeholder banner named after its file, such as <code>' + (course.destination === 'kit' ? 'docs/' : '') +
+    ownPhoto = 'Each ' + course.unit.toLowerCase() + ' has a placeholder banner named after its file, such as <code>' + docsFolder +
       'images/module-01.jpg</code> for <code>module-01.md</code>. When you have your own photo, replace it, keeping the name, and in the first line of that file ' +
-      'change <code>Image Description</code> to a few words describing it.' +
-      (course.pages.indexOf('welcome') !== -1 ? ' The Course Welcome page\'s banner, <code>' + (course.destination === 'kit' ? 'docs/' : '') +
-        welcomeImage + '</code>, is replaced the same way.' : '') +
-      (course.homeCard ? ' To show a different preview card, change the address in the <code>embedly-card</code> line in <code>home.md</code>, or copy that line for more cards.' : '') :
-    'The cover is a placeholder – when you have your own, replace <code>' + photoPath + '</code> with it, keeping the same name. ' +
+      'change <code>Image Description</code> to a few words describing it.';
+    if (course.pages.indexOf('welcome') !== -1) {
+      ownPhoto += ' The Course Welcome page\'s banner, <code>' + docsFolder + welcomeImage + '</code>, is replaced the same way.';
+    }
+    if (course.homeCard) {
+      ownPhoto += ' To show a different preview card, change the address in the <code>embedly-card</code> line in <code>home.md</code>, or copy that line for more cards.';
+    }
+  } else {
+    ownPhoto = 'The cover is a placeholder – when you have your own, replace <code>' + photoPath + '</code> with it, keeping the same name. ' +
       // the kits and Docsify-This show a portrait cover whole with guide-cover-portrait
       'For a portrait cover, such as a book cover, change <code>&lt;div class="guide-cover"&gt;</code> in <code>home.md</code> to ' +
       '<code>&lt;div class="guide-cover guide-cover-portrait"&gt;</code>, so it shows whole.';
+  }
   // the second part of a long course's upload: the images folder, into the same place it has in the download
-  var imagesStep = (course.destination === 'kit' ? 'Open the <code>docs</code> folder in your repository, then choose' : 'Back on your repository\'s main page, choose') +
+  var imagesStepStart = 'Back on your repository\'s main page, choose';
+  if (course.destination === 'kit') {
+    imagesStepStart = 'Open the <code>docs</code> folder in your repository, then choose';
+  }
+  var imagesStep = imagesStepStart +
     ' <strong>Add file › Upload files</strong> again, drag in the ' + imagesFolder.replace('docs/', '') + ' folder and choose <strong>Commit changes</strong>.';
   // while the LMS links still point to the example course (example.edu), a reminder to change or clear them
   var exampleLms = course.kind === 'course' && course.lms.some(function (link) { return /example\.edu/.test(link[2]); });
   var lmsStep = 'Replace the example LMS links with your own course\'s (<strong>More options › LMS links in the sidebar</strong>), or clear them, before you share the link.';
   // after publishing, the repository holds the pages, so changes are made there (a new download here wouldn't have them)
-  var editStep = 'From here, your repository holds your ' + thing + ', so make changes there: open a page\'s <code>.md</code> file' + (course.destination === 'kit' ? ' in the <code>docs</code> folder' : '') +
-    ', choose ' + (onGitHub ? 'the pencil (<strong>Edit</strong>)' : '<strong>Edit</strong>') + ', then <strong>Commit changes</strong> – the ' + thing + ' updates within a few minutes.';
+  var inDocsFolder = course.destination === 'kit' ? ' in the <code>docs</code> folder' : '';
+  var editButton = onGitHub ? 'the pencil (<strong>Edit</strong>)' : '<strong>Edit</strong>';
+  var editStep = 'From here, your repository holds your ' + thing + ', so make changes there: open a page\'s <code>.md</code> file' + inDocsFolder +
+    ', choose ' + editButton + ', then <strong>Commit changes</strong> – the ' + thing + ' updates within a few minutes.';
 
   if (course.destination === 'kit' && !onGitHub) {
     // Codeberg Pages shows any branch's files, so the kit's docs folder needs nothing set up
     var address = codebergPagesAddress(repo ? repo.owner : 'YOUR-NAME', repoName);
+    var shownAt;
+    if (repo) {
+      shownAt = '<a href="' + address + '" target="_blank" rel="noopener">' + address + '</a>.';
+    } else {
+      shownAt = '<code>' + address + '</code>, with your Codeberg user name for YOUR-NAME.';
+    }
     return { account: signUp, publish: [
       newRepoStep,
       upload + ', including the <code>docs</code> folder, then choose <strong>Commit changes</strong>.',
-      'There\'s nothing to set up: within a minute or two, Codeberg Pages shows your ' + thing + ' at ' +
-        (repo ? '<a href="' + address + '" target="_blank" rel="noopener">' + address + '</a>.' :
-          '<code>' + address + '</code>, with your Codeberg user name for YOUR-NAME.'),
+      'There\'s nothing to set up: within a minute or two, Codeberg Pages shows your ' + thing + ' at ' + shownAt,
       exampleLms ? lmsStep : null
     ], later: [ownPhoto, editStep] };
   }
   if (course.destination === 'kit') {
+    // with too many files, the images folder (in docs) goes up on its own afterwards
+    var includingDocs = tooManyFiles ? '' : ', including the <code>docs</code> folder';
+    var pagesSettings = '<strong>Settings › Pages</strong>';
+    if (repo) {
+      pagesSettings = '<a href="' + repoPage(repo, 'settings/pages') + '" target="_blank" rel="noopener"><strong>Settings › Pages</strong></a>';
+    }
     return { account: signUp, publish: [
       newRepoStep,
-      upload + (tooManyFiles ? '' : ', including the <code>docs</code> folder') + ', then choose <strong>Commit changes</strong>.',
+      upload + includingDocs + ', then choose <strong>Commit changes</strong>.',
       tooManyFiles ? imagesStep : null,
-      'In the repository\'s ' + (repo ? '<a href="' + repoPage(repo, 'settings/pages') + '" target="_blank" rel="noopener"><strong>Settings › Pages</strong></a>' : '<strong>Settings › Pages</strong>') +
+      'In the repository\'s ' + pagesSettings +
         ', choose <strong>Deploy from a branch</strong>, then <strong>main</strong> and ' +
         '<strong>/docs</strong>, and <strong>Save</strong>.',
       'After a minute or two, your ' + thing + '\'s web address appears at the top of <strong>Settings › Pages</strong>.',
       exampleLms ? lmsStep : null
     ], later: [ownPhoto, editStep] };
   }
+  // without a repo address, the README's link is in GitHub's form; the note under it says how to change it for Codeberg
+  var fixLinkFirst = '';
+  if (!repo && onGitHub) {
+    fixLinkFirst = 'Without a repo address above, first replace YOUR-NAME and YOUR-REPO in the link. ';
+  } else if (!repo) {
+    fixLinkFirst = 'Without a repo address above, first change the link as the note under it explains. ';
+  }
   return { account: signUp, publish: [
     newRepoStep,
     upload + ', then choose <strong>Commit changes</strong>.',
     tooManyFiles ? imagesStep : null,
     'Open <code>README.md</code> in your repository and follow its Docsify-This link – that\'s your ' + thing + '. ' +
-      // without a repo address, the README's link is in GitHub's form; the note under it says how to change it for Codeberg
-      (repo ? '' : onGitHub ? 'Without a repo address above, first replace YOUR-NAME and YOUR-REPO in the link. ' :
-        'Without a repo address above, first change the link as the note under it explains. '),
+      fixLinkFirst,
     exampleLms ? lmsStep : null,
     'Share that link with your ' + (thing === 'guide' ? 'readers' : 'students') + ', or add it to your LMS.'
   ], later: [ownPhoto, editStep] };
@@ -1741,7 +1829,10 @@ function readmeSite() {
 // A Starter Kit's address on Codeberg Pages, which shows the main branch's docs folder
 function codebergPagesAddress(owner, name) {
   // Codeberg Pages addresses use the user name in lower case (YOUR-NAME stays as it is, to be replaced)
-  var user = owner === 'YOUR-NAME' ? owner : owner.toLowerCase();
+  var user = owner.toLowerCase();
+  if (owner === 'YOUR-NAME') {
+    user = owner;
+  }
   return 'https://' + user + '.codeberg.page/' + name + '/@main/docs/';
 }
 
@@ -1759,16 +1850,21 @@ function showDownloadDetails() {
     document.getElementById('publish-' + site).setAttribute('aria-pressed', publishSite === site ? 'true' : 'false');
   });
   var onGitHub = publishSite === 'github';
-  document.getElementById('repo').placeholder = (onGitHub ? 'https://github.com/' : 'https://codeberg.org/') + 'your-name/' + slugify(course.title);
-  document.getElementById('repo-help').textContent = course.destination === 'kit' ?
-    'The repo the files will go in, so the steps below can link straight to its upload page and ' + (onGitHub ? 'Pages settings' : 'site') + '. You can also fill it in later.' :
-    'The repo the files will go in, so the Docsify-This link in the README is ready to use and the steps below link straight to its upload page. You can also fill it in later.';
+  // such as "https://github.com/your-name/my-course"
+  var exampleRepo = (onGitHub ? 'https://github.com/' : 'https://codeberg.org/') + 'your-name/' + slugify(course.title);
+  document.getElementById('repo').placeholder = exampleRepo;
+  var repoHelp;
+  if (course.destination === 'kit') {
+    repoHelp = 'The repo the files will go in, so the steps below can link straight to its upload page and ' + (onGitHub ? 'Pages settings' : 'site') + '. You can also fill it in later.';
+  } else {
+    repoHelp = 'The repo the files will go in, so the Docsify-This link in the README is ready to use and the steps below link straight to its upload page. You can also fill it in later.';
+  }
+  document.getElementById('repo-help').textContent = repoHelp;
   // an address that isn't a GitHub or Codeberg repo's (a typo, another site) is left out, so say so
   var typed = document.getElementById('repo').value.trim();
   if (typed && !repoParts(typed)) {
     document.getElementById('repo-help').textContent = 'That doesn\'t look like a GitHub or Codeberg repo address, such as ' +
-      (onGitHub ? 'https://github.com/' : 'https://codeberg.org/') + 'your-name/' + slugify(course.title) +
-      ' – the steps and README will use YOUR-NAME and YOUR-REPO instead.';
+      exampleRepo + ' – the steps and README will use YOUR-NAME and YOUR-REPO instead.';
   }
 }
 
@@ -1809,7 +1905,9 @@ function docsifyThisLink(course, pages, basePath) {
     link += '&loadFooter=_footer.md';
   }
   // keep-my-place: a Continue reading link on the home page, as the Starter Kits have
-  link += '&pagination=true' + stickyPaginationSetting(course) + '&searchbox=true' + (course.keepMyPlace ? '&keep-my-place=true' : '') + darkModeSetting(course) + '&name=' + encodeURIComponent(course.title);
+  var keepMyPlaceSetting = course.keepMyPlace ? '&keep-my-place=true' : '';
+  link += '&pagination=true' + stickyPaginationSetting(course) + '&searchbox=true' + keepMyPlaceSetting +
+    darkModeSetting(course) + '&name=' + encodeURIComponent(course.title);
   if (course.colours) {
     link += '&link-color=' + course.colours.link.slice(1) + '&theme-color=' + course.colours.theme.slice(1);
   }
@@ -1866,7 +1964,9 @@ function webPageBuilderLink(course, pages, homeFile) {
   if (pages['_footer.md']) {
     link += '&loadFooter=true';
   }
-  link += '&pagination=true' + stickyPaginationSetting(course) + '&searchbox=true' + (course.keepMyPlace ? '&keep-my-place=true' : '') + darkModeSetting(course) + '&name=' + encodeURIComponent(course.title);
+  var keepMyPlaceSetting = course.keepMyPlace ? '&keep-my-place=true' : '';
+  link += '&pagination=true' + stickyPaginationSetting(course) + '&searchbox=true' + keepMyPlaceSetting +
+    darkModeSetting(course) + '&name=' + encodeURIComponent(course.title);
   if (course.colours) {
     link += '&link-color=' + course.colours.link.slice(1);
   }
@@ -1882,7 +1982,10 @@ function webPageBuilderLink(course, pages, homeFile) {
 // home.md's address on GitHub or Codeberg, for the Web Page Builder (with YOUR-NAME and YOUR-REPO without a repo)
 function homeFileAddress(address, site) {
   var repo = repoParts(address) || { site: site, owner: 'YOUR-NAME', name: 'YOUR-REPO' };
-  return repo.site === 'github' ? repoPage(repo, 'blob/main/home.md') : repoPage(repo, 'src/branch/main/home.md');
+  if (repo.site === 'github') {
+    return repoPage(repo, 'blob/main/home.md');
+  }
+  return repoPage(repo, 'src/branch/main/home.md');
 }
 
 // The README's note on settings the Web Page Builder doesn't have (the theme colour, the Continue reading link's
@@ -1941,6 +2044,7 @@ function editSection(course, folder) {
   } else {
     text += 'Each page is a Markdown file' + where + ', such as `home.md` and `module-01.md`. The sidebar is `_sidebar.md` and the navbar `_navbar.md`.\n\n';
   }
+  // looked up by the README's site; when it isn't known (null), the wording covers both
   var editButton = { github: 'the pencil (**Edit**)', codeberg: '**Edit**' }[readmeSite()] || '**Edit** (the pencil on GitHub)';
   text += 'When you want to change a page, open its `.md` file in this repository, choose ' + editButton + ', then **Commit changes** – ' +
     'the ' + course.kind + ' updates within a few minutes.\n\n';
@@ -2011,7 +2115,10 @@ function fetchFile(address, asText) {
     if (!response.ok) {
       throw new Error(address + ' – ' + response.status);
     }
-    return asText ? response.text() : response.arrayBuffer();
+    if (asText) {
+      return response.text();
+    }
+    return response.arrayBuffer();
   });
 }
 
@@ -2100,7 +2207,10 @@ function buildKitZip(zip) {
       if (path === 'docs/assets/css/custom.css') {
         return fetchFile(kitRoot + path, true).then(function (css) {
           var added = kitCustomCSS(course);
-          zip.file(path, added ? css.trimEnd() + '\n\n/* Added by Docsify Site Creator */\n' + added : css);
+          if (added) {
+            css = css.trimEnd() + '\n\n/* Added by Docsify Site Creator */\n' + added;
+          }
+          zip.file(path, css);
         });
       }
       return fetchFile(kitRoot + path, false).then(function (data) {
@@ -2234,7 +2344,11 @@ function contrastRatio(colourA, colourB) {
   function luminance(hex) {
     var channels = [1, 3, 5].map(function (start) {
       var value = parseInt(hex.substr(start, 2), 16) / 255;
-      return value <= 0.03928 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4);
+      // WCAG's formula for how bright each channel looks
+      if (value <= 0.03928) {
+        return value / 12.92;
+      }
+      return Math.pow((value + 0.055) / 1.055, 2.4);
     });
     return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
   }
@@ -2251,7 +2365,12 @@ function showSwatchState() {
   var theme = colourValue('theme-colour', '#0374b5');
   document.querySelectorAll('#swatch-buttons .swatch').forEach(function (button, index) {
     var colour = swatchColours[index][1];
-    var chosen = index === 0 ? !ownColours : (ownColours && link === colour && theme === colour);
+    var chosen;
+    if (index === 0) {
+      chosen = !ownColours;   // the kit's own blue
+    } else {
+      chosen = ownColours && link === colour && theme === colour;
+    }
     button.setAttribute('aria-pressed', chosen ? 'true' : 'false');
   });
   var isSwatch = swatchColours.some(function (swatch) { return swatch[1] === link && swatch[1] === theme; });
@@ -2261,8 +2380,11 @@ function showSwatchState() {
   if (ownColours && !isSwatch && document.activeElement !== custom) {
     setColourField('swatch-custom', link);
   }
-  document.getElementById('colour-note').textContent = ownColours && course.scheme !== 'dark' && contrastRatio(link, '#ffffff') < 4.5 ?
-    'This link colour may be hard to read – a darker one would help.' : '';
+  var colourNote = '';
+  if (ownColours && course.scheme !== 'dark' && contrastRatio(link, '#ffffff') < 4.5) {
+    colourNote = 'This link colour may be hard to read – a darker one would help.';
+  }
+  document.getElementById('colour-note').textContent = colourNote;
 }
 
 // The Auto | Light | Dark switch on the preview: sets the site's light or dark (kept in a hidden field in the form)
@@ -2319,7 +2441,11 @@ updateHeaderHeight();
 // level is the heading's level: "###", a level below next week's name (as in the kit: "### Week 5 Required Reading"),
 // or "##" when there's no next week (a one-week course), right under "# Looking Ahead to Next Week"
 function homeCardLine(card, level) {
-  return (card.heading ? level + ' ' + card.heading + '\n' : '') + '<a class="embedly-card" data-card-theme="light" data-card-controls="0" data-card-align="left" href="' +
+  var headingLine = '';
+  if (card.heading) {
+    headingLine = level + ' ' + card.heading + '\n';
+  }
+  return headingLine + '<a class="embedly-card" data-card-theme="light" data-card-controls="0" data-card-align="left" href="' +
     escapeHtml(card.url) + '">' + escapeHtml(card.url) + '</a>\n';
 }
 
@@ -2333,6 +2459,7 @@ function savedFields() {
   return [].slice.call(document.querySelectorAll('#course-form input, #course-form select, #course-form textarea, #download-card input'))
     .filter(function (field) { return field.type !== 'file'; })   // a file field can't be filled back in
     .map(function (field) {
+      // a checkbox without a name is grouped by the id of the box around its label, such as "pages"
       var group = field.name || (field.parentNode.parentNode && field.parentNode.parentNode.id) || '';
       var key = field.id || (group + ':' + field.value);
       return { field: field, key: key };
@@ -2343,7 +2470,11 @@ function saveForm() {
   var values = {};
   savedFields().forEach(function (item) {
     var field = item.field;
-    values[item.key] = (field.type === 'checkbox' || field.type === 'radio') ? field.checked : field.value;
+    if (field.type === 'checkbox' || field.type === 'radio') {
+      values[item.key] = field.checked;
+    } else {
+      values[item.key] = field.value;
+    }
   });
   try {
     localStorage.setItem(savedFormKey, JSON.stringify(values));
@@ -2498,14 +2629,19 @@ function showFieldsFor(kind) {
   ['objectives-fieldset', 'guide-pages-fieldset'].forEach(function (id) {
     document.getElementById(id).hidden = !isGuide;
   });
-  document.getElementById('more-options-list').textContent = isGuide ? 'licence, Learning Objectives, other pages, custom CSS and favicon' :
-    'licence, other pages, LMS links, a preview card, custom CSS and favicon';
+  var moreOptions = 'licence, other pages, LMS links, a preview card, custom CSS and favicon';
+  if (isGuide) {
+    moreOptions = 'licence, Learning Objectives, other pages, custom CSS and favicon';
+  }
+  document.getElementById('more-options-list').textContent = moreOptions;
   document.getElementById('guide-fields').hidden = !isGuide;
   document.getElementById('keep-my-place-label').placeholder = isGuide ? 'Continue reading' : 'Continue where you left off';
-  document.getElementById('continue-help').textContent = isGuide ? 'Such as "Pick up where you left off".' : 'Such as "Last module viewed".';
+  var continueExample = isGuide ? 'Pick up where you left off' : 'Last module viewed';
+  document.getElementById('continue-help').textContent = 'Such as "' + continueExample + '".';
   document.getElementById('keep-my-place-label').disabled = !document.getElementById('keep-my-place').checked;
   document.getElementById('title-label').textContent = isGuide ? 'Guide title' : 'Course name';
-  document.getElementById('description').placeholder = isGuide ? 'Shown below the cover on the home page' : 'Shown on the Course Welcome page';
+  var descriptionHint = isGuide ? 'Shown below the cover on the home page' : 'Shown on the Course Welcome page';
+  document.getElementById('description').placeholder = descriptionHint;
   document.getElementById('kit-option-name').textContent = 'Docsify ' + kits[kind].label;
   document.getElementById('preview-title').textContent = isGuide ? 'Your guide, live' : 'Your course, live';
   document.getElementById('site-frame').title = 'Preview of the ' + kind + ' as a site';
@@ -2532,7 +2668,8 @@ function showSummaries(course) {
 
   var sections = readOutline(course.outline);
   var pageCount = sections.reduce(function (total, section) { return total + section.pages.length; }, 0);
-  document.getElementById('guide-summary').textContent = 'cover · ' + plural(sections.length, (course.sectionLabel || 'Section').toLowerCase()) + ' · ' + plural(pageCount, 'page') + ' · glossary';
+  var sectionWord = (course.sectionLabel || 'Section').toLowerCase();   // such as "chapter"
+  document.getElementById('guide-summary').textContent = 'cover · ' + plural(sections.length, sectionWord) + ' · ' + plural(pageCount, 'page') + ' · glossary';
 }
 
 function update() {
@@ -2548,9 +2685,11 @@ function update() {
   });
   // the First day hint uses the real first week, such as "Week 1 (Nov 30 – Dec 6)"
   var unitName = course.unit.toLowerCase();
-  document.getElementById('start-help').textContent = course.start ?
-    'Adds each ' + unitName + '\'s dates, such as "' + course.unit + ' 1 (' + dateRange(course.start, 1) + ')".' :
-    'Adds each ' + unitName + '\'s dates to its name.';
+  var startHelp = 'Adds each ' + unitName + '\'s dates to its name.';
+  if (course.start) {
+    startHelp = 'Adds each ' + unitName + '\'s dates, such as "' + course.unit + ' 1 (' + dateRange(course.start, 1) + ')".';
+  }
+  document.getElementById('start-help').textContent = startHelp;
   showDownloadDetails();
   showSiteSoon();
   showMarkdown();
@@ -2606,6 +2745,7 @@ showFavicon();
 // earlier previews left a Keep My Place entry for each rebuilt page's address (a long random code) – removed here
 try {
   Object.keys(localStorage).forEach(function (key) {
+    // such as "docsify-keep-my-place|blob:https://…/1b4e28ba-2fa1-11d2-883f-0016d3cca427|…"
     if (/^docsify-keep-my-place\|[^|]*\/[0-9a-f-]{36}\|/.test(key)) localStorage.removeItem(key);
   });
 } catch (error) { /* saving isn't allowed here */ }
