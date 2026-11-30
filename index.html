@@ -561,7 +561,7 @@ Putting It into Practice
         <input type="radio" name="destination" value="docsify-this" class="sr-only" aria-describedby="docsify-this-card-text" checked>
         <span class="kind-card-check" aria-hidden="true">✓</span>
         <span class="kind-card-title">Docsify-This</span>
-        <span class="kind-card-text" id="docsify-this-card-text">Just your Markdown files in a GitHub or Codeberg repo – nothing else to manage</span>
+        <span class="kind-card-text" id="docsify-this-card-text">Just your Markdown files in a GitHub or Codeberg repo – the simplest to look after</span>
       </label>
       <label class="kind-card">
         <input type="radio" name="destination" value="kit" class="sr-only" aria-describedby="kit-card-text">
@@ -1648,6 +1648,19 @@ function publishSteps(course) {
     'In your new repository, choose ' + (onGitHub ? '<strong>Add file › Upload files</strong>' : '<strong>Add File › Upload File</strong>');
   var upload = '<strong>Unzip</strong> the download. ' + uploadPage + ' and drag in everything <em>inside</em> the unzipped folder – ' +
     'its files and folders, not the folder itself';
+  // GitHub's upload page takes up to 100 files at a time. A long course goes over that (a 52-week Starter Kit course
+  // has about 150 files, a third of them images), so the images folder goes up on its own, after everything else.
+  // The count: the pages and the drawn images (one per week, plus the welcome banner or a guide's cover), then
+  // README.md for Docsify-This, or about 40 files of the Starter Kit's own (its README included).
+  var imageCount = course.kind === 'course' ? course.count + (course.pages.indexOf('welcome') !== -1 ? 1 : 0) : 1;
+  var fileCount = Object.keys(pages).length + imageCount + (course.destination === 'kit' ? 40 : 1);
+  var imagesFolder = '<code>' + (course.destination === 'kit' ? 'docs/' : '') + 'images</code>';
+  var tooManyFiles = onGitHub && fileCount > 100;
+  if (tooManyFiles) {
+    upload = '<strong>Unzip</strong> the download. Your ' + thing + ' has about ' + fileCount + ' files, and GitHub takes up to 100 at a time, ' +
+      'so it goes up in two parts. ' + uploadPage + ' and drag in everything <em>inside</em> the unzipped folder – its files and folders, ' +
+      'not the folder itself – except the ' + imagesFolder + ' folder';
+  }
   // the sample photo can be swapped for your own: same name, so nothing else needs changing
   var photoPath = (course.destination === 'kit' ? 'docs/' : '') + coverImage;   // a guide's cover photo
   var ownPhoto = course.kind === 'course' ?
@@ -1662,6 +1675,9 @@ function publishSteps(course) {
       // the kits and Docsify-This show a portrait cover whole with guide-cover-portrait
       'For a portrait cover, such as a book cover, change <code>&lt;div class="guide-cover"&gt;</code> in <code>home.md</code> to ' +
       '<code>&lt;div class="guide-cover guide-cover-portrait"&gt;</code>, so it shows whole.';
+  // the second part of a long course's upload: the images folder, into the same place it has in the download
+  var imagesStep = (course.destination === 'kit' ? 'Open the <code>docs</code> folder in your repository, then choose' : 'Back on your repository\'s main page, choose') +
+    ' <strong>Add file › Upload files</strong> again, drag in the ' + imagesFolder.replace('docs/', '') + ' folder and choose <strong>Commit changes</strong>.';
   // while the LMS links still point to the example course (example.edu), a reminder to change or clear them
   var exampleLms = course.kind === 'course' && course.lms.some(function (link) { return /example\.edu/.test(link[2]); });
   var lmsStep = 'Replace the example LMS links with your own course\'s (<strong>More options › LMS links in the sidebar</strong>), or clear them, before you share the link.';
@@ -1684,7 +1700,8 @@ function publishSteps(course) {
   if (course.destination === 'kit') {
     return { account: signUp, publish: [
       newRepoStep,
-      upload + ', including the <code>docs</code> folder, then choose <strong>Commit changes</strong>.',
+      upload + (tooManyFiles ? '' : ', including the <code>docs</code> folder') + ', then choose <strong>Commit changes</strong>.',
+      tooManyFiles ? imagesStep : null,
       'In the repository\'s ' + (repo ? '<a href="' + repoPage(repo, 'settings/pages') + '" target="_blank" rel="noopener"><strong>Settings › Pages</strong></a>' : '<strong>Settings › Pages</strong>') +
         ', choose <strong>Deploy from a branch</strong>, then <strong>main</strong> and ' +
         '<strong>/docs</strong>, and <strong>Save</strong>.',
@@ -1695,6 +1712,7 @@ function publishSteps(course) {
   return { account: signUp, publish: [
     newRepoStep,
     upload + ', then choose <strong>Commit changes</strong>.',
+    tooManyFiles ? imagesStep : null,
     'Open <code>README.md</code> in your repository and follow its Docsify-This link – that\'s your ' + thing + '. ' +
       // without a repo address, the README's link is in GitHub's form; the note under it says how to change it for Codeberg
       (repo ? '' : onGitHub ? 'Without a repo address above, first replace YOUR-NAME and YOUR-REPO in the link. ' :
