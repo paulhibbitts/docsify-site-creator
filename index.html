@@ -1625,7 +1625,7 @@ function docsifyThisLink(course, pages, basePath) {
     link += '&loadFooter=_footer.md';
   }
   // keep-my-place: a Continue reading link on the home page, as the Starter Kits have
-  link += '&pagination=true&searchbox=true' + (course.keepMyPlace ? '&keep-my-place=true' : '') + darkModeSetting(course) + '&name=' + encodeURIComponent(course.title);
+  link += '&pagination=true' + stickyPaginationSetting(course) + '&searchbox=true' + (course.keepMyPlace ? '&keep-my-place=true' : '') + darkModeSetting(course) + '&name=' + encodeURIComponent(course.title);
   if (course.colours) {
     link += '&link-color=' + course.colours.link.slice(1) + '&theme-color=' + course.colours.theme.slice(1);
   }
@@ -1659,6 +1659,12 @@ function kitKeepMyPlace(html, course) {
   });
 }
 
+// Docsify-This keeps Previous/Next in a bar at the bottom of phone screens unless sticky-pagination=false. As in the
+// Starter Kits, that's on for guides (read page after page) and off for courses (students go by the week)
+function stickyPaginationSetting(course) {
+  return course.kind === 'course' ? '&sticky-pagination=false' : '';
+}
+
 // Docsify-This's dark-mode setting for the light and dark choice: auto follows each reader's device, on is always
 // dark, and with none it's always light
 function darkModeSetting(course) {
@@ -1676,7 +1682,7 @@ function webPageBuilderLink(course, pages, homeFile) {
   if (pages['_footer.md']) {
     link += '&loadFooter=true';
   }
-  link += '&pagination=true&searchbox=true' + (course.keepMyPlace ? '&keep-my-place=true' : '') + darkModeSetting(course) + '&name=' + encodeURIComponent(course.title);
+  link += '&pagination=true' + stickyPaginationSetting(course) + '&searchbox=true' + (course.keepMyPlace ? '&keep-my-place=true' : '') + darkModeSetting(course) + '&name=' + encodeURIComponent(course.title);
   if (course.colours) {
     link += '&link-color=' + course.colours.link.slice(1);
   }
