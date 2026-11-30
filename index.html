@@ -185,7 +185,8 @@
   .view-tab:hover { color: #285e37; }
   /* the chosen tab opens into the preview below it */
   .view-tab[aria-pressed="true"] { background: #fff; border-color: #e7e5e4; border-bottom-color: #fff; color: #285e37; font-weight: 600; }
-  .publish-tabs { margin-bottom: 0.25rem; padding: 0; }
+  /* GitHub | Codeberg under "How to publish it": the same switch as Auto | Light | Dark, a little larger */
+  .publish-switch .mode-button { font-size: 15px; padding: 0.35rem 0.9rem; }
   .view-tab-file { margin-left: auto; align-self: center; font-size: 12px; color: #5c5e5a; }
   /* bigger tabs on touch screens, easier to tap */
   @media (pointer: coarse) { .view-tab { padding: 10px 16px; font-size: 0.9rem; } }
@@ -199,7 +200,6 @@
     .view-tab:hover { color: #8fd29e; }
     .view-tab-file, .markdown-note { color: #a8a6a1; }
     .view-tab[aria-pressed="true"] { background: #1e2023; border-color: #44403c; border-bottom-color: #1e2023; color: #8fd29e; }
-    .publish-tabs .view-tab[aria-pressed="true"] { background: #292524; border-bottom-color: #292524; }   /* the download card's dark colour */
   }
   /* the link from the preview to the download, and where it lands (below the sticky header) */
   .download-jump { margin-left: 0.4rem; font-weight: 600; color: #285e37; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
@@ -544,9 +544,9 @@ Putting It into Practice
     <div id="next-steps" class="mt-4">
       <h3 class="text-[17px] font-semibold">How to publish it</h3>
       <!-- the steps for GitHub or Codeberg: the one in the repo address, if entered -->
-      <div class="view-tabs publish-tabs mt-2" role="group" aria-label="Show the steps for GitHub or Codeberg">
-        <button type="button" id="publish-github" class="view-tab" aria-pressed="true">GitHub</button>
-        <button type="button" id="publish-codeberg" class="view-tab" aria-pressed="false">Codeberg</button>
+      <div class="mode-switch publish-switch mt-2" role="group" aria-label="Show the steps for GitHub or Codeberg">
+        <button type="button" id="publish-github" class="mode-button" aria-pressed="true">GitHub</button>
+        <button type="button" id="publish-codeberg" class="mode-button" aria-pressed="false">Codeberg</button>
       </div>
       <ol id="next-steps-list" class="list-decimal pl-5 mt-2 space-y-2 text-[16px] text-stone-600 dark:text-stone-300 leading-relaxed"></ol>
     </div>
