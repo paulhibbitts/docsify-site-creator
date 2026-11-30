@@ -32,8 +32,9 @@
   } },
 }</script>
 <style>
-  :root{ --ink:#191a1c; }
-  @media (prefers-color-scheme: dark){ :root{ --ink:#e6e5e1; } }
+  /* accent-color: checkboxes use the page's green, not the browser's blue */
+  :root{ --ink:#191a1c; accent-color:#317343; }
+  @media (prefers-color-scheme: dark){ :root{ --ink:#e6e5e1; accent-color:#6fc484; } }
   code { font-family: var(--font-mono); font-size: 0.88em; }
   /* "form fieldset" so Tailwind's reset (added after this style) doesn't take the spacing away */
   form fieldset { border: 0; padding: 0; margin: 0 0 1.75rem; min-width: 0; counter-increment: step; }
@@ -44,6 +45,12 @@
   .more-options { border-top: 1px solid #e6e5e1; padding-top: 1.25rem; }
   @media (prefers-color-scheme: dark) { .more-options { border-top-color: #2e3033; } }
   .more-options > summary { font-size: 18px; font-weight: 600; cursor: pointer; }
+  /* folded sections: a small chevron that turns down when open, instead of the browser's triangle */
+  summary { list-style: none; }
+  summary::-webkit-details-marker { display: none; }   /* Safari's own triangle */
+  summary::before { content: ""; display: inline-block; width: 0.42em; height: 0.42em; margin: 0 0.6em 0.12em 0.1em;
+    border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform 0.2s ease; }
+  details[open] > summary::before { transform: rotate(45deg); }
   /* the layout: preview first on narrow screens; side by side from 1100px, with the preview staying in view */
   .jumpstart-layout { display: flex; flex-direction: column; }
   /* on phones the preview is shorter, so the form isn't two screens down */
@@ -154,7 +161,7 @@
   .steps-arrive { animation: steps-arrive 2s ease-out; border-radius: 0.5rem; }
   @media (prefers-color-scheme: dark) { @keyframes steps-arrive { from { background: #23402b; } to { background: transparent; } } }
   @media (prefers-reduced-motion: reduce) {
-    #site-frame, details::details-content { transition: none; }
+    #site-frame, details::details-content, summary::before { transition: none; }
     .steps-arrive { animation: none; }
   }
   @media (prefers-color-scheme: dark) { .site-loading { background: #1e2023; color: #cbcac4; } }
@@ -168,16 +175,16 @@
     .mode-button[aria-pressed="true"] { background: #6fc484; color: #111214; }
   }
   /* the Markdown view: the open page's Markdown, over the preview */
-  .markdown-view { position: absolute; inset: 0 1px 1px; display: flex; flex-direction: column; border-radius: 0 0 0.5rem 0.5rem;
+  .markdown-view { position: absolute; inset: 0; display: flex; flex-direction: column;
     background: #fcfcfb; color: #2c2a27; }
   /* Preview | Markdown: tabs joined to the top of the preview, so they read as part of it (not a styling option) */
-  .view-tabs { display: flex; align-items: flex-end; gap: 0.25rem; border-bottom: 1px solid #e7e5e4; }
+  .view-tabs { display: flex; align-items: flex-end; gap: 0.25rem; border-bottom: 1px solid #e7e5e4; padding: 0 1rem; }
   .view-tab { font-size: 0.875rem; padding: 6px 14px; margin-bottom: -1px; border: 1px solid transparent; border-radius: 0.5rem 0.5rem 0 0;
     background: transparent; color: #57534e; cursor: pointer; }
   .view-tab:hover { color: #285e37; }
   /* the chosen tab opens into the preview below it */
   .view-tab[aria-pressed="true"] { background: #fff; border-color: #e7e5e4; border-bottom-color: #fff; color: #285e37; font-weight: 600; }
-  .publish-tabs { margin-bottom: 0.25rem; }
+  .publish-tabs { margin-bottom: 0.25rem; padding: 0; }
   .view-tab-file { margin-left: auto; align-self: center; font-size: 12px; color: #5c5e5a; }
   /* bigger tabs on touch screens, easier to tap */
   @media (pointer: coarse) { .view-tab { padding: 10px 16px; font-size: 0.9rem; } }
@@ -208,6 +215,14 @@
   @media (prefers-color-scheme: dark) { .pv-panel { border-color: #44403c; background: #1e2023; } }
   .pv-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 0.7rem; flex-wrap: wrap; padding: 0.75rem 1rem; }
   .pv-panel-head .pv-label { font-size: 15px; font-weight: 600; }
+  /* the colour and light/dark choices sit together, apart from "Open preview in new tab" */
+  .look-group { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; padding: 0.35rem 0.6rem; border-radius: 0.6rem; background: #f5f5f4; }
+  /* the note under the preview, as the panel's footer */
+  .pv-panel-foot { margin: 0; padding: 0.65rem 1rem; border-top: 1px solid #e7e5e4; font-size: 16px; color: #78716c; }
+  @media (prefers-color-scheme: dark) {
+    .look-group { background: #292524; }
+    .pv-panel-foot { border-top-color: #44403c; color: #a8a29e; }
+  }
   .pv-tree { margin: 0; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 0.85rem; line-height: 1.6; white-space: pre; overflow-x: auto; color: #221F19; }
   @media (prefers-color-scheme: dark) { .pv-tree { color: #EDE9DD; } }
   .pv-tree .dim { color: #8B856E; }
@@ -269,6 +284,7 @@
           <p class="colour-note" id="colour-note" role="status" aria-live="polite"></p>
         </div>
         <div class="flex items-center gap-3 flex-wrap">
+          <div class="look-group">
           <!-- one click recolours the whole course or guide (the same as the colour pickers in More options) -->
           <div class="swatches" role="group" aria-labelledby="swatches-label">
             <span class="swatches-label" id="swatches-label">Try a colour</span>
@@ -282,10 +298,11 @@
             <button type="button" id="scheme-light" class="mode-button" aria-pressed="false" title="Light only">Light</button>
             <button type="button" id="scheme-dark" class="mode-button" aria-pressed="false" title="Dark only">Dark</button>
           </div>
+          </div>
           <button type="button" id="open-full" class="text-[15px] font-medium text-sky-700 dark:text-sky-400 border border-sky-200 dark:border-sky-800 rounded-lg px-3 py-1.5 hover:bg-sky-50 dark:hover:bg-sky-950">Open preview in new tab <span aria-hidden="true">↗</span></button>
         </div>
       </div>
-      <div class="px-4 pb-4">
+      <div>
         <!-- two ways to see the same pages: the site, or the Markdown behind the open page -->
         <div class="view-tabs" role="group" aria-label="Show the preview or its Markdown">
           <button type="button" id="view-site" class="view-tab" aria-pressed="true">Preview</button>
@@ -293,7 +310,7 @@
           <code id="markdown-file" class="view-tab-file" hidden></code>
         </div>
         <div class="relative">
-          <iframe id="site-frame" title="Preview of the guide as a site" class="w-full h-[620px] rounded-b-lg border border-t-0 border-stone-200 dark:border-stone-700 bg-white"></iframe>
+          <iframe id="site-frame" title="Preview of the guide as a site" class="block w-full h-[620px] bg-white"></iframe>
           <!-- the open page's Markdown, shown with the Preview | Markdown tabs -->
           <div id="markdown-view" class="markdown-view" hidden>
             <p id="markdown-note" class="markdown-note" hidden>Markdown can include HTML, as this page does for its layout or badges.</p>
@@ -305,7 +322,7 @@
             <span id="site-loading-text">Setting up your guide…</span>
           </div>
         </div>
-        <p class="text-[16px] text-stone-500 dark:text-stone-400 mt-2" id="site-note"></p>
+        <p class="pv-panel-foot" id="site-note"></p>
       </div>
     </div>
   </div>
