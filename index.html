@@ -512,7 +512,7 @@ Putting It into Practice
         <input type="text" id="home-card-heading" class="field-input" placeholder="Required Reading or Watch Before Class">
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="home-card-help">Shown under Looking Ahead to Next Week as an Embedly preview card, with the page's title, image and summary.</span>
         <!-- fills in the example address and a heading, so people can see a card in the preview before choosing their own -->
-        <button type="button" id="home-card-example" class="use-example">Use the example</button>
+        <button type="button" id="home-card-example" class="use-example" data-watches="home-card-url">Use the example</button>
       </fieldset>
 
       <!-- The colours chosen above the preview (a swatch or a hex code), kept here so they're saved with the form -->
@@ -528,7 +528,7 @@ Putting It into Practice
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="custom-css">Your own styles for the whole course</label>
         <textarea id="custom-css" aria-describedby="css-help" rows="5" spellcheck="false" class="field-input font-mono !text-[15px]" placeholder=":root { --font-family: Charter, Cambria, serif; }"></textarea>
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="css-help">Saved as <code>custom.css</code> – for Docsify-This, its link gets <code>loadCSS=custom.css</code>. For link and theme colours, use "Try a colour" above the preview.</span>
-        <button type="button" class="use-example" data-example-for="custom-css">Use the example</button>
+        <button type="button" class="use-example" data-example-for="custom-css" data-watches="custom-css">Use the example</button>
       </fieldset>
 
       <!-- an optional favicon (the browser tab's icon): made into a PNG in the browser, and kept with the form -->
@@ -1646,7 +1646,8 @@ function publishSteps(course) {
       'images/module-01.jpg</code> for <code>module-01.md</code>. When you have your own photo, replace it, keeping the name, and in the first line of that file ' +
       'change <code>Image Description</code> to a few words describing it.' +
       (course.pages.indexOf('welcome') !== -1 ? ' The Course Welcome page\'s banner, <code>' + (course.destination === 'kit' ? 'docs/' : '') +
-        welcomeImage + '</code>, is replaced the same way.' : '') :
+        welcomeImage + '</code>, is replaced the same way.' : '') +
+      (course.homeCard ? ' To show a different preview card, change the address in the <code>embedly-card</code> line in <code>home.md</code>, or copy that line for more cards.' : '') :
     'The cover is a placeholder – when you have your own, replace <code>' + photoPath + '</code> with it, keeping the same name. ' +
       // the kits and Docsify-This show a portrait cover whole with guide-cover-portrait
       'For a portrait cover, such as a book cover, change <code>&lt;div class="guide-cover"&gt;</code> in <code>home.md</code> to ' +
@@ -1932,6 +1933,9 @@ function editSection(course, folder) {
       'When you have your own photo, replace it, keeping the name, and in the first line of that file change `Image Description` to a few words describing it.\n';
     if (course.pages.indexOf('welcome') !== -1) {
       text += '\nThe Course Welcome page\'s banner, `' + folder + welcomeImage + '`, is replaced the same way.\n';
+    }
+    if (course.homeCard) {
+      text += '\nTo show a different preview card, change the address in the `embedly-card` line in `' + folder + 'home.md`, or copy that line for more cards.\n';
     }
   } else {
     text += 'The cover (`' + folder + photo + '`) is a placeholder to replace with your own, keeping the same name. ' +
@@ -2526,6 +2530,7 @@ function update() {
 document.getElementById('home-card-example').addEventListener('click', function () {
   var address = document.getElementById('home-card-url');
   var heading = document.getElementById('home-card-heading');
+  if (address.value.trim()) return;   // only fills an empty field, so nothing typed is lost
   address.value = address.placeholder;
   if (!heading.value.trim()) heading.value = 'Required Reading';
   address.dispatchEvent(new Event('input', { bubbles: true }));
@@ -2535,11 +2540,20 @@ document.getElementById('home-card-example').addEventListener('click', function 
 document.querySelectorAll('.use-example[data-example-for]').forEach(function (button) {
   button.addEventListener('click', function () {
     var field = document.getElementById(button.getAttribute('data-example-for'));
+    if (field.value.trim()) return;   // only fills an empty field, so nothing typed is lost
     field.value = field.placeholder;
     field.dispatchEvent(new Event('input', { bubbles: true }));
   });
 });
 
+// Each "Use the example" link shows only while its field (data-watches) is empty, so it can't replace what's there
+function showExampleLinks() {
+  document.querySelectorAll('.use-example[data-watches]').forEach(function (button) {
+    button.hidden = document.getElementById(button.getAttribute('data-watches')).value.trim() !== '';
+  });
+}
+
+document.getElementById('course-form').addEventListener('input', showExampleLinks);
 document.getElementById('course-form').addEventListener('input', update);
 document.getElementById('course-form').addEventListener('change', update);
 document.getElementById('repo').addEventListener('input', function () {
@@ -2556,6 +2570,7 @@ document.getElementById('download-card').addEventListener('change', function () 
 });
 
 restoreForm();
+showExampleLinks();
 showFavicon();
 // earlier previews left a Keep My Place entry for each rebuilt page's address (a long random code) – removed here
 try {
