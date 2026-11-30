@@ -171,13 +171,6 @@ document.getElementById('app').addEventListener('load', function () {
         return app.fetchFile(kit.address + 'index.html', true);
       }).then(function (html) {
         report('The ' + kit.label + ' (' + kit.version + ') has the lines Site Creator relies on', kitDifferences(kit, html));
-        // the course kit's welcome photo, which a course's Course Welcome page uses
-        if (kind !== 'course') return;
-        return app.fetchFile(kit.address + app.welcomePhoto, false).then(function () {
-          report('The ' + kit.label + ' (' + kit.version + ') has its welcome photo', []);
-        }, function () {
-          report('The ' + kit.label + ' (' + kit.version + ') has its welcome photo', ['no longer has ' + app.welcomePhoto]);
-        });
       }).catch(function (error) {
         report('The ' + kit.label + ' could be read', ['couldn\'t be read: ' + error]);
       });

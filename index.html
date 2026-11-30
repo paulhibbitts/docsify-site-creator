@@ -708,11 +708,8 @@ function readForm() {
 // week, named after its page (module-03.md shows images/module-03.jpg) so a photo can take its place
 var bannerCache = {};
 
-// The Course Welcome page's banner: the Open Course Starter Kit's own welcome photo, read from the kit and saved
-// as images/course-welcome.jpg, with its credit
+// The Course Welcome page's placeholder banner, drawn like the week banners (see welcomeBanner below)
 var welcomeImage = 'images/course-welcome.jpg';
-var welcomePhoto = 'images/belinda-fewings-6wAGwpsXHE0-unsplash.jpg';   // in the kit's docs folder
-var welcomeCredit = 'Photo by Belinda Fewings on Unsplash – https://unsplash.com/photos/6wAGwpsXHE0';
 
 // A week's banner file, such as "images/module-03.jpg"
 function moduleImage(module) {
@@ -748,6 +745,35 @@ function moduleBanner(index, colour) {
     context.globalAlpha = 1;
   }
   bannerCache[key] = canvas.toDataURL('image/jpeg', 0.8);
+  return bannerCache[key];
+}
+
+// The Course Welcome page's banner: the week banners' shape, with the guide cover's bolder colours,
+// so it stands out as the course's first page. Drawn once for each colour.
+function welcomeBanner(colour) {
+  var key = 'welcome ' + colour;
+  if (bannerCache[key]) return bannerCache[key];
+  var canvas = document.createElement('canvas');
+  canvas.width = 1200;
+  canvas.height = 300;
+  var context = canvas.getContext('2d');
+  context.fillStyle = mixWithWhite(colour, 0.25);   // a strong background, as on a guide's cover
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  // a large light circle at the right, a darker one at the bottom left, and a small pale one between
+  var shapes = [
+    { x: 1000, y: 40, r: 260, fill: mixWithWhite(colour, 0.6) },
+    { x: 160, y: 330, r: 220, fill: colour },
+    { x: 620, y: 190, r: 90, fill: 'rgba(255,255,255,0.35)' }
+  ];
+  shapes.forEach(function (shape) {
+    context.beginPath();
+    context.arc(shape.x, shape.y, shape.r, 0, 2 * Math.PI);
+    context.fillStyle = shape.fill;
+    context.globalAlpha = 0.75;
+    context.fill();
+  });
+  context.globalAlpha = 1;
+  bannerCache[key] = canvas.toDataURL('image/jpeg', 0.85);
   return bannerCache[key];
 }
 
@@ -854,7 +880,7 @@ function makeCoursePages(course) {
 
   if (has('welcome')) {
     // then a course policy, folded away (as real course sites do), for the policies to add
-    pages['course-welcome.md'] = '![Welcome sign](' + welcomeImage + ' \':class=banner-image\')\n\n# Welcome to ' + course.title + '\n\n' +
+    pages['course-welcome.md'] = '![Image Description](' + welcomeImage + ' \':class=banner-image\')\n\n# Welcome to ' + course.title + '\n\n' +
       (course.description ? course.description + '\n\n' : '') + 'Welcome your students here – a sentence or two about the course and how to get started.\n\n' +
       '## Course Policies\n\n<details>\n<summary>Use of generative AI tools</summary>\n\n' +
       'Describe when students may use AI tools such as ChatGPT, and how to say when they have.\n\n</details>\n';
@@ -1136,7 +1162,7 @@ function photoListLine(course) {
     var banners = moduleImage(modules[0]) + (modules.length > 1 ? ' … ' + modules[modules.length - 1].file.replace('.md', '.jpg') : '') +
       ' <span class="dim">a placeholder banner for each ' + course.unit.toLowerCase() + '</span>';
     if (!pages['course-welcome.md']) return banners;
-    return welcomeImage + ', images/credits.txt <span class="dim">the welcome photo and its credit</span>\n' + (course.destination === 'kit' ? '  ' : '') + banners;
+    return welcomeImage + ' <span class="dim">a placeholder banner for the Course Welcome page</span>\n' + (course.destination === 'kit' ? '  ' : '') + banners;
   }
   return coverImage + ' <span class="dim">a placeholder cover</span>';
 }
@@ -1259,7 +1285,7 @@ function pagesForPreview() {
       makeModules(course).forEach(function (module, index) {
         text = text.split('](' + moduleImage(module)).join('](' + moduleBanner(index, bannerColour(course)));
       });
-      text = text.split('](' + welcomeImage).join('](' + kits.course.address + welcomePhoto);
+      text = text.split('](' + welcomeImage).join('](' + welcomeBanner(bannerColour(course)));
     }
     previewPages[name] = text;
   });
@@ -1561,9 +1587,8 @@ function publishSteps(course) {
     'Each ' + course.unit.toLowerCase() + ' has a placeholder banner named after its file, such as <code>' + (course.destination === 'kit' ? 'docs/' : '') +
       'images/module-01.jpg</code> for <code>module-01.md</code>. When you have your own photo, replace it, keeping the name, and in the first line of that file ' +
       'change <code>Image Description</code> to a few words describing it.' +
-      (course.pages.indexOf('welcome') !== -1 ? ' When you have your own welcome photo, replace <code>' + (course.destination === 'kit' ? 'docs/' : '') +
-        welcomeImage + '</code>, keeping the name, and in the first line of <code>course-welcome.md</code> change <code>Welcome sign</code> ' +
-        'to a few words describing it.' : '') :
+      (course.pages.indexOf('welcome') !== -1 ? ' The Course Welcome page\'s banner, <code>' + (course.destination === 'kit' ? 'docs/' : '') +
+        welcomeImage + '</code>, is replaced the same way.' : '') :
     'The cover is a placeholder – when you have your own, replace <code>' + photoPath + '</code> with it, keeping the same name. ' +
       // the kits and Docsify-This show a portrait cover whole with guide-cover-portrait
       'For a portrait cover, such as a book cover, change <code>&lt;div class="guide-cover"&gt;</code> in <code>home.md</code> to ' +
@@ -1848,8 +1873,7 @@ function editSection(course, folder) {
     text += 'Each ' + course.unit.toLowerCase() + ' has a placeholder banner named after its file, such as `' + folder + 'images/module-01.jpg` for `module-01.md`. ' +
       'When you have your own photo, replace it, keeping the name, and in the first line of that file change `Image Description` to a few words describing it.\n';
     if (course.pages.indexOf('welcome') !== -1) {
-      text += '\nWhen you have your own welcome photo, replace `' + folder + welcomeImage + '`, keeping the name, and in the first line of `course-welcome.md` ' +
-        'change `Welcome sign` to a few words describing it. The sample is a ' + welcomeCredit.charAt(0).toLowerCase() + welcomeCredit.slice(1) + '.\n';
+      text += '\nThe Course Welcome page\'s banner, `' + folder + welcomeImage + '`, is replaced the same way.\n';
     }
   } else {
     text += 'The cover (`' + folder + photo + '`) is a placeholder to replace with your own, keeping the same name. ' +
@@ -1925,11 +1949,10 @@ function addPhotos(zip, folder) {
     makeModules(course).forEach(function (module, index) {
       zip.file(folder + moduleImage(module), moduleBanner(index, bannerColour(course)).split(',')[1], { base64: true });
     });
-    if (!pages['course-welcome.md']) return Promise.resolve();
-    zip.file(folder + 'images/credits.txt', welcomeImage + ' – ' + welcomeCredit + '\n');
-    return fetchFile(kits.course.address + welcomePhoto, false).then(function (data) {
-      zip.file(folder + welcomeImage, data);
-    });
+    if (pages['course-welcome.md']) {
+      zip.file(folder + welcomeImage, welcomeBanner(bannerColour(course)).split(',')[1], { base64: true });
+    }
+    return Promise.resolve();
   }
   zip.file(folder + coverImage, guideCover(bannerColour(course)).split(',')[1], { base64: true });
   return Promise.resolve();
