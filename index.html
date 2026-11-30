@@ -55,6 +55,10 @@
       grid-template-areas: "intro preview" "form preview";
     }
     .jumpstart-intro { grid-area: intro; }
+    /* the header spans the same width as the two columns, starting at the form's left edge */
+    header .header-wrap { max-width: 1440px; }
+    header .header-wrap > div { max-width: none; margin: 0; }
+    header .header-description { max-width: 68ch; }
     .jumpstart-form { grid-area: form; }
     /* below the sticky header (--header-height, set by the script), and short enough to fit the window */
     .jumpstart-preview { grid-area: preview; position: sticky; top: calc(var(--header-height) + 1rem); }
@@ -84,6 +88,10 @@
     .kind-card:has(input:checked) { border-color: #6fc484; background: #1e3324; }
   }
   #next-steps-list a { color: var(--link); text-decoration: underline; text-underline-offset: 2px; }
+  /* links in the text: a light underline in the link's own colour, so the text breathes; full strength on hover */
+  a.underline, #next-steps-list a { text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+    text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  a.underline:hover, #next-steps-list a:hover { text-decoration-color: currentColor; }
   .field-input { width: 100%; padding: 0.5rem 0.75rem; font-size: 16px; border: 1px solid #cbcac4; border-radius: 0.5rem; background: #fff; color: #2e3033; }
   .field-input:focus { border-color: #5a8dbd; }   /* the focus ring itself comes from shared.css :focus-visible */
   @media (prefers-color-scheme: dark) { .field-input { border-color: #4a4c48; background: #191a1c; color: #e6e5e1; } }
@@ -208,7 +216,7 @@
 <body class="font-sans bg-stone-100 dark:bg-stone-900 text-stone-900 dark:text-stone-200 min-h-screen flex flex-col items-center">
 
 <header class="md:sticky md:top-0 z-20 w-full flex justify-center bg-stone-100/75 dark:bg-stone-900/75 backdrop-blur border-b border-stone-200 dark:border-stone-700">
-  <div class="w-full max-w-[896px] px-4 pt-[22px] pb-4">
+  <div class="header-wrap w-full max-w-[896px] px-4 pt-[22px] pb-4">
     <div class="max-w-[68ch] mx-auto">
       <nav class="mb-3 flex items-center flex-wrap gap-2" aria-label="Breadcrumb">
         <a href="https://hibbittsdesign.org/" class="wordmark"><img src="assets/hd-logo.png" width="83" height="178" alt=""><span>HibbittsDesign<wbr>.org</span></a>
@@ -243,8 +251,8 @@
         <li><strong>The Docsify Starter Kits</strong> give you your own site on GitHub or Codeberg Pages, with its own web address and look.</li>
       </ul>
       <p class="text-[16px] text-stone-500 dark:text-stone-400 leading-relaxed mt-2">Your guide or course stays yours either way: plain files you can edit anywhere, and move to Grav later with the <a href="https://grav-docsify-bridge.hibbittsdesign.org/" class="tlink underline underline-offset-2">Grav Docsify Bridge</a>.</p>
+      <p class="text-[16px] text-stone-500 dark:text-stone-400 leading-relaxed mt-2">Already have a Markdown file to show as one page? Use the <a href="https://docsify-this.net" class="tlink underline underline-offset-2">Docsify-This Web Page Builder</a>.</p>
     </details>
-    <p class="text-[16px] text-stone-500 dark:text-stone-400 leading-relaxed">Already have a Markdown file to show as one page? Use the <a href="https://docsify-this.net" class="tlink underline underline-offset-2">Docsify-This Web Page Builder</a>.</p>
   </div>
 
   <div class="jumpstart-preview">
