@@ -41,7 +41,11 @@
   form legend { font-size: 18px; font-weight: 600; margin-bottom: 0.6rem; }
   /* step numbers ("1.", "2." …) count only the fieldsets shown, so they stay in order for courses and guides */
   #course-form { counter-reset: step; }
-  #course-form legend::before { content: counter(step) ". "; }
+  /* each step number in a small green circle, like a friendly checklist */
+  #course-form legend::before { content: counter(step); display: inline-flex; align-items: center; justify-content: center;
+    width: 1.55em; height: 1.55em; margin-right: 0.5em; border-radius: 50%; vertical-align: 0.1em;
+    background: #317343; color: #ffffff; font-size: 0.8em; font-weight: 700; }
+  @media (prefers-color-scheme: dark) { #course-form legend::before { background: #6fc484; color: #111214; } }
   .more-options { border-top: 1px solid #e6e5e1; padding-top: 1.25rem; }
   @media (prefers-color-scheme: dark) { .more-options { border-top-color: #2e3033; } }
   .more-options > summary { font-size: 18px; font-weight: 600; cursor: pointer; }
