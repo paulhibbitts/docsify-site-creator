@@ -55,6 +55,20 @@ The generated pages follow each kit's layout: one page per week or module for co
 (`home.md`), a folder per section with a `README.md` overview, and a `_footer.md` copy in each section folder
 (Docsify's footer plugin only looks in the current page's folder).
 
+Week topics (courses, optional, one a line; `readTopics()` also takes a leading number, as in "3. Review"):
+
+- A week's page is headed by just its topic, as in the Open Course Starter Kit; without one, "Week 1 (Jan 4 – 10)".
+- The sidebar keeps "Week 1 (Jan 4 – 10)" with no topic, as topics are often long for the narrow sidebar.
+- The home page's This Week box and "Looking Ahead" use the full name, "Week 1: Introduction (Jan 4 – 10)".
+- The schedule's columns are Week | Topic | Dates | Due, in that order: the kits give the column after a link-only
+  cell at least 14em, which suits Topic, while Dates takes only the room it needs. Only "Week 1" is the link, as
+  the kits keep table links on one line.
+
+The site setup link (at the end of the download card) lists only the answers that differ from the page's own,
+as readable parameters, and leaves out the favicon (too long) and the repo address (the sharer's own repo).
+`loadAnswers()` reads the page's own answers before anything is filled in, so it has to run before the saved or
+linked answers are applied.
+
 Kit releases reach Site Creator through jsDelivr, which can take a few hours to notice a new tag. Until then the
 preview and downloads keep using the previous release – that's expected, not a bug.
 

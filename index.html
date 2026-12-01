@@ -439,6 +439,10 @@
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="start">First day <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
         <input type="date" id="start" aria-describedby="start-help" class="field-input" style="width:auto">
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="start-help">Adds each week's dates to its name.</span>
+        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="topics">Topics <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
+        <textarea id="topics" aria-describedby="topics-help" rows="4" class="field-input" placeholder="1. Introduction&#10;2. Key Concepts&#10;3. Putting Ideas into Practice&#10;4. Review and Reflection"></textarea>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="topics-help">What each week is about, one a line. A number, as in "2. Key Concepts", is optional – a line without one is the next week's. Each shows as its week's page heading, on the home page and in the schedule.</span>
+        <button type="button" class="use-example" data-example-for="topics" data-watches="topics">Use the example</button>
       </fieldset>
 
       </div>
@@ -623,6 +627,11 @@ Putting It into Practice
       <h4 class="text-[16px] font-semibold mt-5">Making it yours</h4>
       <ol id="later-steps-list" class="list-decimal pl-5 mt-2 space-y-2 text-[16px] text-stone-600 dark:text-stone-300 leading-relaxed"></ol>
     </div>
+    <!-- sharing a starting point: kept quiet, at the end, for people who set up sites for others -->
+    <p class="text-[15px] text-stone-500 dark:text-stone-400 mt-6 pt-4 border-t border-stone-200 dark:border-stone-700">
+      Preparing this for a workshop or a colleague? <button type="button" id="copy-answers" class="underline underline-offset-2 hover:text-stone-700 dark:hover:text-stone-200">Copy a link to this site setup</button>
+      <span class="block mt-1" id="copy-answers-status" role="status"></span>
+    </p>
   </div>
   </div>
 
@@ -632,6 +641,10 @@ Putting It into Practice
     Already have a book or course to bring in? See the converters in <a href="https://tools.hibbittsdesign.org/" class="underline underline-offset-2">Docsify and Grav Site Tools</a>.
     Outgrowing Docsify later? The <a href="https://grav-docsify-bridge.hibbittsdesign.org/" class="underline underline-offset-2">Grav Docsify Bridge</a> moves a guide or course to Grav.
   </div>
+  <!-- while in beta: an easy way to say what was unclear (the contact page needs no account) -->
+  <p class="text-[16px] text-stone-600 dark:text-stone-300 text-center mt-2 mb-4 max-w-[60ch] mx-auto">
+    Site Creator is in beta – <a href="https://hibbittsdesign.org/contact.html" class="underline underline-offset-2">tell me what could be clearer</a>.
+  </p>
   <div class="text-[15px] text-stone-500 dark:text-stone-400 text-center mt-4 max-w-[60ch] mx-auto">
     Built by Paul Hibbitts and Claude Code ·
     Works with <a href="https://docsify-this.net/" class="underline underline-offset-2">Docsify-This</a> and the Docsify
@@ -748,6 +761,28 @@ function readHomeCard() {
 }
 
 // The form's answers, tidied up
+// Each week's topic from the Topics box, one a line: topics[0] is week 1's. A line can start with its week's number,
+// as in "3. Putting Ideas into Practice" or "Week 3: Review", which puts it in that week; a line without one is the next week's.
+// A blank line leaves a week without a topic. (A number counts only with punctuation after it, so "3D Printing" stays.)
+function readTopics(text) {
+  var topics = [];
+  var week = 0;   // the position of the next week, counting from 0
+  text.split('\n').forEach(function (line) {
+    line = line.trim();
+    var numbered = line.match(/^(?:(?:week|module|unit)\s+(\d+)\s*[.:)\u2013-]?|(\d+)\s*[.:)\u2013-])\s*(.*)$/i);
+    if (numbered) {
+      var number = parseInt(numbered[1] || numbered[2], 10);
+      if (number >= 1 && number <= 52) {
+        week = number - 1;
+        line = numbered[3];
+      }
+    }
+    topics[week] = line;
+    week++;
+  });
+  return topics;
+}
+
 function readForm() {
   var kind = document.querySelector('input[name="kind"]:checked').value;
   var startValue = document.getElementById('start').value;
@@ -773,6 +808,7 @@ function readForm() {
     objectives: document.getElementById('objectives').checked,
     count: count,
     unit: document.getElementById('unit').value,   // 'Week', 'Module' or 'Unit'
+    topics: readTopics(document.getElementById('topics').value),
     start: startValue ? new Date(startValue + 'T00:00:00Z') : null,
     sections: Object.keys(sectionHints),
     pages: checkedValues('pages'),
@@ -908,16 +944,26 @@ function bannerColour(course) {
   return course.colours ? course.colours.theme : '#0374b5';
 }
 
-// Each week's or module's name and file
+// Each week's or module's name and file. The name has its topic, if there is one, such as "Week 2: Key Concepts
+// (Jan 11 – 17)"; the sidebar's shorter name leaves the topic out, as topics are often long for the narrow sidebar.
+// A week's own page is headed by just its topic, as in the Open Course Starter Kit: the sidebar shows its week and dates.
 function makeModules(course) {
   var modules = [];
   for (var n = 1; n <= course.count; n++) {
     var name = course.unit + ' ' + n;
+    var sidebarName = name;
+    var topic = course.topics[n - 1];   // empty or missing when no topic was given
+    if (topic) {
+      name += ': ' + topic;
+    }
     if (course.start) {
       name += ' (' + dateRange(course.start, n) + ')';
+      sidebarName += ' (' + dateRange(course.start, n) + ')';
     }
     modules.push({
       name: name,
+      sidebarName: sidebarName,
+      topic: topic || '',
       file: 'module-' + (n < 10 ? '0' + n : n) + '.md'
     });
   }
@@ -951,7 +997,7 @@ function makeCoursePages(course) {
   var sidebar = '';
   if (has('welcome')) sidebar += '- [Course Welcome](course-welcome)\n';
   modules.forEach(function (module) {
-    sidebar += '- [' + module.name + '](' + module.file.replace('.md', '') + ')\n';
+    sidebar += '- [' + module.sidebarName + '](' + module.file.replace('.md', '') + ')\n';
   });
   if (course.lms.length) {
     sidebar += '- **LMS Links**\n';
@@ -1003,7 +1049,8 @@ function makeCoursePages(course) {
   }
 
   modules.forEach(function (module, index) {
-    var text = '![Image Description](' + moduleImage(module) + ' \':class=banner-image\')\n\n# ' + module.name + '\n';
+    var heading = module.topic || module.name;   // just the topic, when there is one (the sidebar shows the week)
+    var text = '![Image Description](' + moduleImage(module) + ' \':class=banner-image\')\n\n# ' + heading + '\n';
     course.sections.forEach(function (section) {
       text += '\n## ' + section + '\n' + sectionHints[section].replace('this week', 'this ' + course.unit.toLowerCase()) + '\n';
       // an example assignment with a due-date badge, as in the Open Course Starter Kit
@@ -1015,18 +1062,21 @@ function makeCoursePages(course) {
   });
 
   if (has('schedule')) {
-    // the whole term in a table: a row for each week, linked to its page, with its dates (when there's a first day),
-    // its topics and what's due, with a due-date badge as in the Open Course Starter Kit
+    // the whole term in a table: a row for each week, linked to its page, with its topic (or a place to add one), its
+    // dates (when there's a first day) and what's due, with a due-date badge as in the Open Course Starter Kit.
+    // Topic comes right after the linked week: the kits give the column after a link-only cell extra room, which
+    // suits topics, as they're often long, while dates take just the room they need
     var dates = !!course.start;
     // first a note that it may change, and a changelog (folded away) for anything that moves, as real course sites have
     var schedule = '# Schedule\n\n' +
       '> [!NOTE]\n> This schedule may change as the term goes on – check back regularly, and see the Changelog for anything that moved.\n\n' +
       '<details>\n<summary>Changelog</summary>\n\n| Date | What changed |\n| :--- | :--- |\n' +
       '| Add the date | Add what moved – newest first |\n\n</details>\n\n' +
-      '| ' + course.unit + (dates ? ' | Dates' : '') + ' | Topics | Due |\n' +
-      '| :--- ' + (dates ? '| :--- ' : '') + '| :--- | :--- |\n';
+      '| ' + course.unit + ' | Topic' + (dates ? ' | Dates' : '') + ' | Due |\n' +
+      '| :--- | :--- ' + (dates ? '| :--- ' : '') + '| :--- |\n';
     modules.forEach(function (module, index) {
       var number = index + 1;
+      var topicCell = course.topics[index] || 'Add a topic';
       var datesCell = '';
       var dueBadge = '';
       if (dates) {
@@ -1035,14 +1085,20 @@ function makeCoursePages(course) {
         dueBadge = ' <span class=\'badge\'>' + dueDate(course.start, number).replace('Due ', '') + '</span>';
       }
       schedule += '| [' + course.unit + ' ' + number + '](' + module.file.replace('.md', '') + ')' +
+        ' | ' + topicCell +
         datesCell +
-        ' | Add topics | Add what\'s due' +
+        ' | Add what\'s due' +
         dueBadge + ' |\n';
     });
     pages['schedule.md'] = schedule;
   }
   if (has('topics')) {
-    pages['topics.md'] = '# Topics\n\nA|B|C|D|E|F|G|H|I|J|K|L|M|N|O|P|Q|R|S|T|U|V|W|X|Y|Z\n\nAdd each topic, with a link to its week.\n';
+    // an A–Z index of the concepts the course covers (finer than each week's topic), each linked to its week;
+    // the example links to week 3, or the last week in a shorter course
+    var exampleWeek = modules[Math.min(2, modules.length - 1)].file.replace('.md', '');
+    pages['topics.md'] = '# Topics\n\nA|B|C|D|E|F|G|H|I|J|K|L|M|N|O|P|Q|R|S|T|U|V|W|X|Y|Z\n\n' +
+      'Add each concept the course covers, A to Z, with a link to the ' + course.unit.toLowerCase() +
+      ' it\'s in – such as [Journey Maps](' + exampleWeek + ').\n';
   }
   if (has('resources')) {
     pages['resources.md'] = '# Resources\n\n' +
@@ -2151,10 +2207,10 @@ function editSection(course, folder) {
   text += 'New to Markdown? [Learn it in 60 seconds](https://commonmark.org/help/), and keep the ' +
     '[Markdown Guide cheat sheet](https://www.markdownguide.org/cheat-sheet/) handy.\n\n';
   text += addingLaterNote(course) + '\n';
-  // weeks are often named by topic, such as "Week 1: Introduction (Jan 4 – 10)"
-  if (course.kind === 'course') {
-    var example = makeModules(course)[0].name.replace(course.unit + ' 1', course.unit + ' 1: Introduction');
-    text += 'To show a ' + course.unit.toLowerCase() + '\'s topic, add it to the heading in its file and to its line in `_sidebar.md`, such as `' + example + '`.\n\n';
+  // when no topics were given: where a week's topic goes, the same places Site Creator puts it
+  if (course.kind === 'course' && !course.topics.some(Boolean)) {
+    text += 'To show a ' + course.unit.toLowerCase() + '\'s topic, make it the heading in its file, such as `# Introduction`' +
+      (course.pages.indexOf('schedule') !== -1 ? ', and add it to its row in `schedule.md`' : '') + '.\n\n';
   }
   // while the sidebar's LMS links still point to the example course
   if (course.kind === 'course' && course.lms.some(function (link) { return /example\.edu/.test(link[2]); })) {
@@ -2566,7 +2622,8 @@ function savedFields() {
     });
 }
 
-function saveForm() {
+// The form's answers, as saving name => value (true or false for a checkbox or radio button)
+function readValues() {
   var values = {};
   savedFields().forEach(function (item) {
     var field = item.field;
@@ -2576,17 +2633,26 @@ function saveForm() {
       values[item.key] = field.value;
     }
   });
+  return values;
+}
+
+function saveForm() {
   try {
-    localStorage.setItem(savedFormKey, JSON.stringify(values));
+    localStorage.setItem(savedFormKey, JSON.stringify(readValues()));
   } catch (error) { /* saving isn't allowed here */ }
 }
 
-function restoreForm() {
-  var values = null;
+// The answers kept in this browser, or null
+function savedValues() {
   try {
-    values = JSON.parse(localStorage.getItem(savedFormKey));
-  } catch (error) { /* nothing saved, or saving isn't allowed */ }
-  if (!values) return;
+    return JSON.parse(localStorage.getItem(savedFormKey));
+  } catch (error) {
+    return null;   // nothing saved, or saving isn't allowed
+  }
+}
+
+// Fills the form in with a set of answers (from this browser or from a link)
+function applyValues(values) {
   savedFields().forEach(function (item) {
     var field = item.field;
     if (!(item.key in values)) return;
@@ -2622,6 +2688,78 @@ document.getElementById('start-over').addEventListener('click', function () {
     localStorage.setItem(savedFormKey, JSON.stringify(kept));
   } catch (error) { /* saving isn't allowed here */ }
   window.location.reload();
+});
+
+// A link to the answers, in the style of a Docsify-This link (?title=…&count=12): it lists only the answers that
+// differ from the page's own, so it stays short and readable. Opening it fills in the form – a starting point to
+// share, such as in a workshop or with a colleague. A favicon (an image) is left out, as it's too long for a link,
+// and so is the repo's address: it's the sharer's own repo, and each person downloads into theirs.
+var defaultValues = null;   // the page's own answers, read before anything is filled in
+
+function answersLink() {
+  var values = readValues();
+  var parts = [];
+  Object.keys(values).forEach(function (key) {
+    if (key === 'favicon-data' || key === 'repo') return;
+    if (values[key] === defaultValues[key]) return;
+    var value = values[key];
+    if (typeof value === 'boolean') {
+      value = value ? '1' : '0';
+    }
+    // names such as "pages:schedule" keep their ":" so the link stays readable
+    parts.push(encodeURIComponent(key).replace(/%3A/g, ':') + '=' + encodeURIComponent(value));
+  });
+  return location.origin + location.pathname + '?' + parts.join('&');
+}
+
+// The answers in this page's link, starting from the page's own, or null when the link has none
+function valuesFromLink() {
+  var params = new URLSearchParams(location.search);
+  var values = JSON.parse(JSON.stringify(defaultValues));   // a copy
+  var found = false;
+  params.forEach(function (value, key) {
+    if (!(key in defaultValues)) return;   // something this page doesn't ask (or no longer asks)
+    found = true;
+    if (typeof defaultValues[key] === 'boolean') {
+      values[key] = value === '1';
+    } else {
+      values[key] = value;
+    }
+  });
+  return found ? values : null;
+}
+
+// On opening: the answers from a link (after asking, if this browser already has its own), otherwise the kept ones
+function loadAnswers() {
+  defaultValues = readValues();
+  var fromLink = valuesFromLink();
+  var saved = savedValues();
+  var hasOwnAnswers = saved && JSON.stringify(saved) !== JSON.stringify(defaultValues);
+  if (fromLink && (!hasOwnAnswers || window.confirm('Use the site setup from this link? It replaces the one kept in this browser.'))) {
+    applyValues(fromLink);
+    saveForm();
+  } else if (saved) {
+    applyValues(saved);
+  }
+  // the link's answers are now kept in this browser, so the address goes back to the plain page
+  if (fromLink) {
+    history.replaceState(null, '', location.pathname + location.hash);
+  }
+}
+
+document.getElementById('copy-answers').addEventListener('click', function () {
+  var link = answersLink();
+  var status = document.getElementById('copy-answers-status');
+  if (!navigator.clipboard) {
+    window.prompt('Copy this link to your site setup:', link);   // a browser that doesn't allow copying
+    return;
+  }
+  navigator.clipboard.writeText(link).then(function () {
+    status.textContent = 'Link copied – opening it fills in this site setup' +
+      (readValues()['favicon-data'] ? ' (all but the favicon).' : '.');
+  }, function () {
+    window.prompt('Copy this link to your site setup:', link);
+  });
 });
 
 // ---- the favicon ----
@@ -2839,7 +2977,7 @@ document.getElementById('download-card').addEventListener('change', function () 
   showDownloadDetails();
 });
 
-restoreForm();
+loadAnswers();
 showExampleLinks();
 showFavicon();
 // earlier previews left a Keep My Place entry for each rebuilt page's address (a long random code) – removed here
