@@ -37,7 +37,8 @@
   darkMode: 'media',
   theme: { extend: {
     fontFamily: {
-      sans: ['"Public Sans"', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
+      // the device's own font, as on Docsify-This (the other tools use Public Sans)
+      sans: ['system-ui', '-apple-system', '"Segoe UI"', 'Roboto', '"Helvetica Neue"', 'Arial', 'sans-serif'],
       mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
     },
     colors: {
@@ -56,6 +57,10 @@
   body.docsify-this-look { background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%) fixed; }
   @media (prefers-color-scheme: dark) { body.docsify-this-look { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) fixed; } }
   .title-docsify { color: #16a34a; }
+  /* "Site Creator" in the soft grey of Docsify-This's "Instantly Turn Markdown Files…" line (its #202124 or #e2e8f0
+     at 80% opacity, as solid colours here) */
+  .title-name { color: #4b4c4f; }
+  @media (prefers-color-scheme: dark) { .title-name { color: #b8bfca; } }
   /* tools.css's grey for "by HibbittsDesign.org", a little darker on this page's light background (dark mode keeps tools.css's) */
   @media (prefers-color-scheme: light) { body.docsify-this-look .family-by { color: #5b6472; } }
   .version-tag { font-size: 13px; font-weight: 500; color: #16a34a; margin-left: 4px; vertical-align: middle; white-space: nowrap; }   /* as Docsify-This's version, kept on one line */
@@ -250,8 +255,9 @@
   @media (min-width: 768px) { .header-scrolled .header-description { display: none; } }
   .checks-stacked { flex-direction: column; gap: 0.4rem; }   /* one choice per line */
   .checks label { display: inline-flex; align-items: center; gap: 7px; font-size: 16px; cursor: pointer; }
-  /* the preview panel, as in the converters */
-  .pv-panel { border: 1px solid #cbd5e1; border-radius: 12px; overflow: hidden; background: #fff; }
+  /* the preview panel: 16px corners and a soft shadow, like Docsify-This's Web Page Builder panel (the form cards match) */
+  .pv-panel { border: 1px solid #cbd5e1; border-radius: 16px; overflow: hidden; background: #fff;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04), 0 4px 16px rgba(0,0,0,0.03); }
   @media (prefers-color-scheme: dark) { .pv-panel { border-color: #334155; background: #1e293b; } }
   .pv-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 0.7rem; flex-wrap: wrap; padding: 0.75rem 1rem; }
   .pv-panel-head .pv-label { font-size: 15px; font-weight: 600; }
@@ -282,7 +288,7 @@
       <div class="flex items-start gap-3.5">
         <img src="assets/docsify-logo.svg" alt="" width="57" height="44" class="shrink-0 mt-0.5" style="height:44px; width:auto;">
         <div>
-          <h1 class="text-2xl font-bold tracking-tight"><span class="title-docsify">Docsify</span> Site Creator <span class="version-tag">v0.9.0 Beta</span></h1>
+          <h1 class="text-2xl font-bold tracking-tight"><span class="title-docsify">Docsify</span> <span class="title-name">Site Creator</span> <span class="version-tag">v0.9.0 Beta</span></h1>
           <div class="header-description text-[16px] text-stone-500 dark:text-stone-400 mt-0.5">Answer a few questions and get a guide, textbook or course as portable Markdown files for GitHub or Codeberg – ready to publish for free.</div>
         </div>
       </div>
@@ -377,7 +383,7 @@
   </div>
 
   <div class="jumpstart-form">
-  <div class="max-w-[68ch] mx-auto bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-xl p-6 mb-4 shadow-[0_4px_16px_-4px_rgba(0,0,0,0.08)]">
+  <div class="max-w-[68ch] mx-auto bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-2xl p-6 mb-4 shadow-[0_2px_8px_rgba(0,0,0,0.04),0_4px_16px_rgba(0,0,0,0.03)]">
     <h2 class="text-[19px] font-semibold mb-1">Your guide or course</h2>
     <p class="text-[15px] text-stone-500 dark:text-stone-400 mb-5">Everything but the title is optional. The preview shows it as a site, and changes as you go.
       <span class="block text-[15px] mt-1">Kept in this browser as you go · <button type="button" id="start-over" class="underline underline-offset-2 hover:text-stone-700 dark:hover:text-stone-200">Start over</button></span></p>
@@ -571,7 +577,7 @@ Putting It into Practice
   </div>
 
   <!-- the download -->
-  <div class="max-w-[68ch] mx-auto bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-xl p-6 mb-4 shadow-[0_4px_16px_-4px_rgba(0,0,0,0.08)]" id="download-card">
+  <div class="max-w-[68ch] mx-auto bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-2xl p-6 mb-4 shadow-[0_2px_8px_rgba(0,0,0,0.04),0_4px_16px_rgba(0,0,0,0.03)]" id="download-card">
     <h2 class="text-[19px] font-semibold mb-1">Looks right? Download it</h2>
     <p class="text-[15px] text-stone-500 dark:text-stone-400 mb-4">Choose where it's going. Either way, every page is a Markdown file you can edit with any text editor.</p>
     <!-- the same cards as "What you're making": each is a radio button underneath, hidden visually -->

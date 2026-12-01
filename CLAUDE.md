@@ -83,6 +83,7 @@ card's theme from their own `isDarkMode()`.
   converters and the Bridge: the same family bar at the top of the header, type and card styles. Docsify things are
   green, Grav things purple, the Bridge blue. Many people arrive from docsify-this.net, so unlike the other tools it
   also looks like Docsify-This's sibling: the Docsify logo, "Docsify" and the version in Docsify-This's green
-  (#16a34a), its soft background, and a Download button in its style (#15803d, for contrast).
+  (#16a34a), its soft background, the device's own font (system-ui, where the other tools use Public Sans), panels
+  with 16px corners and a soft shadow, and a Download button in its style (#15803d, for contrast).
 - List Docsify before Grav, and free projects before Grav Premium Helios.
 - Keep extra files in this folder, not in the Starter Kits.
