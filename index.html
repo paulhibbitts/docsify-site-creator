@@ -313,7 +313,7 @@
       <ul class="text-[16px] text-stone-500 dark:text-stone-400 leading-relaxed list-disc pl-5 mt-2 space-y-1">
         <li><strong>Docsify</strong> turns plain Markdown files into a website, right in the browser – it works straight from your files.</li>
         <li><strong>Markdown</strong> is plain text with a few marks for headings, lists and links, so your pages stay easy to edit and move. New to it? <a href="https://commonmark.org/help/" class="tlink underline underline-offset-2">Learn Markdown in 60 seconds</a>.</li>
-        <li><strong>Docsify-This</strong> shows those files as a site straight from a public GitHub or Codeberg repo – the quickest way to publish.</li>
+        <li><strong>Docsify-This</strong> shows those files as a site straight from a public GitHub or Codeberg repository – the quickest way to publish.</li>
         <li><strong>The Docsify Starter Kits</strong> give you your own site on GitHub or Codeberg Pages, with its own web address and look.</li>
       </ul>
       <p class="text-[16px] text-stone-500 dark:text-stone-400 leading-relaxed mt-2">Your guide or course stays yours either way: plain files you can edit anywhere, and move to Grav later with the <a href="https://grav-docsify-bridge.hibbittsdesign.org/" class="tlink underline underline-offset-2">Grav Docsify Bridge</a>.</p>
@@ -338,10 +338,10 @@
           <div class="look-group">
           <!-- one click recolours the whole course or guide (the same as the colour pickers in More options) -->
           <div class="swatches" role="group" aria-labelledby="swatches-label">
-            <span class="swatches-label" id="swatches-label">Try a colour</span>
+            <span class="swatches-label" id="swatches-label">Try a color</span>
             <span id="swatch-buttons" class="flex gap-1.5"></span>
             <!-- any colour: type a hex code, or click for the Coloris picker (as in Docsify-This) -->
-            <input type="text" id="swatch-custom" class="field-input colour-field custom-colour" aria-label="Your own colour, as a hex code such as #8B1E5C" placeholder="#hex" value="" maxlength="7" data-coloris>
+            <input type="text" id="swatch-custom" class="field-input colour-field custom-colour" aria-label="Your own color, as a hex code such as #8B1E5C" placeholder="#hex" value="" maxlength="7" data-coloris>
           </div>
           <!-- light or dark for the site: Auto follows each reader's device (and the preview follows this device) -->
           <div class="mode-switch" role="group" aria-label="Light or dark for your site">
@@ -560,7 +560,7 @@ Putting It into Practice
         <legend>Custom CSS <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">(optional)</span></legend>
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="custom-css">Your own styles for the whole course</label>
         <textarea id="custom-css" aria-describedby="css-help" rows="5" spellcheck="false" class="field-input font-mono !text-[15px]" placeholder=":root { --font-family: Charter, Cambria, serif; }"></textarea>
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="css-help">Saved as <code>custom.css</code> – for Docsify-This, its link gets <code>loadCSS=custom.css</code>. For link and theme colours, use "Try a colour" above the preview.</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="css-help">Saved as <code>custom.css</code> – for Docsify-This, its link gets <code>loadCSS=custom.css</code>. For link and theme colors, use "Try a color" above the preview.</span>
         <button type="button" class="use-example" data-example-for="custom-css" data-watches="custom-css">Use the example</button>
       </fieldset>
 
@@ -593,7 +593,7 @@ Putting It into Practice
         <input type="radio" name="destination" value="docsify-this" class="sr-only" aria-describedby="docsify-this-card-text" checked>
         <span class="kind-card-check" aria-hidden="true">✓</span>
         <span class="kind-card-title">Docsify-This</span>
-        <span class="kind-card-text" id="docsify-this-card-text">Just your Markdown files in a GitHub or Codeberg repo – the simplest to look after</span>
+        <span class="kind-card-text" id="docsify-this-card-text">Just your Markdown files in a GitHub or Codeberg repository – the simplest to look after</span>
       </label>
       <label class="kind-card">
         <input type="radio" name="destination" value="kit" class="sr-only" aria-describedby="kit-card-text">
@@ -603,9 +603,9 @@ Putting It into Practice
       </label>
     </div>
     <div id="repo-field" class="mb-4">
-      <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="repo">Your repo's address <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
+      <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="repo">Your repository's address <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
       <input type="url" id="repo" aria-describedby="repo-help" class="field-input" placeholder="https://github.com/your-name/your-course">
-      <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="repo-help">The GitHub or Codeberg repo the files will go in, so the Docsify-This link in the README is ready to use. You can also fill it in later.</span>
+      <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="repo-help">The GitHub or Codeberg repository the files will go in, so the Docsify-This link in the README is ready to use. You can also fill it in later.</span>
     </div>
     <details class="mb-5">
       <summary class="text-[16px] text-stone-500 dark:text-stone-400 cursor-pointer select-none">What's in the zip</summary>
@@ -1323,7 +1323,7 @@ function makeFileList(course, pages) {
   });
   if (course.destination === 'kit') {
     if (course.customCSS || course.colours) {
-      var added = course.customCSS ? 'CSS' : 'colours';
+      var added = course.customCSS ? 'CSS' : 'colors';
       lines.push('  assets/css/custom.css <span class="dim">the kit’s, with your ' + added + ' added</span>');
     }
     if (course.favicon) {
@@ -1950,9 +1950,9 @@ function publishSteps(course) {
   // without a repo address, the README's link is in GitHub's form; the note under it says how to change it for Codeberg
   var fixLinkFirst = '';
   if (!repo && onGitHub) {
-    fixLinkFirst = 'Without a repo address above, first replace YOUR-NAME and YOUR-REPO in the link. ';
+    fixLinkFirst = 'Without a repository address above, first replace YOUR-NAME and YOUR-REPO in the link. ';
   } else if (!repo) {
-    fixLinkFirst = 'Without a repo address above, first change the link as the note under it explains. ';
+    fixLinkFirst = 'Without a repository address above, first change the link as the note under it explains. ';
   }
   return { account: signUp, publish: [
     newRepoStep,
@@ -2010,15 +2010,15 @@ function showDownloadDetails() {
   document.getElementById('repo').placeholder = exampleRepo;
   var repoHelp;
   if (course.destination === 'kit') {
-    repoHelp = 'The repo the files will go in, so the steps below can link straight to its upload page and ' + (onGitHub ? 'Pages settings' : 'site') + '. You can also fill it in later.';
+    repoHelp = 'The repository the files will go in, so the steps below can link straight to its upload page and ' + (onGitHub ? 'Pages settings' : 'site') + '. You can also fill it in later.';
   } else {
-    repoHelp = 'The repo the files will go in, so the Docsify-This link in the README is ready to use and the steps below link straight to its upload page. You can also fill it in later.';
+    repoHelp = 'The repository the files will go in, so the Docsify-This link in the README is ready to use and the steps below link straight to its upload page. You can also fill it in later.';
   }
   document.getElementById('repo-help').textContent = repoHelp;
   // an address that isn't a GitHub or Codeberg repo's (a typo, another site) is left out, so say so
   var typed = document.getElementById('repo').value.trim();
   if (typed && !repoParts(typed)) {
-    document.getElementById('repo-help').textContent = 'That doesn\'t look like a GitHub or Codeberg repo address, such as ' +
+    document.getElementById('repo-help').textContent = 'That doesn\'t look like a GitHub or Codeberg repository address, such as ' +
       exampleRepo + ' – the steps and README will use YOUR-NAME and YOUR-REPO instead.';
   }
 }
@@ -2147,7 +2147,7 @@ function homeFileAddress(address, site) {
 // wording), to add back to the end of the link it makes ('' when there are none)
 function builderMissingNote(course) {
   var missing = [];
-  if (course.colours) missing.push(['theme colour', '&theme-color=' + course.colours.theme.slice(1)]);
+  if (course.colours) missing.push(['theme color', '&theme-color=' + course.colours.theme.slice(1)]);
   if (course.keepMyPlace && course.keepMyPlaceLabel) {
     missing.push(['Continue reading wording', '&keepMyPlace.label=' + encodeURIComponent(course.keepMyPlaceLabel)]);
   }
@@ -2179,7 +2179,7 @@ function makeReadme(course, pages) {
   // its settings, one per line, and a link to change them in the Web Page Builder
   readme += '\n## Change its settings\n\n' +
     'The settings in its Docsify-This link:\n\n```\n' + link.split('?')[1].split('&').join('\n') + '\n```\n\n' +
-    'To change them, such as its fonts or colours, [open it in the Docsify-This Web Page Builder](' +
+    'To change them, such as its fonts or colors, [open it in the Docsify-This Web Page Builder](' +
     webPageBuilderLink(course, pages, homeFileAddress(document.getElementById('repo').value.trim(), 'github')) +
     ') with these settings filled in, then choose **Publish as a Web Page** for its new link.' +
     // settings the Web Page Builder doesn't have, such as the theme colour
@@ -2538,7 +2538,7 @@ function showSwatchState() {
   }
   var colourNote = '';
   if (ownColours && course.scheme !== 'dark' && contrastRatio(link, '#ffffff') < 4.5) {
-    colourNote = 'This link colour may be hard to read – a darker one would help.';
+    colourNote = 'This link color may be hard to read – a darker one would help.';
   }
   document.getElementById('colour-note').textContent = colourNote;
 }
