@@ -4,6 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="Answer a few questions and get a guide, textbook or course as portable Markdown files for GitHub or Codeberg – ready to publish for free.">
+<!-- the preview shown when a link to the Site Creator is shared (Mastodon, LinkedIn, Bluesky and others) -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://docsify-site-creator.hibbittsdesign.org/">
+<meta property="og:title" content="Docsify Site Creator">
+<meta property="og:description" content="Answer a few questions and get a guide, textbook or course as portable Markdown files for GitHub or Codeberg – ready to publish for free.">
+<meta property="og:image" content="https://docsify-site-creator.hibbittsdesign.org/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Docsify Site Creator – a guide called Open Education Essentials in its live preview, with a cover and a Start Reading button">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Docsify Site Creator">
+<meta name="twitter:description" content="Answer a few questions and get a guide, textbook or course as portable Markdown files for GitHub or Codeberg – ready to publish for free.">
+<meta name="twitter:image" content="https://docsify-site-creator.hibbittsdesign.org/assets/og-image.png">
 <title>Docsify Site Creator – for Docsify-This and the Docsify Starter Kits</title>
 <!-- the Docsify and Grav Site Tools mark, the same on every tool (each page keeps its own icon by its title) -->
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><style>path{stroke:%232c2a27}@media (prefers-color-scheme:dark){path{stroke:%23e8e6e3}}</style><path d='M3 21h4l13 -13a1.5 1.5 0 0 0 -4 -4l-13 13v4'/><path d='M14.5 5.5l4 4'/><path d='M12 8l-5 -5l-4 4l5 5'/><path d='M7 8l-1.5 1.5'/><path d='M16 12l5 5l-4 4l-5 -5'/><path d='M16 17l-1.5 1.5'/></svg>">
@@ -27,7 +40,7 @@
       mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
     },
     colors: {
-      stone: { 50:'#f8fafc', 100:'#f8fafc', 200:'#e2e8f0', 300:'#cbd5e1', 400:'#94a3b8', 500:'#64748b', 600:'#475569', 700:'#334155', 800:'#1e293b', 900:'#0f172a', 950:'#020617' },
+      stone: { 50:'#f8fafc', 100:'#f8fafc', 200:'#e2e8f0', 300:'#cbd5e1', 400:'#94a3b8', 500:'#526075', 600:'#475569', 700:'#334155', 800:'#1e293b', 900:'#0f172a', 950:'#020617' },
       sky:   { 50:'#f0fdf4', 100:'#dcfce7', 200:'#bbf7d0', 300:'#86efac', 400:'#4ade80', 500:'#22c55e', 600:'#15803d', 700:'#15803d', 800:'#166534', 900:'#14532d', 950:'#052e16' },
     },
   } },
@@ -42,6 +55,8 @@
   body.docsify-this-look { background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%) fixed; }
   @media (prefers-color-scheme: dark) { body.docsify-this-look { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) fixed; } }
   .title-docsify { color: #16a34a; }
+  /* tools.css's grey for "by HibbittsDesign.org", a little darker on this page's light background (dark mode keeps tools.css's) */
+  @media (prefers-color-scheme: light) { body.docsify-this-look .family-by { color: #5b6472; } }
   .version-tag { font-size: 13px; font-weight: 500; color: #16a34a; margin-left: 4px; vertical-align: middle; }   /* as Docsify-This's version */
   #download { background: #15803d; border: none; border-radius: 8px; padding: 14px 22px; font-weight: 600; letter-spacing: -0.01em;
     box-shadow: 0 1px 2px 0 rgba(22, 163, 74, 0.1), 0 4px 6px -1px rgba(22, 163, 74, 0.1);
@@ -109,7 +124,7 @@
     .kind-card:hover { border-color: #16a34a; }
     .kind-card-text { color: #94a3b8; }
     .kind-card-summary { color: #4ade80; }
-    .kind-card:has(input:checked) { border-color: #4ade80; background: #14532d; }
+    .kind-card:has(input:checked) { border-color: #4ade80; background: #052e16; }
   }
   #next-steps a { color: var(--link); text-decoration: underline; text-underline-offset: 2px; }
   /* the steps' links get the same light underline as a.underline in tools.css */
@@ -237,6 +252,7 @@
   .pv-tree { margin: 0; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 0.85rem; line-height: 1.6; white-space: pre; overflow-x: auto; color: #221F19; }
   @media (prefers-color-scheme: dark) { .pv-tree { color: #e2e8f0; } }
   .pv-tree .dim { color: #64748b; }
+  @media (prefers-color-scheme: dark) { .pv-tree .dim { color: #94a3b8; } }
 </style>
 </head>
 <body class="docsify-this-look font-sans bg-stone-100 dark:bg-stone-900 text-stone-900 dark:text-stone-200 min-h-screen flex flex-col items-center">
