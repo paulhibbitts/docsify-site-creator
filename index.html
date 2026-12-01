@@ -2755,8 +2755,13 @@ document.getElementById('copy-answers').addEventListener('click', function () {
     return;
   }
   navigator.clipboard.writeText(link).then(function () {
-    status.textContent = 'Link copied – opening it fills in this site setup' +
+    var message = 'Link copied – opening it fills in this site setup' +
       (readValues()['favicon-data'] ? ' (all but the favicon).' : '.');
+    // cleared first, so a screen reader announces it again on every copy
+    status.textContent = '';
+    setTimeout(function () {
+      status.textContent = message;
+    }, 100);
   }, function () {
     window.prompt('Copy this link to your site setup:', link);
   });
