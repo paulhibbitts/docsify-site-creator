@@ -2190,6 +2190,22 @@ function makeReadme(course, pages) {
 
 // The README's "Edit it" section: where the pages are, how to add one, and the sample photo.
 // $folder: where the pages are – '' for Docsify-This, 'docs/' for a Starter Kit
+// How to switch the Previous/Next bar at the bottom of phone screens: it's on for guides and off for courses, as in the
+// Starter Kits – in a kit, with a class on the <html> tag; on Docsify-This, with sticky-pagination=false in the link
+function stickyPaginationTip(course) {
+  var bar = 'as a bar at the bottom of phone screens';
+  if (course.destination === 'kit') {
+    if (course.kind === 'course') {
+      return 'To show Previous/Next ' + bar + ', add `class="sticky-pagination"` to the `<html lang="en">` tag at the top of `docs/index.html`.';
+    }
+    return 'To show Previous/Next at the end of each page, rather than ' + bar + ', remove `class="sticky-pagination"` from the `<html>` tag at the top of `docs/index.html`.';
+  }
+  if (course.kind === 'course') {
+    return 'To show Previous/Next ' + bar + ', take `&sticky-pagination=false` out of the Docsify-This link.';
+  }
+  return 'To show Previous/Next at the end of each page, rather than ' + bar + ', add `&sticky-pagination=false` to the Docsify-This link.';
+}
+
 function editSection(course, folder) {
   var where = folder ? ' in the `docs` folder' : '';
   var text = '## Edit it\n\n';
@@ -2212,6 +2228,7 @@ function editSection(course, folder) {
     text += 'To show a ' + course.unit.toLowerCase() + '\'s topic, make it the heading in its file, such as `# Introduction`' +
       (course.pages.indexOf('schedule') !== -1 ? ', and add it to its row in `schedule.md`' : '') + '.\n\n';
   }
+  text += stickyPaginationTip(course) + '\n\n';
   // while the sidebar's LMS links still point to the example course
   if (course.kind === 'course' && course.lms.some(function (link) { return /example\.edu/.test(link[2]); })) {
     text += 'The LMS links in `' + folder + '_sidebar.md` still point to example.edu – replace them with your own course\'s, or remove them.\n\n';
