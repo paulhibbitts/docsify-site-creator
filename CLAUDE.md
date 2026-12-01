@@ -80,6 +80,8 @@ card's theme from their own `isDarkMode()`.
 - "Use the example" links fill a field from its placeholder, and only show while the field is empty.
 - Site Creator belongs to the Docsify and Grav Site Tools family (https://tools.hibbittsdesign.org/), with the
   converters and the Bridge: the same family bar at the top of the header, type and card styles. Docsify things are
-  green, Grav things purple, the Bridge blue. Its look stays with the tools, not docsify-this.net.
+  green, Grav things purple, the Bridge blue. Many people arrive from docsify-this.net, so unlike the other tools it
+  also looks like Docsify-This's sibling: the Docsify logo, "Docsify" and the version in Docsify-This's green
+  (#16a34a), its soft background, and a Download button in its style (#15803d, for contrast).
 - List Docsify before Grav, and free projects before Grav Premium Helios.
 - Keep extra files in this folder, not in the Starter Kits.
