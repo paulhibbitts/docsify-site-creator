@@ -65,7 +65,8 @@ Week topics (courses, optional, one a line; `readTopics()` also takes a leading 
   the kits keep table links on one line.
 
 The site setup link (at the end of the download card) lists only the answers that differ from the page's own,
-as readable parameters, and leaves out the favicon (too long) and the repo address (the sharer's own repo).
+as readable parameters after a # (never sent to the web server, so they stay private), and leaves out the favicon
+(too long) and the repo address (the sharer's own repo).
 `loadAnswers()` reads the page's own answers before anything is filled in, so it has to run before the saved or
 linked answers are applied.
 

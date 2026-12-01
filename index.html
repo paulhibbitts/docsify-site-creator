@@ -2690,7 +2690,7 @@ document.getElementById('start-over').addEventListener('click', function () {
   window.location.reload();
 });
 
-// A link to the answers, in the style of a Docsify-This link (?title=…&count=12): it lists only the answers that
+// A link to the answers, in the style of a Docsify-This link (#title=…&count=12): it lists only the answers that
 // differ from the page's own, so it stays short and readable. Opening it fills in the form – a starting point to
 // share, such as in a workshop or with a colleague. A favicon (an image) is left out, as it's too long for a link,
 // and so is the repo's address: it's the sharer's own repo, and each person downloads into theirs.
@@ -2709,12 +2709,15 @@ function answersLink() {
     // names such as "pages:schedule" keep their ":" so the link stays readable
     parts.push(encodeURIComponent(key).replace(/%3A/g, ':') + '=' + encodeURIComponent(value));
   });
-  return location.origin + location.pathname + '?' + parts.join('&');
+  // after a # rather than a ?, so the answers stay in the browser: anything after # is never sent to the web server
+  return location.origin + location.pathname + '#' + parts.join('&');
 }
 
 // The answers in this page's link, starting from the page's own, or null when the link has none
 function valuesFromLink() {
-  var params = new URLSearchParams(location.search);
+  // the answers come after the # (links copied before that used a ?, so those still work)
+  var linkText = location.hash ? location.hash.slice(1) : location.search.slice(1);
+  var params = new URLSearchParams(linkText);
   var values = JSON.parse(JSON.stringify(defaultValues));   // a copy
   var found = false;
   params.forEach(function (value, key) {
@@ -2743,9 +2746,18 @@ function loadAnswers() {
   }
   // the link's answers are now kept in this browser, so the address goes back to the plain page
   if (fromLink) {
-    history.replaceState(null, '', location.pathname + location.hash);
+    history.replaceState(null, '', location.pathname);
   }
 }
+
+// a site setup link opened in a tab that already shows Site Creator only changes the part after the #, which doesn't
+// reload the page – so it reloads here, and loadAnswers fills in the link's answers as usual. Answers always have an
+// "=", unlike the page's own jump links (such as #download-card), which just scroll as usual
+window.addEventListener('hashchange', function () {
+  if (location.hash.indexOf('=') !== -1) {
+    location.reload();
+  }
+});
 
 document.getElementById('copy-answers').addEventListener('click', function () {
   var link = answersLink();
