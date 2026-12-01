@@ -363,10 +363,11 @@
             <p id="markdown-note" class="markdown-note" hidden>Markdown can include HTML, as this page does for its layout or badges.</p>
             <pre id="markdown-text" tabindex="0" aria-label="The open page's Markdown"></pre>
           </div>
-          <!-- shown while the kit loads, so the first moments feel friendly rather than blank -->
+          <!-- shown while the kit loads, so the first moments feel friendly rather than blank. The text is filled in
+               by showLoading() once the saved choice (guide or course) is known, so it never says the wrong one -->
           <div id="site-loading" class="site-loading" role="status" aria-live="polite">
             <span class="site-loading-dot" aria-hidden="true"></span>
-            <span id="site-loading-text">Setting up your guide…</span>
+            <span id="site-loading-text"></span>
           </div>
         </div>
         <p class="pv-panel-foot" id="site-note"></p>
