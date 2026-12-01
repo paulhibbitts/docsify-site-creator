@@ -201,6 +201,19 @@
     .mode-button { color: #cbd5e1; }
     .mode-button[aria-pressed="true"] { background: #4ade80; color: #020617; }
   }
+  /* Desktop | Phone: smaller than the Auto | Light | Dark switch, as it only changes the preview */
+  .width-switch { margin-left: auto; align-self: center; margin-bottom: 6px; }
+  .width-switch .mode-button { font-size: 13px; padding: 0.2rem 0.55rem; }
+  .width-switch[hidden] { display: none; }   /* [hidden] alone loses to .mode-switch's display */
+  /* Phone: the preview at a phone's width, centred, so the site shows its phone layout */
+  .frame-area.is-phone { background: #e2e8f0; }
+  .frame-area.is-phone #site-frame { width: 375px; max-width: 100%; margin: 0 auto; border-left: 1px solid #cbd5e1; border-right: 1px solid #cbd5e1; }
+  @media (prefers-color-scheme: dark) {
+    .frame-area.is-phone { background: #0f172a; }
+    .frame-area.is-phone #site-frame { border-color: #475569; }
+  }
+  /* on a phone the preview is already phone-width, so the switch is left out */
+  @media (max-width: 640px) { .width-switch { display: none; } }
   /* the Markdown view: the open page's Markdown, over the preview */
   .markdown-view { position: absolute; inset: 0; display: flex; flex-direction: column;
     background: #f8fafc; color: #1e293b; }
@@ -337,8 +350,13 @@
           <button type="button" id="view-site" class="view-tab" aria-pressed="true">Preview</button>
           <button type="button" id="view-markdown" class="view-tab" aria-pressed="false">Markdown</button>
           <code id="markdown-file" class="view-tab-file" hidden></code>
+          <!-- the preview's width: a laptop's or a phone's (only the preview changes, not the download) -->
+          <div id="width-switch" class="mode-switch width-switch" role="group" aria-label="Preview width">
+            <button type="button" id="width-desktop" class="mode-button" aria-pressed="true">Desktop</button>
+            <button type="button" id="width-phone" class="mode-button" aria-pressed="false">Phone</button>
+          </div>
         </div>
-        <div class="relative">
+        <div class="relative frame-area" id="frame-area">
           <iframe id="site-frame" title="Preview of the guide as a site" class="block w-full h-[620px] bg-white"></iframe>
           <!-- the open page's Markdown, shown with the Preview | Markdown tabs -->
           <div id="markdown-view" class="markdown-view" hidden>
@@ -933,8 +951,10 @@ function makeCoursePages(course) {
   }
   pages['_sidebar.md'] = sidebar;
 
-  // the home page: the kit's "What's Happening This Week" box, with example reminders (the Course Welcome first, as
-  // it's week 1, then one with a due-date badge), reading and a button to the first week (## headings under the # title, so screen readers hear a tidy outline)
+  // the home page: the kit's "What's Happening This Week" box, with the week as ## and example reminders (the Course
+  // Welcome first, as it's week 1, then one with a due-date badge) and reading under ### headings, then a button to the
+  // first week. The kits' announcement-card style shows these ### headings as bold text, so they read as labels but stay
+  // headings (with an older kit, the box simply keeps the classic announcement look)
   var welcomeReminder = '';
   if (has('welcome')) {
     welcomeReminder = '* Start with the [Course Welcome](course-welcome) page\n';
@@ -951,11 +971,12 @@ function makeCoursePages(course) {
   } else {
     nextWeek += 'Let your students know what to read or prepare for next week.\n';
   }
-  pages['home.md'] = '<blockquote class="announcement">\n\n# What’s Happening This Week\n\n' +
-    '## Important Reminders\n' + welcomeReminder +
+  pages['home.md'] = '<blockquote class="announcement announcement-card">\n\n# What’s Happening This Week\n\n' +
+    '## ' + modules[0].name + '\n\n' +
+    '### Important Reminders\n' + welcomeReminder +
     '* Add a reminder, such as an assignment <span class=\'badge\'>' + dueDate(course.start, 1) + '</span>\n\n' +
-    '## Required Reading\n* List this week\'s required reading\n\n' +
-    '[View ' + course.unit + ' 1 »](' + modules[0].file.replace('.md', '') + ' \':class=button\')\n\n' +
+    '### Required Reading\n* List this week\'s required reading\n\n' +
+    '[View ' + course.unit + ' 1 »](' + modules[0].file.replace('.md', '') + ' \':class=button-rounded\')\n\n' +
     '</blockquote>\n\n# Looking Ahead to Next Week\n' +
     nextWeek;
 
@@ -1495,11 +1516,42 @@ function steadyPlaceInPreview() {
 }
 
 // Runs inside the framed page: Docsify scrolls to a heading or glossary entry with scrollIntoView, which would also
-// scroll Site Creator's own page around the frame, so scrolling stays inside the frame
+// scroll Site Creator's own page around the frame, so scrolling stays inside the frame.
+// Docsify also keeps the sidebar's current link in view with { block: 'nearest' } as the reader scrolls: that only
+// scrolls the sidebar's own box, never the page (otherwise, at phone width, scrolling up would snap back down).
 function scrollInsideFrame() {
-  Element.prototype.scrollIntoView = function () {
-    var top = this.getBoundingClientRect().top + window.pageYOffset;
-    window.scrollTo({ top: top, behavior: 'smooth' });
+  // the nearest box around an element that scrolls on its own (such as the sidebar), or null for the page itself
+  function scrollingBox(element) {
+    var box = element.parentElement;
+    while (box && box !== document.body && box !== document.documentElement) {
+      var overflowY = getComputedStyle(box).overflowY;
+      var canScroll = (overflowY === 'auto' || overflowY === 'scroll') && box.scrollHeight > box.clientHeight;
+      if (canScroll) {
+        return box;
+      }
+      box = box.parentElement;
+    }
+    return null;
+  }
+
+  Element.prototype.scrollIntoView = function (options) {
+    var onlyIfNeeded = options && typeof options === 'object' && options.block === 'nearest';
+    var rect = this.getBoundingClientRect();
+    var box = scrollingBox(this);
+    if (box) {
+      // scroll just that box, as little as needed to show the element
+      var boxRect = box.getBoundingClientRect();
+      if (rect.top < boxRect.top) {
+        box.scrollTop += rect.top - boxRect.top;
+      } else if (rect.bottom > boxRect.bottom) {
+        box.scrollTop += rect.bottom - boxRect.bottom;
+      }
+      return;
+    }
+    if (onlyIfNeeded) {
+      return;   // a "nearest" scroll never moves the page the reader is scrolling
+    }
+    window.scrollTo({ top: rect.top + window.pageYOffset, behavior: 'smooth' });
   };
 }
 
@@ -1609,6 +1661,7 @@ function showMarkdown() {
   var fileName = document.getElementById('markdown-file');
   view.hidden = document.getElementById('view-markdown').getAttribute('aria-pressed') !== 'true';
   fileName.hidden = view.hidden;
+  document.getElementById('width-switch').hidden = !view.hidden;
   if (view.hidden) return;
   var file = openPageFile();
   fileName.textContent = file;
@@ -1622,6 +1675,15 @@ function showMarkdown() {
     document.getElementById('view-site').setAttribute('aria-pressed', id === 'view-site' ? 'true' : 'false');
     document.getElementById('view-markdown').setAttribute('aria-pressed', id === 'view-markdown' ? 'true' : 'false');
     showMarkdown();
+  });
+});
+
+// Desktop | Phone: the preview at full width, or at a phone's width (the site then shows its phone layout)
+['desktop', 'phone'].forEach(function (width) {
+  document.getElementById('width-' + width).addEventListener('click', function () {
+    document.getElementById('width-desktop').setAttribute('aria-pressed', width === 'desktop' ? 'true' : 'false');
+    document.getElementById('width-phone').setAttribute('aria-pressed', width === 'phone' ? 'true' : 'false');
+    document.getElementById('frame-area').classList.toggle('is-phone', width === 'phone');
   });
 });
 

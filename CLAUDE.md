@@ -42,6 +42,7 @@ The kits stay unchanged, so these are kept here. If a kit changes one of them, c
 | `assets/favicon/favicon.png` link | ✓ | ✓ | A favicon chosen in More options replaces that file (the preview swaps the link) |
 | Keep My Place script line and its `<!-- Keep My Place Plugin … -->` comment | ✓ | ✓ | Both taken out when the Continue reading link is switched off |
 | `keepMyPlace: { label: '…', }` setting | ✓ | – | The Continue reading link's own wording replaces the label (the guide kit gets the setting after its `window.$docsify = {` line) |
+| `announcement-card` rules in `assets/css/docsify-v5-core.css` (the course home's This Week box: `###` labels bold at text size) | ✓ | – | Course homes use `class="announcement announcement-card"`; with a kit release that lacks the rules, the box simply keeps the classic announcement look |
 | About 40 files of the kit's own, once its sample pages and images are left out | ✓ (40) | ✓ (35) | Counted in `publishSteps` to tell when a download goes over GitHub's 100-files-per-upload limit; then the steps upload the `images` folder on its own |
 
 The kits' sample images (outside `assets/`) are all left out of the zips, and so are their README screenshots (the
