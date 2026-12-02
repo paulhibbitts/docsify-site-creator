@@ -467,15 +467,14 @@ Activities</textarea>
         </div>
       </fieldset>
 
-      <!-- up front, as the example links (example.edu) need replacing or unticking before the course is shared -->
+      <!-- up front, as the example links (example.edu) need replacing or deleting before the course is shared -->
       <fieldset id="lms-fieldset">
-        <legend>LMS links in the sidebar <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">(optional)</span></legend>
-        <div id="lms-rows" class="flex flex-col gap-2"></div>
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="lms-rows-help">Untick any you don't use, and paste the address of each page from your LMS.</span>
-        <!-- links of your own, one a line (name, then address), added after the ones above with a fitting icon -->
-        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-3 mb-1" for="lms-own">Your own links <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
-        <textarea id="lms-own" aria-describedby="lms-own-help" rows="2" class="field-input" placeholder="Zoom https://zoom.us/j/…&#10;Library https://…"></textarea>
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="lms-own-help">One a line: a name, then its address – each gets an icon to suit its name, as the preview shows.</span>
+        <legend id="lms-legend">LMS links in the sidebar <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">(optional)</span></legend>
+        <!-- one a line (name, then address), each with an icon to suit its name; three examples to replace or delete -->
+        <textarea id="lms-links" aria-labelledby="lms-legend" aria-describedby="lms-links-help" rows="4" class="field-input">Calendar https://lms.example.edu/calendar
+Assignments https://lms.example.edu/assignments
+Syllabus https://lms.example.edu/syllabus</textarea>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="lms-links-help">Replace the examples with your LMS's pages, one a line: a name, then its address. Each gets an icon to suit its name.</span>
       </fieldset>
 
       </div>
@@ -731,48 +730,13 @@ var licenses = {
   'by-nc-sa': 'Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License'
 };
 
-// The LMS links in the sidebar: a name, an icon (as in the Open Course Starter Kit), an example address, and whether
-// it's ticked to start with. People paste in their own addresses, so this works the same for any LMS.
-var lmsLinks = [
-  ['Calendar', 'fa6-solid/calendar', 'https://lms.example.edu/calendar', true],
-  ['Assignments', 'fa6-solid/pencil', 'https://lms.example.edu/assignments', true],
-  ['Quizzes', 'fa6-solid/circle-check', 'https://lms.example.edu/quizzes', false],
-  ['Class Discussions', 'fa6-regular/comments', 'https://lms.example.edu/discussions', false],
-  ['Syllabus', 'fa6-solid/list', 'https://lms.example.edu/syllabus', true],
-  ['Grades', 'fa6-solid/graduation-cap', 'https://lms.example.edu/grades', false]
-];
-
-// The link rows: a checkbox to include each LMS link (its name and icon go together, so the name is fixed), and its
-// address
-var lmsRows = document.getElementById('lms-rows');
-lmsLinks.forEach(function (link, index) {
-  var row = document.createElement('div');
-  row.className = 'flex gap-2 items-center';
-  row.innerHTML = '<label class="flex items-center gap-[7px] text-[15px] cursor-pointer flex-none w-[38%] sm:w-44">' +
-    '<input type="checkbox" class="lms-use"' + (link[3] ? ' checked' : '') + '> ' + link[0] + '</label>' +
-    '<input type="url" class="field-input lms-url" placeholder="Address" aria-describedby="lms-rows-help">';
-  row.querySelector('.lms-use').id = 'lms-use-' + index;
-  var address = row.querySelector('.lms-url');
-  address.id = 'lms-url-' + index;
-  address.setAttribute('aria-label', link[0] + ' address');   // such as "Calendar address"
-  address.value = link[2];
-  lmsRows.appendChild(row);
-});
-
-// The links to show: [name, icon, address] for each one ticked, with an address
+// The LMS links in the sidebar, as [name, icon, address], one a line in the box: the address is the last part (starting
+// with http or www), the name is everything before it (a comma, dash or colon between them is left out), such as
+// "Office Hours – https://…". People paste in their own addresses, so this works the same for any LMS.
 function readLmsLinks() {
   var links = [];
-  lmsLinks.forEach(function (link, index) {
-    var used = document.getElementById('lms-use-' + index).checked;
-    var address = document.getElementById('lms-url-' + index).value.trim();
-    if (used && address) {
-      links.push([link[0], link[1], address]);
-    }
-  });
-  // then your own, one a line: the address is the last part (starting with http or www), the name is everything
-  // before it (a comma, dash or colon between them is left out), such as "Office Hours – https://…"
   var unread = [];   // the lines that couldn't be used, numbered from 1, to say so under the box
-  document.getElementById('lms-own').value.split('\n').forEach(function (line, index) {
+  document.getElementById('lms-links').value.split('\n').forEach(function (line, index) {
     if (!line.trim()) return;
     var found = line.match(/^(.*?)\s*((?:https?:?\/\/|www\.)\S+)\s*$/i);
     var name = found ? found[1].replace(/[\s,:–-]+$/, '').trim() : '';
@@ -780,9 +744,9 @@ function readLmsLinks() {
       unread.push(index + 1);
       return;
     }
-    links.push([name, ownLinkIcon(name), fixAddress(found[2])]);
+    links.push([name, lmsLinkIcon(name), fixAddress(found[2])]);
   });
-  showOwnLinksHelp(unread);
+  showLmsLinksHelp(unread);
   return links;
 }
 
@@ -793,20 +757,27 @@ function fixAddress(address) {
   return address;
 }
 
-// The help under Your own links: how to write them, or which lines still need a name or an address
-function showOwnLinksHelp(unread) {
-  var help = 'One a line: a name, then its address – each gets an icon to suit its name, as the preview shows.';
+// The help under the LMS links: how to write them, or which lines still need a name or an address
+function showLmsLinksHelp(unread) {
+  var help = 'Replace the examples with your LMS\'s pages, one a line: a name, then its address. Each gets an icon to suit its name.';
   if (unread.length === 1) {
     help = 'Line ' + unread[0] + ' needs a name, then an address such as https://…';
   } else if (unread.length > 1) {
     // such as "Lines 2 and 3" or "Lines 2, 4 and 5"
     help = 'Lines ' + unread.slice(0, -1).join(', ') + ' and ' + unread[unread.length - 1] + ' need a name, then an address such as https://…';
   }
-  document.getElementById('lms-own-help').textContent = help;
+  document.getElementById('lms-links-help').textContent = help;
 }
 
-// An icon for a link of your own, from words in its name (a general link icon otherwise)
-var ownLinkIcons = [
+// An icon for each link, from words in its name (a general link icon otherwise) – the usual LMS pages first, with the
+// icons the Open Course Starter Kit uses
+var lmsLinkIcons = [
+  [/calendar/i, 'fa6-solid/calendar'],
+  [/assignment/i, 'fa6-solid/pencil'],
+  [/quiz/i, 'fa6-solid/circle-check'],
+  [/discussion/i, 'fa6-regular/comments'],
+  [/syllabus/i, 'fa6-solid/list'],
+  [/grade/i, 'fa6-solid/graduation-cap'],
   [/zoom|teams|meet|video|webex/i, 'fa6-solid/video'],
   [/office hours|hours|booking|appointment|calendly/i, 'fa6-solid/clock'],
   [/library|reading|book/i, 'fa6-solid/book'],
@@ -814,9 +785,9 @@ var ownLinkIcons = [
   [/chat|discord|slack/i, 'fa6-regular/comments'],
   [/survey|form|feedback/i, 'fa6-solid/clipboard-list']
 ];
-function ownLinkIcon(name) {
-  for (var i = 0; i < ownLinkIcons.length; i++) {
-    if (ownLinkIcons[i][0].test(name)) return ownLinkIcons[i][1];
+function lmsLinkIcon(name) {
+  for (var i = 0; i < lmsLinkIcons.length; i++) {
+    if (lmsLinkIcons[i][0].test(name)) return lmsLinkIcons[i][1];
   }
   return 'fa6-solid/link';
 }
