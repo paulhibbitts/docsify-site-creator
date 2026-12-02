@@ -446,6 +446,18 @@
         <button type="button" class="use-example" data-example-for="topics" data-watches="topics">Use the example</button>
       </fieldset>
 
+      <!-- the course's other pages, up front: with the weeks, they make up the site (its navbar) -->
+      <fieldset id="other-pages-fieldset">
+        <legend>Other pages</legend>
+        <div class="checks checks-stacked" id="pages">
+          <label><input type="checkbox" value="welcome" checked> Course Welcome</label>
+          <label><input type="checkbox" value="schedule" checked> Schedule</label>
+          <label><input type="checkbox" value="topics"> Topics (A–Z)</label>
+          <label><input type="checkbox" value="resources" checked> Resources</label>
+          <label><input type="checkbox" value="contact" checked> Contact</label>
+        </div>
+      </fieldset>
+
       <!-- up front, as the example links (example.edu) need replacing or unticking before the course is shared -->
       <fieldset id="lms-fieldset">
         <legend>LMS links in the sidebar <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">(optional)</span></legend>
@@ -523,17 +535,6 @@ Putting It into Practice
           <label><input type="checkbox" value="about" checked> About</label>
           <label><input type="checkbox" value="accessibility"> Accessibility Statement</label>
           <label><input type="checkbox" value="versions"> Versioning History</label>
-        </div>
-      </fieldset>
-
-      <fieldset id="other-pages-fieldset">
-        <legend>Other pages</legend>
-        <div class="checks checks-stacked" id="pages">
-          <label><input type="checkbox" value="welcome" checked> Course Welcome</label>
-          <label><input type="checkbox" value="schedule" checked> Schedule</label>
-          <label><input type="checkbox" value="topics"> Topics (A–Z)</label>
-          <label><input type="checkbox" value="resources" checked> Resources</label>
-          <label><input type="checkbox" value="contact" checked> Contact</label>
         </div>
       </fieldset>
 
@@ -1940,7 +1941,7 @@ function publishSteps(course) {
     ' <strong>Add file › Upload files</strong> again, drag in the ' + imagesFolder.replace('docs/', '') + ' folder and choose <strong>Commit changes</strong>.';
   // while the LMS links still point to the example course (example.edu), a reminder to change or clear them
   var exampleLms = course.kind === 'course' && course.lms.some(function (link) { return /example\.edu/.test(link[2]); });
-  var lmsStep = 'Replace the example LMS links with your own course\'s (<strong>LMS links in the sidebar</strong>, under Topics), or clear them, before you share the link.';
+  var lmsStep = 'Replace the example LMS links with your own course\'s (<strong>LMS links in the sidebar</strong>, above More options), or clear them, before you share the link.';
   // after publishing, the repository holds the pages, so changes are made there (a new download here wouldn't have them)
   var inDocsFolder = course.destination === 'kit' ? ' in the <code>docs</code> folder' : '';
   var editButton = onGitHub ? 'the pencil (<strong>Edit</strong>)' : '<strong>Edit</strong>';
@@ -2824,8 +2825,25 @@ function applyValues(values) {
   });
 }
 
+// More options stays open or closed as it was left, like the answers. It's kept on its own, as it's how the page
+// looks rather than an answer (so it's never in a site setup link)
+var moreOptionsKey = savedFormKey + '-more-options';
+var moreOptionsBox = document.getElementById('more-options');
+try {
+  if (localStorage.getItem(moreOptionsKey) === 'open') moreOptionsBox.open = true;
+} catch (error) { /* saving isn't allowed here */ }
+moreOptionsBox.addEventListener('toggle', function () {
+  try {
+    localStorage.setItem(moreOptionsKey, moreOptionsBox.open ? 'open' : 'closed');
+  } catch (error) { /* saving isn't allowed here */ }
+});
+
 document.getElementById('start-over').addEventListener('click', function () {
   if (!window.confirm('Start over with the example? Everything you\'ve entered will be cleared.')) return;
+  // a fresh start shows More options closed again
+  try {
+    localStorage.removeItem(moreOptionsKey);
+  } catch (error) { /* saving isn't allowed here */ }
   // everything is cleared except what's being made, so a course starts over as a course
   var kind = document.querySelector('input[name="kind"]:checked').value;
   var kept = {};
@@ -3039,9 +3057,7 @@ function showFieldsFor(kind) {
   var isGuide = kind === 'guide';
   document.getElementById('course-fields').hidden = isGuide;
   // options inside More options for one or the other
-  ['other-pages-fieldset', 'home-card-fieldset'].forEach(function (id) {
-    document.getElementById(id).hidden = isGuide;
-  });
+  document.getElementById('home-card-fieldset').hidden = isGuide;
   ['objectives-fieldset', 'guide-pages-fieldset', 'continue-fieldset'].forEach(function (id) {
     document.getElementById(id).hidden = !isGuide;
   });
@@ -3058,7 +3074,7 @@ function showFieldsFor(kind) {
     continueFieldset.parentNode.insertBefore(editLinkFieldset, continueFieldset);
   }
   // in the same order as the form: what's in it, how it's shared and read, then how it looks
-  var moreOptions = 'other pages, a preview card, licence, Edit this Page link, custom CSS and favicon';
+  var moreOptions = 'a preview card, licence, Edit this Page link, custom CSS and favicon';
   if (isGuide) {
     moreOptions = 'Learning Objectives, other pages, Continue reading link, custom CSS and favicon';
   }
