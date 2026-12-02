@@ -1378,7 +1378,7 @@ function makeFileList(course, pages) {
       lines.push('  assets/favicon/favicon.png <span class="dim">your favicon</span>');
     }
     lines.push('README.md <span class="dim">how to publish yours, then the kit’s README</span>');
-    lines.push('LICENSE <span class="dim">from the kit</span>');
+    lines.push('LICENSE, .gitignore <span class="dim">from the kit</span>');
   } else {
     if (course.customCSS) {
       lines.push('custom.css <span class="dim">your CSS</span>');
@@ -1388,6 +1388,7 @@ function makeFileList(course, pages) {
     }
     lines.push(photoListLine(course));
     lines.push('README.md <span class="dim">with the Docsify-This link for the site' + docsifyThisSettingsNote(course) + '</span>');
+    lines.push('.gitignore <span class="dim">leaves system and editor files out of your repository</span>');
   }
   return lines.join('\n');
 }
@@ -2458,10 +2459,15 @@ function fetchFile(address, asText) {
 }
 
 // Docsify-This: the pages, any custom.css, the banner image and a README
+// The Starter Kits' .gitignore, also in a Docsify-This download: it keeps system and editor files (from macOS, VS Code
+// and Obsidian) out of the repository, for anyone who later edits with GitHub Desktop or a desktop editor
+var gitignoreText = '# OS generated files #\n######################\n.DS_Store\n.DS_Store?\n.vscode\n.vscode?\n.obsidian\n.obsidian?\n';
+
 function buildDocsifyThisZip(zip) {
   Object.keys(pages).forEach(function (name) {
     zip.file(name, pages[name]);
   });
+  zip.file('.gitignore', gitignoreText);
   if (course.customCSS) {
     zip.file('custom.css', course.customCSS + '\n');
   }
