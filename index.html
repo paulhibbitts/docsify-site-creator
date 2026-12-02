@@ -200,7 +200,7 @@
     .steps-arrive { animation: none; }
   }
   @media (prefers-color-scheme: dark) { .site-loading { background: #1e293b; color: #cbd5e1; } }
-  /* the Auto | Light | Dark switch on the preview */
+  /* the Light | Dark | Auto switch on the preview */
   .mode-switch { display: inline-flex; border: 1px solid #cbd5e1; border-radius: 0.5rem; overflow: hidden; }
   .mode-button { font-size: 14px; padding: 0.3rem 0.6rem; background: transparent; color: #475569; cursor: pointer; }
   .mode-button[aria-pressed="true"] { background: #15803d; color: #fff; }
@@ -209,7 +209,7 @@
     .mode-button { color: #cbd5e1; }
     .mode-button[aria-pressed="true"] { background: #4ade80; color: #020617; }
   }
-  /* Desktop | Phone: smaller than the Auto | Light | Dark switch, as it only changes the preview */
+  /* Desktop | Phone: smaller than the Light | Dark | Auto switch, as it only changes the preview */
   .width-switch { margin-left: auto; align-self: center; margin-bottom: 6px; }
   .width-switch .mode-button { font-size: 13px; padding: 0.2rem 0.55rem; }
   .width-switch[hidden] { display: none; }   /* [hidden] alone loses to .mode-switch's display */
@@ -232,7 +232,7 @@
   .view-tab:hover { color: #166534; }
   /* the chosen tab opens into the preview below it */
   .view-tab[aria-pressed="true"] { background: #fff; border-color: #e2e8f0; border-bottom-color: #fff; color: #166534; font-weight: 600; }
-  /* GitHub | Codeberg under "How to publish it": the same switch as Auto | Light | Dark, a little larger */
+  /* GitHub | Codeberg under "How to publish it": the same switch as Light | Dark | Auto, a little larger */
   .publish-switch .mode-button { font-size: 15px; padding: 0.35rem 0.9rem; }
   .view-tab-file { margin-left: auto; align-self: center; font-size: 12px; color: #64748b; }
   /* bigger tabs on touch screens, easier to tap */
@@ -343,11 +343,11 @@
             <!-- any colour: type a hex code, or click for the Coloris picker (as in Docsify-This) -->
             <input type="text" id="swatch-custom" class="field-input colour-field custom-colour" aria-label="Your own color, as a hex code such as #8B1E5C" placeholder="#hex" value="" maxlength="7" data-coloris>
           </div>
-          <!-- light or dark for the site: Auto follows each reader's device (and the preview follows this device) -->
+          <!-- light or dark for the site: Light to start with; Auto follows each reader's device (and the preview follows this device) -->
           <div class="mode-switch" role="group" aria-label="Light or dark for your site">
-            <button type="button" id="scheme-auto" class="mode-button" aria-pressed="true" title="Light or dark, following each reader's device">Auto</button>
-            <button type="button" id="scheme-light" class="mode-button" aria-pressed="false" title="Light only">Light</button>
+            <button type="button" id="scheme-light" class="mode-button" aria-pressed="true" title="Light only">Light</button>
             <button type="button" id="scheme-dark" class="mode-button" aria-pressed="false" title="Dark only">Dark</button>
+            <button type="button" id="scheme-auto" class="mode-button" aria-pressed="false" title="Light or dark, following each reader's device">Auto</button>
           </div>
           </div>
           <button type="button" id="open-full" class="text-[15px] font-medium text-sky-700 dark:text-sky-400 border border-sky-200 dark:border-sky-800 rounded-lg px-3 py-1.5 hover:bg-sky-50 dark:hover:bg-sky-950">Open preview in new tab <span aria-hidden="true">↗</span></button>
@@ -488,7 +488,7 @@ Putting It into Practice
 
       <!-- options most people can skip, folded away -->
       <details id="more-options" class="more-options">
-        <summary>More options <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">licence, Learning Objectives, other pages, custom CSS and favicon</span></span></summary>
+        <summary>More options <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">licence, Edit this Page link, Learning Objectives, other pages, custom CSS and favicon</span></span></summary>
         <div class="mt-4">
       <fieldset id="license-fieldset">
         <legend>Licence</legend>
@@ -502,6 +502,13 @@ Putting It into Practice
             <option value="none">None</option>
           </select>
         </div>
+      </fieldset>
+
+      <!-- an Edit this Page link on each page, to its Markdown file (Docsify-This's edit-link, or the kits' gitLinkRepoURL) -->
+      <fieldset id="edit-link-fieldset">
+        <legend>Edit this Page link</legend>
+        <label class="flex items-center gap-[7px] text-[15px] cursor-pointer mb-2"><input type="checkbox" id="edit-link" aria-describedby="edit-link-help"> On each page, a link to its Markdown file, so readers can suggest changes</label>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="edit-link-help">It goes to your repository, whose address you can enter when you download.</span>
       </fieldset>
 
       <fieldset id="objectives-fieldset">
@@ -554,7 +561,7 @@ Putting It into Practice
       <input type="hidden" id="theme-colour" value="#0374b5">
 
 
-      <input type="hidden" id="colour-scheme" value="auto">   <!-- set by the Auto | Light | Dark switch on the preview -->
+      <input type="hidden" id="colour-scheme" value="light">   <!-- set by the Light | Dark | Auto switch on the preview -->
 
       <fieldset>
         <legend>Custom CSS <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">(optional)</span></legend>
@@ -809,6 +816,7 @@ function readForm() {
     count: count,
     unit: document.getElementById('unit').value,   // 'Week', 'Module' or 'Unit'
     topics: readTopics(document.getElementById('topics').value),
+    editLink: document.getElementById('edit-link').checked,   // an Edit this Page link on each page
     start: startValue ? new Date(startValue + 'T00:00:00Z') : null,
     sections: Object.keys(sectionHints),
     pages: checkedValues('pages'),
@@ -1628,6 +1636,7 @@ function makeFramedPage() {
   // 1. the kit's own files load from jsDelivr
   var html = switchOnDarkMode(kit.page.replace(/(src|href)="assets\//g, '$1="' + kitAddress + 'assets/'));
   html = kitKeepMyPlace(html, course);   // the Continue reading link, off or in its own wording, as in the download
+  html = kitEditLink(html, course);      // the Edit this Page link, as in the download
 
   // 2. first thing in the page: answer the page requests
   var answerer = '<script>(' + answerPageRequests.toString() + ')(' + asScriptValue(pagesForPreview()) + ', ' + asScriptValue(kitAddress) + ');</' + 'script>';
@@ -2069,6 +2078,9 @@ function docsifyThisLink(course, pages, basePath) {
   if (course.keepMyPlace && course.keepMyPlaceLabel) {
     link += '&keepMyPlace.label=' + encodeURIComponent(course.keepMyPlaceLabel);   // the Continue reading link's wording
   }
+  if (course.editLink) {
+    link += '&edit-link=' + homeFileAddress(document.getElementById('repo').value.trim(), 'github');
+  }
   if (course.customCSS) {
     link += '&loadCSS=custom.css';
   }
@@ -2080,6 +2092,15 @@ function docsifyThisLink(course, pages, basePath) {
 
 // The kit's Keep My Place plugin (the Continue reading link): taken out when switched off – its script line and the
 // comment above it, as the kit's comment says – or given its own wording, in the kit's keepMyPlace setting
+// The kits' Edit this Page link: their gitLinkRepoURL setting, filled in with the repository's address when there is one
+// (without one, the README says where to add it)
+function kitEditLink(html, course) {
+  var repo = repoParts(document.getElementById('repo').value.trim());
+  if (!course.editLink || !repo) return html;
+  var address = (repo.site === 'codeberg' ? 'https://codeberg.org/' : 'https://github.com/') + repo.owner + '/' + repo.name;
+  return html.replace("var gitLinkRepoURL = '';", function () { return 'var gitLinkRepoURL = ' + asScriptValue(address) + ';'; });
+}
+
 function kitKeepMyPlace(html, course) {
   if (!course.keepMyPlace) {
     return html.replace(/[ \t]*<!-- Keep My Place Plugin[^\n]*-->[ \t]*\n/, '')
@@ -2124,6 +2145,9 @@ function webPageBuilderLink(course, pages, homeFile) {
     darkModeSetting(course) + '&name=' + encodeURIComponent(course.title);
   if (course.colours) {
     link += '&link-color=' + course.colours.link.slice(1);
+  }
+  if (course.editLink) {
+    link += '&edit-link-checkbox=true';
   }
   if (course.customCSS) {
     link += '&loadCSS=true';
@@ -2177,11 +2201,12 @@ function makeReadme(course, pages) {
       'and https://codeberg.org/YOUR-NAME/YOUR-REPO/src/branch/main/home.md in place of the github.com one).\n';
   }
   // its settings, one per line, and a link to change them in the Web Page Builder
-  readme += '\n## Change its settings\n\n' +
+  readme += '\n## Change its settings in Docsify-This\n\n' +
     'The settings in its Docsify-This link:\n\n```\n' + link.split('?')[1].split('&').join('\n') + '\n```\n\n' +
     'To change them, such as its fonts or colors, [open it in the Docsify-This Web Page Builder](' +
     webPageBuilderLink(course, pages, homeFileAddress(document.getElementById('repo').value.trim(), 'github')) +
-    ') with these settings filled in, then choose **Publish as a Web Page** for its new link.' +
+    ') with these settings filled in, then choose **Publish as a Web Page** for its new link ' +
+    '(see [Loading Web Page Builder Configurations](https://docsify-this.net/#/?id=loading-web-page-builder-configurations) for how this works).' +
     // settings the Web Page Builder doesn't have, such as the theme colour
     builderMissingNote(course) +
     '\n';
@@ -2229,6 +2254,10 @@ function editSection(course, folder) {
       (course.pages.indexOf('schedule') !== -1 ? ', and add it to its row in `schedule.md`' : '') + '.\n\n';
   }
   text += stickyPaginationTip(course) + '\n\n';
+  // a kit's Edit this Page link needs the repository's address, which wasn't entered
+  if (course.editLink && course.destination === 'kit' && !repoParts(document.getElementById('repo').value.trim())) {
+    text += 'To show the Edit this Page link on each page, put this repository\'s address between the quotes in `var gitLinkRepoURL = \'\';` in `docs/index.html`.\n\n';
+  }
   // while the sidebar's LMS links still point to the example course
   if (course.kind === 'course' && course.lms.some(function (link) { return /example\.edu/.test(link[2]); })) {
     text += 'The LMS links in `' + folder + '_sidebar.md` still point to example.edu – replace them with your own course\'s, or remove them.\n\n';
@@ -2363,6 +2392,7 @@ function buildKitZip(zip) {
           });
           html = kitColourScheme(html, course.scheme);   // light, dark, or following each reader's device
           html = kitKeepMyPlace(html, course);           // the Continue reading link, off or in its own wording
+          html = kitEditLink(html, course);              // the Edit this Page link, to the repository
           // the kit's footer is off by default; with a licence line in _footer.md, it's switched on
           if (pages['_footer.md']) {
             html = html.replace('var footer = false;', 'var footer = true;');
@@ -2560,8 +2590,8 @@ function showSwatchState() {
   document.getElementById('colour-note').textContent = colourNote;
 }
 
-// The Auto | Light | Dark switch on the preview: sets the site's light or dark (kept in a hidden field in the form)
-['auto', 'light', 'dark'].forEach(function (scheme) {
+// The Light | Dark | Auto switch on the preview: sets the site's light or dark (kept in a hidden field in the form)
+['light', 'dark', 'auto'].forEach(function (scheme) {
   document.getElementById('scheme-' + scheme).addEventListener('click', function () {
     document.getElementById('colour-scheme').value = scheme;
     update();
@@ -2901,9 +2931,9 @@ function showFieldsFor(kind) {
   ['objectives-fieldset', 'guide-pages-fieldset'].forEach(function (id) {
     document.getElementById(id).hidden = !isGuide;
   });
-  var moreOptions = 'licence, other pages, LMS links, a preview card, custom CSS and favicon';
+  var moreOptions = 'licence, Edit this Page link, other pages, LMS links, a preview card, custom CSS and favicon';
   if (isGuide) {
-    moreOptions = 'licence, Learning Objectives, other pages, custom CSS and favicon';
+    moreOptions = 'licence, Edit this Page link, Learning Objectives, other pages, custom CSS and favicon';
   }
   document.getElementById('more-options-list').textContent = moreOptions;
   document.getElementById('guide-fields').hidden = !isGuide;
@@ -2951,8 +2981,8 @@ function update() {
   saveForm();
   showSummaries(course);
   showSwatchState();
-  // the Auto | Light | Dark switch shows the chosen one
-  ['auto', 'light', 'dark'].forEach(function (scheme) {
+  // the Light | Dark | Auto switch shows the chosen one
+  ['light', 'dark', 'auto'].forEach(function (scheme) {
     document.getElementById('scheme-' + scheme).setAttribute('aria-pressed', course.scheme === scheme ? 'true' : 'false');
   });
   // the First day hint uses the real first week, such as "Week 1 (Nov 30 – Dec 6)"

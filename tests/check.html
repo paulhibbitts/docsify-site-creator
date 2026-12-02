@@ -116,7 +116,8 @@ function kitDifferences(kit, html) {
     ['var footer = false;', 'var footer = false;'],
     ['docsify@5/dist/docsify.min.js', 'the docsify@5/dist/docsify.min.js script'],
     ['assets/css/custom.css', 'the assets/css/custom.css link'],
-    ['assets/favicon/favicon.png', 'the assets/favicon/favicon.png link']
+    ['assets/favicon/favicon.png', 'the assets/favicon/favicon.png link'],
+    ["var gitLinkRepoURL = '';", "the empty var gitLinkRepoURL = ''; line (for the Edit this Page link)"]
   ];
   var differences = needed.filter(function (item) {
     return html.indexOf(item[0]) === -1;
