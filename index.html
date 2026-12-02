@@ -441,8 +441,15 @@
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="start-help">Adds each week's dates to its name – or leave it empty for a course you'll teach again, term after term.</span>
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="topics"><span id="topics-label">Weekly topics</span> <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
         <textarea id="topics" aria-describedby="topics-help" rows="4" class="field-input" placeholder="1. Introduction&#10;2. Key Concepts&#10;3. Putting Ideas into Practice&#10;4. Review and Reflection"></textarea>
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="topics-help">One a line, numbered or not, as in "2. Key Concepts" – each becomes its week's page heading, and shows on the home page and in the schedule.</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="topics-help">One a line, numbered or not, as in "2. Key Concepts" – each becomes its week's page title, and shows on the home page and in the schedule.</span>
         <button type="button" class="use-example" data-example-for="topics" data-watches="topics">Use the example</button>
+        <!-- the headings every week's page starts with (one list for all weeks, a starting point to change later), one a line -->
+        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="week-sections" id="week-sections-label">Headings on each week's page</label>
+        <textarea id="week-sections" aria-describedby="week-sections-help" rows="4" class="field-input">Overview
+Slides
+Readings
+Activities</textarea>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="week-sections-help">One a line, in order. Others you might use: Videos, Discussion, Assessment. Every week starts with these – change any of them later.</span>
       </fieldset>
 
       <!-- the course's other pages, up front: with the weeks, they make up the site (its navbar) -->
@@ -493,7 +500,7 @@ Putting It into Practice
 
       <!-- options most people can skip, folded away -->
       <details id="more-options" class="more-options">
-        <summary>More options <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">Learning Objectives, other pages, Continue reading link, custom CSS and favicon</span></span></summary>
+        <summary>More options <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">other pages, Continue reading link, cover photo, custom CSS and favicon</span></span></summary>
         <div class="mt-4">
       <!-- showFieldsFor() moves the license under Sections and pages for guides, as open textbooks are defined by theirs -->
       <fieldset id="license-fieldset">
@@ -511,8 +518,8 @@ Putting It into Practice
         </div>
       </fieldset>
 
-      <!-- an Edit this Page link on each page, to its Markdown file (Docsify-This's edit-link, or the kits' gitLinkRepoURL);
-           showFieldsFor() moves it under Sections and pages for guides -->
+      <!-- an Edit this Page link on each page, to its Markdown file (Docsify-This's edit-link, or the kits' gitLinkRepoURL):
+           guides only, where readers suggest corrections; showFieldsFor() moves it under Sections and pages -->
       <fieldset id="edit-link-fieldset">
         <legend>Edit this Page link</legend>
         <label class="flex items-center gap-[7px] text-[15px] cursor-pointer mb-2"><input type="checkbox" id="edit-link" aria-describedby="edit-link-help"> On each page, a link to its Markdown file, for suggesting changes</label>
@@ -520,11 +527,6 @@ Putting It into Practice
         <!-- each kind's own choice, kept here (and saved with the form); the box above shows the current kind's -->
         <input type="hidden" id="edit-link-guide" value="on">    <!-- on for guides at first: readers suggest corrections -->
         <input type="hidden" id="edit-link-course" value="off">  <!-- off for courses at first: students rarely suggest edits -->
-      </fieldset>
-
-      <fieldset id="objectives-fieldset">
-        <legend>Section overviews</legend>
-        <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="objectives" checked> Learning Objectives at the top of each section</label>
       </fieldset>
 
       <!-- a guide's pages outside its sections, as open textbooks have: linked in the navbar -->
@@ -552,15 +554,10 @@ Putting It into Practice
       <!-- Keep My Place: a link on the home page back to the last page read (the kits' and Docsify-This's plugin) -->
       <fieldset id="continue-fieldset">
         <legend>Continue reading link</legend>
-        <label class="flex items-center gap-[7px] text-[15px] cursor-pointer mb-2"><input type="checkbox" id="keep-my-place" checked> On the home page, a link back to the last page read</label>
-        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="keep-my-place-label">Its wording <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
-        <input type="text" id="keep-my-place-label" aria-describedby="continue-help" class="field-input" placeholder="Continue reading">
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="continue-help">Such as "Pick up where you left off".</span>
-        <!-- each kind's own choice and wording, kept here (and saved with the form); the fields above show the current kind's -->
+        <label class="flex items-center gap-[7px] text-[15px] cursor-pointer"><input type="checkbox" id="keep-my-place" checked> On the home page, a link back to the last page read</label>
+        <!-- each kind's own choice, kept here (and saved with the form); the box above shows the current kind's -->
         <input type="hidden" id="keep-my-place-guide" value="on">
-        <input type="hidden" id="keep-my-place-label-guide" value="">
         <input type="hidden" id="keep-my-place-course" value="off">   <!-- off for courses at first: students go by the week, not where they left off -->
-        <input type="hidden" id="keep-my-place-label-course" value="">
       </fieldset>
 
       <!-- The colours chosen above the preview (a swatch or a hex code), kept here so they're saved with the form -->
@@ -570,6 +567,23 @@ Putting It into Practice
 
 
       <input type="hidden" id="colour-scheme" value="light">   <!-- set by the Light | Dark | Auto switch on the preview -->
+
+      <!-- your own photo in place of the drawn placeholder: a guide's cover, or the Course Welcome page's banner. Each kind
+           keeps its own, as a JPEG data: address (saved with the form); a guide notes whether its cover is portrait -->
+      <fieldset id="photo-fieldset">
+        <legend><span id="photo-legend">Cover photo</span> <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">(optional)</span></legend>
+        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="photo-file" id="photo-label">Your own cover, in place of the drawn one</label>
+        <div class="flex items-center gap-3 flex-wrap">
+          <input type="file" id="photo-file" accept="image/*" aria-describedby="photo-help" class="text-[15px]">
+          <img id="photo-preview" alt="Your photo" height="48" class="rounded max-h-12 w-auto" hidden>
+          <button type="button" id="photo-change" aria-label="Change photo" class="text-[15px] underline text-stone-600 dark:text-stone-300" hidden>Change</button>
+          <button type="button" id="photo-remove" aria-label="Remove photo" class="text-[15px] underline text-stone-600 dark:text-stone-300" hidden>Remove</button>
+        </div>
+        <input type="hidden" id="photo-data-guide" value="">
+        <input type="hidden" id="photo-portrait-guide" value="">
+        <input type="hidden" id="photo-data-course" value="">
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="photo-help"></span>
+      </fieldset>
 
       <fieldset>
         <legend>Custom CSS <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">(optional)</span></legend>
@@ -687,8 +701,21 @@ var sectionHints = {
   'Overview': 'Introduce this week – what it covers and what to do first.',
   'Slides': 'Add or link to this week\'s slides.',
   'Readings': 'List this week\'s readings.',
-  'Activities': 'Describe this week\'s activities.'
+  'Videos': 'Add or link to this week\'s videos.',
+  'Activities': 'Describe this week\'s activities.',
+  'Discussion': 'Add this week\'s discussion question or prompt.',
+  'Assessment': 'Describe what\'s assessed this week, and when it\'s due.'
 };
+
+// The headings on each week's page: one a line, in order, each only once (blank lines left out)
+function readWeekSections() {
+  var sections = [];
+  document.getElementById('week-sections').value.split('\n').forEach(function (name) {
+    name = name.trim();
+    if (name && sections.indexOf(name) === -1) sections.push(name);
+  });
+  return sections;
+}
 
 var licenses = {
   'by': 'Creative Commons Attribution 4.0 International License',
@@ -820,23 +847,23 @@ function readForm() {
     licenseLabel: document.getElementById('license').selectedOptions[0].textContent,   // such as "CC BY 4.0"
     sectionLabel: document.getElementById('section-label').value,   // 'Section', 'Chapter' or 'Part'
     outline: document.getElementById('outline').value,
-    objectives: document.getElementById('objectives').checked,
     count: count,
     unit: document.getElementById('unit').value,   // 'Week', 'Module' or 'Unit'
     topics: readTopics(document.getElementById('topics').value),
-    editLink: document.getElementById('edit-link').checked,   // an Edit this Page link on each page
+    editLink: kind === 'guide' && document.getElementById('edit-link').checked,   // an Edit this Page link on each page (guides only)
     start: startValue ? new Date(startValue + 'T00:00:00Z') : null,
-    sections: Object.keys(sectionHints),
+    sections: readWeekSections(),   // the headings on each week's page, such as 'Overview'
     pages: checkedValues('pages'),
     guidePages: checkedValues('guide-pages'),   // a guide's other pages: 'about', 'accessibility', 'versions'
     lms: readLmsLinks(),
     homeCard: readHomeCard(),   // { url, heading } for the home page's preview card, or null for none
     customCSS: document.getElementById('custom-css').value.trim(),
     favicon: document.getElementById('favicon-data').value,   // a PNG as a data: address, or '' for none
+    photo: document.getElementById('photo-data-' + kind).value,   // your own cover or banner, a JPEG data: address ('' for the drawn one)
+    photoPortrait: kind === 'guide' && document.getElementById('photo-portrait-guide').value === 'yes',   // a portrait cover, shown whole
     scheme: document.getElementById('colour-scheme').value,   // 'auto' (follows each reader's device), 'light' or 'dark'
     // the Continue reading link on the home page: guides only, as students go by the week (the course kits start it off too)
     keepMyPlace: kind === 'guide' && document.getElementById('keep-my-place').checked,
-    keepMyPlaceLabel: document.getElementById('keep-my-place-label').value.trim(),   // its wording ('' for the kit's)
     colours: colours,
     destination: document.querySelector('input[name="destination"]:checked').value
   };
@@ -1069,7 +1096,9 @@ function makeCoursePages(course) {
     var heading = module.topic || module.name;   // just the topic, when there is one (the sidebar shows the week)
     var text = '![Image Description](' + moduleImage(module) + ' \':class=banner-image\')\n\n# ' + heading + '\n';
     course.sections.forEach(function (section) {
-      text += '\n## ' + section + '\n' + sectionHints[section].replace('this week', 'this ' + course.unit.toLowerCase()) + '\n';
+      // a heading typed in gets a general hint that suits any wording, such as "Before Class" or "Lab"
+      var hint = sectionHints[section] || 'Add what goes here this week.';
+      text += '\n## ' + section + '\n' + hint.replace('this week', 'this ' + course.unit.toLowerCase()) + '\n';
       // an example assignment with a due-date badge, as in the Open Course Starter Kit
       if (section === 'Activities') {
         text += '* Add an assignment <span class=\'badge\'>' + dueDate(course.start, index + 1) + '</span>\n';
@@ -1205,7 +1234,8 @@ function makeGuidePages(course) {
 
   // the home page: the cover, an introduction, a card for each section and a Start Reading link (with no sidebar),
   // as in the Open Publishing Starter Kit
-  var cover = '<div class="guide-cover">\n\n![' + course.title + ' cover](' + coverImage + ' ":no-zoom")\n\n<div>\n\n# ' + course.title + '\n\n';
+  var coverClass = course.photoPortrait ? 'guide-cover guide-cover-portrait' : 'guide-cover';   // a portrait cover shows whole
+  var cover = '<div class="' + coverClass + '">\n\n![' + course.title + ' cover](' + coverImage + ' ":no-zoom")\n\n<div>\n\n# ' + course.title + '\n\n';
   // sample subtitle, author and edition lines, to change in home.md (the edition is this year's)
   cover += 'A Practical Guide for Educators\n\nYour Name\n\n<small>First Edition, ' + new Date().getFullYear() + '</small>\n\n';
   if (licenses[course.license]) {
@@ -1236,9 +1266,7 @@ function makeGuidePages(course) {
   // each section's overview, then its pages
   sections.forEach(function (section, index) {
     var overview = '# ' + section.title + '\n\n' + label + ' ' + (index + 1) + '\n\n';
-    if (course.objectives) {
-      overview += '> [!TIP]\n> **Learning Objectives**\n>\n> - Add a learning objective\n> - Add another\n\n';
-    }
+    overview += '> [!TIP]\n> **Learning Objectives**\n>\n> - Add a learning objective\n> - Add another\n\n';
     pages[section.folder + '/README.md'] = overview + 'Introduce this section – what it covers and what your readers will learn.\n';
     section.pages.forEach(function (page) {
       pages[section.folder + '/' + page.file] = '# ' + page.title + '\n\nWrite this page here – start with a sentence that says what it\'s about.\n';
@@ -1373,9 +1401,10 @@ function photoListLine(course) {
     banners += ' <span class="dim">a placeholder banner for each ' + course.unit.toLowerCase() + '</span>';
     if (!pages['course-welcome.md']) return banners;
     var indent = course.destination === 'kit' ? '  ' : '';
-    return welcomeImage + ' <span class="dim">a placeholder banner for the Course Welcome page</span>\n' + indent + banners;
+    var welcomeNote = course.photo ? 'your banner for the Course Welcome page' : 'a placeholder banner for the Course Welcome page';
+    return welcomeImage + ' <span class="dim">' + welcomeNote + '</span>\n' + indent + banners;
   }
-  return coverImage + ' <span class="dim">a placeholder cover</span>';
+  return coverImage + ' <span class="dim">' + (course.photo ? 'your cover' : 'a placeholder cover') + '</span>';
 }
 
 // The Docsify-This settings the README's link gets, as a note for the file list
@@ -1498,12 +1527,12 @@ function pagesForPreview() {
   var previewPages = {};
   Object.keys(pages).forEach(function (name) {
     var text = pages[name];
-    text = text.split('](' + coverImage).join('](' + guideCover(bannerColour(course)));
+    text = text.split('](' + coverImage).join('](' + (course.photo || guideCover(bannerColour(course))));
     if (course.kind === 'course') {
       makeModules(course).forEach(function (module, index) {
         text = text.split('](' + moduleImage(module)).join('](' + moduleBanner(index, bannerColour(course)));
       });
-      text = text.split('](' + welcomeImage).join('](' + welcomeBanner(bannerColour(course)));
+      text = text.split('](' + welcomeImage).join('](' + (course.photo || welcomeBanner(bannerColour(course))));
     }
     previewPages[name] = text;
   });
@@ -1644,7 +1673,7 @@ function makeFramedPage() {
   var kitAddress = kit.address;
   // 1. the kit's own files load from jsDelivr
   var html = switchOnDarkMode(kit.page.replace(/(src|href)="assets\//g, '$1="' + kitAddress + 'assets/'));
-  html = kitKeepMyPlace(html, course);   // the Continue reading link, off or in its own wording, as in the download
+  html = kitKeepMyPlace(html, course);   // the Continue reading link, on or off, as in the download
   html = kitEditLink(html, course);      // the Edit this Page link, as in the download
 
   // 2. first thing in the page: answer the page requests
@@ -1921,12 +1950,14 @@ function publishSteps(course) {
     ownPhoto = 'Each ' + course.unit.toLowerCase() + ' has a placeholder banner named after its file, such as <code>' + docsFolder +
       'images/module-01.jpg</code> for <code>module-01.md</code>. When you have your own photo, replace it, keeping the name, and in the first line of that file ' +
       'change <code>Image Description</code> to a few words describing it.';
-    if (course.pages.indexOf('welcome') !== -1) {
+    if (course.pages.indexOf('welcome') !== -1 && !course.photo) {
       ownPhoto += ' The Course Welcome page\'s banner, <code>' + docsFolder + welcomeImage + '</code>, is replaced the same way.';
     }
     if (course.homeCard) {
       ownPhoto += ' To show a different preview card, change the address in the <code>embedly-card</code> line in <code>home.md</code>, or copy that line for more cards.';
     }
+  } else if (course.photo) {
+    ownPhoto = 'Your cover is <code>' + photoPath + '</code> – to change it later, replace that file, keeping the same name.';
   } else {
     ownPhoto = 'The cover is a placeholder – when you have your own, replace <code>' + photoPath + '</code> with it, keeping the same name. ' +
       // the kits and Docsify-This show a portrait cover whole with guide-cover-portrait
@@ -2112,9 +2143,6 @@ function docsifyThisLink(course, pages, basePath) {
   if (course.colours) {
     link += '&link-color=' + course.colours.link.slice(1) + '&theme-color=' + course.colours.theme.slice(1);
   }
-  if (course.keepMyPlace && course.keepMyPlaceLabel) {
-    link += '&keepMyPlace.label=' + encodeURIComponent(course.keepMyPlaceLabel);   // the Continue reading link's wording
-  }
   if (course.editLink) {
     link += '&edit-link=' + homeFileAddress(document.getElementById('repo').value.trim(), 'github');
   }
@@ -2128,8 +2156,7 @@ function docsifyThisLink(course, pages, basePath) {
 }
 
 // The kit's Keep My Place plugin (the Continue reading link): for guides, taken out when switched off – its script
-// line and the comment above it – or given its own wording, in the kit's keepMyPlace setting; for courses, left
-// commented out, ready to turn on
+// line and the comment above it; for courses, left commented out, ready to turn on
 // The kits' Edit this Page link: their gitLinkRepoURL setting, filled in with the repository's address when there is one
 // (without one, the README says where to add it)
 function kitEditLink(html, course) {
@@ -2150,15 +2177,7 @@ function kitKeepMyPlace(html, course) {
     return html.replace(/[ \t]*<!-- Keep My Place Plugin[^\n]*-->[ \t]*\n/, '')
                .replace(/[ \t]*<script src="[^"]*docsify-keep-my-place\.js"><\/script>[ \t]*\n?/, '');
   }
-  if (!course.keepMyPlaceLabel) return html;
-  var label = 'label: ' + asScriptValue(course.keepMyPlaceLabel) + ',';   // asScriptValue: a "<" can't end the script
-  // the course kit has the setting already; the guide kit gets it after its window.$docsify = { line
-  if (/keepMyPlace:\s*\{/.test(html)) {
-    return html.replace(/(keepMyPlace:\s*\{\s*)label:\s*'[^']*',/, function (whole, start) { return start + label; });
-  }
-  return html.replace(/(window\.\$docsify\s*=\s*\{[ \t]*\n)/, function (whole, start) {
-    return start + '      keepMyPlace: {\n        ' + label + '\n      },\n';
-  });
+  return html;
 }
 
 // Docsify-This keeps Previous/Next in a bar at the bottom of phone screens unless sticky-pagination=false. As in the
@@ -2211,14 +2230,11 @@ function homeFileAddress(address, site) {
   return repoPage(repo, 'src/branch/main/home.md');
 }
 
-// The README's note on settings the Web Page Builder doesn't have (the theme colour, the Continue reading link's
-// wording), to add back to the end of the link it makes ('' when there are none)
+// The README's note on settings the Web Page Builder doesn't have (the theme colour), to add back to the end of
+// the link it makes ('' when there are none)
 function builderMissingNote(course) {
   var missing = [];
   if (course.colours) missing.push(['theme color', '&theme-color=' + course.colours.theme.slice(1)]);
-  if (course.keepMyPlace && course.keepMyPlaceLabel) {
-    missing.push(['Continue reading wording', '&keepMyPlace.label=' + encodeURIComponent(course.keepMyPlaceLabel)]);
-  }
   if (!missing.length) return '';
   return ' The Web Page Builder has no ' + missing.map(function (item) { return item[0] + ' setting'; }).join(' or ') +
     ', so add `' + missing.map(function (item) { return item[1]; }).join('') + '` to the end of the new link.';
@@ -2331,7 +2347,9 @@ function editSection(course, folder) {
   if (course.kind === 'course' && course.start) {
     var dateFiles = ['`' + folder + '_sidebar.md`', '`' + folder + 'home.md`'];
     if (course.pages.indexOf('schedule') !== -1) dateFiles.push('`' + folder + 'schedule.md`');
-    dateFiles.push('the due-date badges in each ' + course.unit.toLowerCase() + '\'s file');
+    if (course.sections.indexOf('Activities') !== -1) {
+      dateFiles.push('the due-date badges in each ' + course.unit.toLowerCase() + '\'s file');   // in its Activities section
+    }
     var everyTopic = true;
     for (var n = 0; n < course.count; n++) {
       if (!course.topics[n]) everyTopic = false;
@@ -2344,6 +2362,15 @@ function editSection(course, folder) {
   if (course.editLink && course.destination === 'kit' && !repoParts(document.getElementById('repo').value.trim())) {
     text += 'To show the Edit this Page link on each page, put this repository\'s address between the quotes in `var gitLinkRepoURL = \'\';` in `docs/index.html`.\n\n';
   }
+  // courses don't have the option, so where to add the link, for an instructor who wants one for quick edits
+  if (course.kind === 'course') {
+    if (course.destination === 'kit') {
+      text += 'Want an Edit this Page link on each page, for quick edits? Put this repository\'s address between the quotes in `var gitLinkRepoURL = \'\';` in `docs/index.html`.\n\n';
+    } else {
+      text += 'Want an Edit this Page link on each page, for quick edits? Add `&edit-link=' + homeFileAddress(document.getElementById('repo').value.trim(), readmeSite() || 'github') +
+        '` to the Docsify-This link.\n\n';
+    }
+  }
   // while the sidebar's LMS links still point to the example course
   if (course.kind === 'course' && course.lms.some(function (link) { return /example\.edu/.test(link[2]); })) {
     text += 'The LMS links in `' + folder + '_sidebar.md` still point to example.edu – replace them with your own course\'s, or remove them.\n\n';
@@ -2353,12 +2380,14 @@ function editSection(course, folder) {
     // each week has its own placeholder banner, named after its page
     text += 'Each ' + course.unit.toLowerCase() + ' has a placeholder banner named after its file, such as `' + folder + 'images/module-01.jpg` for `module-01.md`. ' +
       'When you have your own photo, replace it, keeping the name, and in the first line of that file change `Image Description` to a few words describing it.\n';
-    if (course.pages.indexOf('welcome') !== -1) {
+    if (course.pages.indexOf('welcome') !== -1 && !course.photo) {
       text += '\nThe Course Welcome page\'s banner, `' + folder + welcomeImage + '`, is replaced the same way.\n';
     }
     if (course.homeCard) {
       text += '\nTo show a different preview card, change the address in the `embedly-card` line in `' + folder + 'home.md`, or copy that line for more cards.\n';
     }
+  } else if (course.photo) {
+    text += 'The cover is `' + folder + photo + '` – to change it later, replace that file, keeping the same name.\n';
   } else {
     text += 'The cover (`' + folder + photo + '`) is a placeholder to replace with your own, keeping the same name. ' +
       'For a portrait cover, such as a book cover, change `<div class="guide-cover">` in `home.md` to `<div class="guide-cover guide-cover-portrait">`, so it shows whole.\n';
@@ -2453,11 +2482,11 @@ function addPhotos(zip, folder) {
       zip.file(folder + moduleImage(module), moduleBanner(index, bannerColour(course)).split(',')[1], { base64: true });
     });
     if (pages['course-welcome.md']) {
-      zip.file(folder + welcomeImage, welcomeBanner(bannerColour(course)).split(',')[1], { base64: true });
+      zip.file(folder + welcomeImage, (course.photo || welcomeBanner(bannerColour(course))).split(',')[1], { base64: true });
     }
     return Promise.resolve();
   }
-  zip.file(folder + coverImage, guideCover(bannerColour(course)).split(',')[1], { base64: true });
+  zip.file(folder + coverImage, (course.photo || guideCover(bannerColour(course))).split(',')[1], { base64: true });
   return Promise.resolve();
 }
 
@@ -2493,7 +2522,7 @@ function buildKitZip(zip) {
             return start + escapeHtml(course.description || course.title) + end;
           });
           html = kitColourScheme(html, course.scheme);   // light, dark, or following each reader's device
-          html = kitKeepMyPlace(html, course);           // the Continue reading link, off or in its own wording
+          html = kitKeepMyPlace(html, course);           // the Continue reading link, on or off
           html = kitEditLink(html, course);              // the Edit this Page link, to the repository
           // the kit's footer is off by default; with a license line in _footer.md, it's switched on
           if (pages['_footer.md']) {
@@ -2866,7 +2895,7 @@ function answersLink() {
   var values = readValues();
   var parts = [];
   Object.keys(values).forEach(function (key) {
-    if (key === 'favicon-data' || key === 'repo') return;
+    if (key === 'favicon-data' || key === 'repo' || key.indexOf('photo-') === 0) return;   // images are too long for a link
     if (values[key] === defaultValues[key]) return;
     var value = values[key];
     if (typeof value === 'boolean') {
@@ -3012,6 +3041,98 @@ document.getElementById('favicon-remove').addEventListener('click', function () 
   update();
 });
 
+// ---- your own photo ----
+// A guide's cover is kept whole, up to 1200 pixels on its longer side; the Course Welcome page's banner is cropped to
+// the drawn banners' wide shape (1200 × 300) from the middle of the photo. Both are saved as JPEGs.
+function makePhoto(file, kind) {
+  return new Promise(function (resolve, reject) {
+    var image = new Image();
+    image.onload = function () {
+      var width = image.naturalWidth;
+      var height = image.naturalHeight;
+      var canvas = document.createElement('canvas');
+      if (kind === 'guide') {
+        var scale = Math.min(1, 1200 / Math.max(width, height));
+        canvas.width = Math.round(width * scale);
+        canvas.height = Math.round(height * scale);
+      } else {
+        canvas.width = 1200;
+        canvas.height = 300;
+      }
+      var context = canvas.getContext('2d');
+      // a white background first: a JPEG can't be see-through, so the clear parts of a PNG would otherwise turn black
+      context.fillStyle = '#fff';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      if (kind === 'guide') {
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      } else {
+        // the widest 4:1 strip that fits, from the middle of the photo
+        var cropWidth = Math.min(width, height * 4);
+        var cropHeight = cropWidth / 4;
+        context.drawImage(image, (width - cropWidth) / 2, (height - cropHeight) / 2, cropWidth, cropHeight, 0, 0, 1200, 300);
+      }
+      URL.revokeObjectURL(image.src);
+      resolve({ data: canvas.toDataURL('image/jpeg', 0.85), portrait: height > width });
+    };
+    image.onerror = function () {
+      URL.revokeObjectURL(image.src);
+      reject(new Error('not an image'));
+    };
+    image.src = URL.createObjectURL(file);
+  });
+}
+
+// The words and picture for the current kind: its photo with Change and Remove, or the file picker when there's none
+function showPhoto() {
+  var kind = document.querySelector('input[name="kind"]:checked').value;
+  var data = document.getElementById('photo-data-' + kind).value;
+  var preview = document.getElementById('photo-preview');
+  if (kind === 'guide') {
+    document.getElementById('photo-legend').textContent = 'Cover photo';
+    document.getElementById('photo-label').textContent = 'Your own cover, in place of the drawn one';
+    document.getElementById('photo-help').textContent = 'A landscape photo works best; a portrait one, such as a book cover, is shown whole.';
+  } else {
+    document.getElementById('photo-legend').textContent = 'Course Welcome banner';
+    document.getElementById('photo-label').textContent = 'Your own photo, in place of the drawn banner';
+    document.getElementById('photo-help').textContent = 'Shown at the top of the Course Welcome page, cropped to a wide strip from its middle.';
+  }
+  document.getElementById('photo-file').hidden = !!data;
+  preview.hidden = !data;
+  document.getElementById('photo-change').hidden = !data;
+  document.getElementById('photo-remove').hidden = !data;
+  if (data) preview.src = data;
+}
+
+document.getElementById('photo-change').addEventListener('click', function () {
+  document.getElementById('photo-file').click();
+});
+
+document.getElementById('photo-file').addEventListener('change', function () {
+  var input = this;
+  var kind = document.querySelector('input[name="kind"]:checked').value;
+  if (!input.files[0]) return;
+  makePhoto(input.files[0], kind).then(function (photo) {
+    document.getElementById('photo-data-' + kind).value = photo.data;
+    if (kind === 'guide') {
+      document.getElementById('photo-portrait-guide').value = photo.portrait ? 'yes' : '';
+    }
+    input.value = '';
+    showPhoto();
+    update();
+  }).catch(function () {
+    document.getElementById('photo-help').textContent = 'That file couldn\'t be read as an image – try a JPG or PNG.';
+  });
+});
+
+document.getElementById('photo-remove').addEventListener('click', function () {
+  var kind = document.querySelector('input[name="kind"]:checked').value;
+  document.getElementById('photo-data-' + kind).value = '';
+  if (kind === 'guide') document.getElementById('photo-portrait-guide').value = '';
+  showPhoto();
+  document.getElementById('photo-file').focus();   // the Remove button is gone, so focus moves to the picker
+  update();
+});
+
 // ---- any change to the form ----
 
 // The example titles, swapped when switching between a course and a guide (unless changed)
@@ -3020,25 +3141,22 @@ var exampleTitles = { course: 'My Open Course', guide: 'My Open Guide' };
 // The kind whose Continue reading choice the fields show (null before the first update)
 var continueKind = null;
 
-// Guides and courses each keep their own Continue reading choice and wording: while one kind is shown, its choice is
+// Guides and courses each keep their own Continue reading choice: while one kind is shown, its choice is
 // kept in its hidden fields; on switching (and at first, so each kind starts with its own default – on for guides,
 // off for courses – or its saved choice), that kind's choice is put in the fields
 function showContinueChoice(kind) {
   var box = document.getElementById('keep-my-place');
-  var label = document.getElementById('keep-my-place-label');
   var keptBox = document.getElementById('keep-my-place-' + kind);
-  var keptLabel = document.getElementById('keep-my-place-label-' + kind);
   if (continueKind === kind) {
     keptBox.value = box.checked ? 'on' : 'off';
-    keptLabel.value = label.value;
   } else {
     box.checked = keptBox.value !== 'off';
-    label.value = keptLabel.value;
   }
   continueKind = kind;
 }
 
-// The Edit this Page link works the same way: each kind keeps its own choice, on for guides and off for courses at first
+// The Edit this Page box remembers each kind's choice the same way. Only guides have the option now, but the course's
+// is still kept, so switching to a course and back never changes the guide's choice
 var editLinkKind = null;
 function showEditLinkChoice(kind) {
   var box = document.getElementById('edit-link');
@@ -3053,17 +3171,18 @@ function showEditLinkChoice(kind) {
 
 // Shows the fields and wording for a course or a guide
 function showFieldsFor(kind) {
+  showPhoto();   // the photo field's words and picture for this kind
   showContinueChoice(kind);
   showEditLinkChoice(kind);
   var isGuide = kind === 'guide';
   document.getElementById('course-fields').hidden = isGuide;
   // options inside More options for one or the other
   document.getElementById('home-card-fieldset').hidden = isGuide;
-  ['objectives-fieldset', 'guide-pages-fieldset', 'continue-fieldset'].forEach(function (id) {
+  ['guide-pages-fieldset', 'continue-fieldset'].forEach(function (id) {
     document.getElementById(id).hidden = !isGuide;
   });
-  // the Edit this Page link: a main choice for guides (readers suggest corrections), in More options for courses
-  // and the license too: a main choice for guides (an open textbook is defined by its license), in More options for courses
+  // the license: a main choice for guides (an open textbook is defined by its license), in More options for courses;
+  // the Edit this Page link: guides only, a main choice beside it (readers suggest corrections; students rarely do)
   var editLinkFieldset = document.getElementById('edit-link-fieldset');
   var licenseFieldset = document.getElementById('license-fieldset');
   if (isGuide) {
@@ -3072,19 +3191,15 @@ function showFieldsFor(kind) {
   } else {
     var continueFieldset = document.getElementById('continue-fieldset');
     continueFieldset.parentNode.insertBefore(licenseFieldset, continueFieldset);
-    continueFieldset.parentNode.insertBefore(editLinkFieldset, continueFieldset);
   }
+  editLinkFieldset.hidden = !isGuide;
   // in the same order as the form: what's in it, how it's shared and read, then how it looks
-  var moreOptions = 'a preview card, license, Edit this Page link, custom CSS and favicon';
+  var moreOptions = 'a preview card, license, Course Welcome banner, custom CSS and favicon';
   if (isGuide) {
-    moreOptions = 'Learning Objectives, other pages, Continue reading link, custom CSS and favicon';
+    moreOptions = 'other pages, Continue reading link, cover photo, custom CSS and favicon';
   }
   document.getElementById('more-options-list').textContent = moreOptions;
   document.getElementById('guide-fields').hidden = !isGuide;
-  document.getElementById('keep-my-place-label').placeholder = isGuide ? 'Continue reading' : 'Continue where you left off';
-  var continueExample = isGuide ? 'Pick up where you left off' : 'Last module viewed';
-  document.getElementById('continue-help').textContent = 'Such as "' + continueExample + '".';
-  document.getElementById('keep-my-place-label').disabled = !document.getElementById('keep-my-place').checked;
   document.getElementById('title-label').textContent = isGuide ? 'Guide title' : 'Course name';
   var descriptionHint = isGuide ? 'Shown below the cover on the home page' : 'Shown on the Course Welcome page';
   document.getElementById('description').placeholder = descriptionHint;
@@ -3137,11 +3252,14 @@ function update() {
     startHelp = 'Adds each ' + unitName + '\'s dates, such as "' + course.unit + ' 1 (' + dateRange(course.start, 1) + ')".';
   }
   document.getElementById('start-help').textContent = startHelp;
+  document.getElementById('week-sections-label').textContent = 'Headings on each ' + unitName + '\'s page';
+  document.getElementById('week-sections-help').textContent = 'One a line, in order. Others you might use: Videos, Discussion, Assessment. Every ' +
+    unitName + ' starts with these – change any of them later.';
   // the Topics field named after the weeks, modules or units, so it isn't mistaken for the Topics index page below
   var topicsLabel = course.unit === 'Week' ? 'Weekly topics' : course.unit + ' topics';
   document.getElementById('topics-label').textContent = topicsLabel;
   document.getElementById('topics-help').textContent = 'One a line, numbered or not, as in "2. Key Concepts" – each becomes its ' + unitName +
-    '\'s page heading, and shows on the home page and in the schedule.';
+    '\'s page title, and shows on the home page and in the schedule.';
   showDownloadDetails();
   showSiteSoon();
   showMarkdown();
@@ -3194,6 +3312,7 @@ document.getElementById('download-card').addEventListener('change', function () 
 loadAnswers();
 showExampleLinks();
 showFavicon();
+showPhoto();
 // earlier previews left a Keep My Place entry for each rebuilt page's address (a long random code) – removed here
 try {
   Object.keys(localStorage).forEach(function (key) {

@@ -45,7 +45,7 @@ var lmsExamples = [
 var answers = {
   course: {
     kind: 'course', title: 'My Open Course', description: '', license: 'by-nc', licenseLabel: 'CC BY-NC 4.0',
-    outline: '', objectives: false,
+    outline: '',
     count: 6, unit: 'Week', topics: [], start: new Date('2027-01-04T00:00:00Z'),
     sections: ['Overview', 'Slides', 'Readings', 'Activities'],
     pages: ['welcome', 'schedule', 'resources', 'contact'], lms: lmsExamples,
@@ -57,7 +57,7 @@ var answers = {
     sectionLabel: 'Section',
     outline: 'Getting Started\n- Why This Guide\n- How to Use It\nCore Ideas\n- The First Idea\n- The Second Idea\n' +
       'Putting It into Practice\n- An Example\n- Further Reading',
-    objectives: true, count: 6, unit: 'Week', topics: [], start: null, sections: [], pages: [], guidePages: ['about'], lms: [],
+    count: 6, unit: 'Week', topics: [], start: null, sections: [], pages: [], guidePages: ['about'], lms: [],
     customCSS: '', colours: null, destination: 'docsify-this'
   }
 };
@@ -130,17 +130,12 @@ function kitDifferences(kit, html) {
     differences.push('no longer has the commented Core Dark stylesheet');
   }
   // Keep My Place (the Continue reading link): its script line and the comment above it, taken out when it's
-  // switched off, and where its wording goes – the kit's keepMyPlace label, or after its window.$docsify = { line
+  // switched off
   if (!/<script src="[^"]*docsify-keep-my-place\.js"><\/script>/.test(html)) {
     differences.push('no longer has the Keep My Place script line');
   }
   if (!/<!-- Keep My Place Plugin[^\n]*-->/.test(html)) {
     differences.push('no longer has the Keep My Place Plugin comment');
-  }
-  var hasLabel = /keepMyPlace:\s*\{\s*label:\s*'[^']*',/.test(html);
-  var hasSetting = /keepMyPlace:\s*\{/.test(html);
-  if (hasSetting ? !hasLabel : !/window\.\$docsify\s*=\s*\{[ \t]*\n/.test(html)) {
-    differences.push(hasSetting ? 'has a keepMyPlace setting without a label: \'…\', line' : 'no longer has the window.$docsify = { line');
   }
   return differences;
 }
