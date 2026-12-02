@@ -2544,6 +2544,10 @@ function buildKitZip(zip) {
         return fetchFile(kitRoot + path, true).then(function (kitReadme) {
           var top = kitReadmeTop(course);
           if (kitReadme.indexOf('\r\n') !== -1) top = top.replace(/\n/g, '\r\n');   // the same line endings as the kit's README
+          // the kit's screenshots aren't in the zip (leaveOutOfKit), so its README shows them from the kit's own copies,
+          // for this kit version, such as "https://cdn.jsdelivr.net/gh/…@2.3.2/screenshots/screenshot.webp"
+          kitReadme = kitReadme.replace(/(src|srcset|href)="screenshots\//g, '$1="' + kitRoot + 'screenshots/')
+                               .replace(/\]\(screenshots\//g, '](' + kitRoot + 'screenshots/');
           zip.file(path, top + kitReadme);
         });
       }
