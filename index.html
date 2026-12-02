@@ -497,9 +497,9 @@ Putting It into Practice
           <select id="license" class="field-input">
             <option value="by">CC BY 4.0</option>
             <option value="by-sa">CC BY-SA 4.0</option>
-            <option value="by-nc" selected>CC BY-NC 4.0</option>
+            <option value="by-nc">CC BY-NC 4.0</option>
             <option value="by-nc-sa">CC BY-NC-SA 4.0</option>
-            <option value="none">None</option>
+            <option value="none" selected>None</option>   <!-- to start with: the licence is often decided later -->
           </select>
         </div>
       </fieldset>
@@ -507,8 +507,11 @@ Putting It into Practice
       <!-- an Edit this Page link on each page, to its Markdown file (Docsify-This's edit-link, or the kits' gitLinkRepoURL) -->
       <fieldset id="edit-link-fieldset">
         <legend>Edit this Page link</legend>
-        <label class="flex items-center gap-[7px] text-[15px] cursor-pointer mb-2"><input type="checkbox" id="edit-link" aria-describedby="edit-link-help"> On each page, a link to its Markdown file, so readers can suggest changes</label>
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="edit-link-help">It goes to your repository, whose address you can enter when you download.</span>
+        <label class="flex items-center gap-[7px] text-[15px] cursor-pointer mb-2"><input type="checkbox" id="edit-link" aria-describedby="edit-link-help"> On each page, a link to its Markdown file, for suggesting changes</label>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="edit-link-help">It appears once you enter your repository's address when you download.</span>
+        <!-- each kind's own choice, kept here (and saved with the form); the box above shows the current kind's -->
+        <input type="hidden" id="edit-link-guide" value="on">    <!-- on for guides at first: readers suggest corrections -->
+        <input type="hidden" id="edit-link-course" value="off">  <!-- off for courses at first: students rarely suggest edits -->
       </fieldset>
 
       <fieldset id="objectives-fieldset">
@@ -2277,6 +2280,17 @@ function editSection(course, folder) {
     text += 'The cover (`' + folder + photo + '`) is a placeholder to replace with your own, keeping the same name. ' +
       'For a portrait cover, such as a book cover, change `<div class="guide-cover">` in `home.md` to `<div class="guide-cover guide-cover-portrait">`, so it shows whole.\n';
   }
+  // without a licence: how to add one later (a footer line, switched on, and for guides a copy in each section's folder,
+  // as Docsify's footer only looks beside the page being shown)
+  if (!licenses[course.license]) {
+    var footerFile = '`' + folder + '_footer.md`';
+    var switchOn = course.destination === 'kit'
+      ? 'change `var footer = false;` to `var footer = true;` in `docs/index.html`'
+      : 'add `&loadFooter=_footer.md` to the Docsify-This link';
+    text += '\nTo add a licence later, create ' + footerFile + ' with your licence line, such as ' +
+      '`This work is licensed under a [Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/).`, then ' +
+      switchOn + (course.kind === 'guide' ? ', and copy ' + footerFile + ' into each section\'s folder' : '') + '.\n';
+  }
   // the way on to Grav, when a guide or course needs more than Docsify
   text += '\nOutgrowing Docsify? The [Grav Docsify Bridge](https://grav-docsify-bridge.hibbittsdesign.org/) moves this ' + course.kind +
     ' to Grav, as ' + (course.kind === 'guide' ? 'an Open Publishing Space' : 'an Open Course Space') + ' site.\n';
@@ -2919,9 +2933,23 @@ function showContinueChoice(kind) {
   continueKind = kind;
 }
 
+// The Edit this Page link works the same way: each kind keeps its own choice, on for guides and off for courses at first
+var editLinkKind = null;
+function showEditLinkChoice(kind) {
+  var box = document.getElementById('edit-link');
+  var kept = document.getElementById('edit-link-' + kind);
+  if (editLinkKind === kind) {
+    kept.value = box.checked ? 'on' : 'off';
+  } else {
+    box.checked = kept.value !== 'off';
+  }
+  editLinkKind = kind;
+}
+
 // Shows the fields and wording for a course or a guide
 function showFieldsFor(kind) {
   showContinueChoice(kind);
+  showEditLinkChoice(kind);
   var isGuide = kind === 'guide';
   document.getElementById('course-fields').hidden = isGuide;
   // options inside More options for one or the other
