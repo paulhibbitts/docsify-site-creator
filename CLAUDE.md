@@ -36,7 +36,7 @@ The kits stay unchanged, so these are kept here. If a kit changes one of them, c
 | In the kit | Course kit | Publishing kit | What Site Creator does with it |
 |---|---|---|---|
 | Site name line in `docs/index.html` | `name: 'Docsify Open Course Starter Kit',` | `name: 'Open Education Essentials',` | Puts the course or guide name there |
-| `var footer = false;` in `docs/index.html` | ✓ | ✓ | Switches it to `true` when there's a licence |
+| `var footer = false;` in `docs/index.html` | ✓ | ✓ | Switches it to `true` when there's a license |
 | `docsify@5/dist/docsify.min.js` script tag | ✓ | ✓ | The preview adds its settings just before it |
 | `assets/css/custom.css` link | ✓ | ✓ | Colours and custom CSS go into that file; the preview adds them right after the link |
 | `assets/favicon/favicon.png` link | ✓ | ✓ | A favicon chosen in More options replaces that file (the preview swaps the link) |

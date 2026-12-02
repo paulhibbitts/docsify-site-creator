@@ -496,17 +496,17 @@ Putting It into Practice
       <details id="more-options" class="more-options">
         <summary>More options <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">Learning Objectives, other pages, Continue reading link, custom CSS and favicon</span></span></summary>
         <div class="mt-4">
-      <!-- showFieldsFor() moves the licence under Sections and pages for guides, as open textbooks are defined by theirs -->
+      <!-- showFieldsFor() moves the license under Sections and pages for guides, as open textbooks are defined by theirs -->
       <fieldset id="license-fieldset">
-        <legend>Licence</legend>
+        <legend>License</legend>
         <div id="license-field">
-          <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1 sr-only" for="license">Licence</label>
+          <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1 sr-only" for="license">License</label>
           <select id="license" aria-describedby="license-help" class="field-input">
             <option value="by">CC BY 4.0</option>
             <option value="by-sa">CC BY-SA 4.0</option>
             <option value="by-nc">CC BY-NC 4.0</option>
             <option value="by-nc-sa">CC BY-NC-SA 4.0</option>
-            <option value="none" selected>None</option>   <!-- to start with: the licence is often decided later -->
+            <option value="none" selected>None</option>   <!-- to start with: the license is often decided later -->
           </select>
           <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="license-help">Can be chosen later – the README says how.</span>
         </div>
@@ -996,7 +996,7 @@ function makePages(course) {
   return makeCoursePages(course);
 }
 
-// The licence line at the bottom of every page ('' with no licence)
+// The license line at the bottom of every page ('' with no license)
 function makeFooter(course) {
   if (!licenses[course.license]) {
     return '';
@@ -1272,8 +1272,8 @@ function makeGuidePages(course) {
   pages['glossary.md'] = '# Glossary\n\nTerms used in this guide. In the guide, a term with a dotted underline links to its entry here.\n\n' +
     '<a id="glossary-open-educational-resource"></a>**Open educational resource**<br>\n' +
     'Teaching and learning materials that are free to use and openly licensed, so others can keep, adapt and share them.\n\n' +
-    '<a id="glossary-open-licence"></a>**Open licence**<br>\n' +
-    'A licence, such as a Creative Commons licence, that lets anyone reuse, adapt and share a work on the conditions it sets.\n\n' +
+    '<a id="glossary-open-license"></a>**Open license**<br>\n' +
+    'A license, such as a Creative Commons license, that lets anyone reuse, adapt and share a work on the conditions it sets.\n\n' +
     '<!-- Add more terms like the ones above, in A–Z order: an <a id="glossary-…"></a> line, the term in bold, then its definition. -->\n';
 
   // the other pages chosen, linked in the navbar (with none, an empty _navbar.md hides the navbar)
@@ -1296,7 +1296,7 @@ function makeGuidePages(course) {
     pages[page[2]] = '[← ' + course.title + '](home.md)\n\n' + page[3] + '\n' + hideSidebar;
     navbar += '* [' + page[1] + '](' + page[2] + ')\n';
   });
-  // the licence in the footer. Docsify's footer plugin only looks in the current page's folder, so each section
+  // the license in the footer. Docsify's footer plugin only looks in the current page's folder, so each section
   // folder gets a copy too.
   pages['_navbar.md'] = navbar;
   if (makeFooter(course)) {
@@ -1672,7 +1672,7 @@ function makeFramedPage() {
     ' else if (tries++ < 20) { setTimeout(drawCards, 250); } })(); }); });</' + 'script>\n';
   var docsifyScript = html.lastIndexOf('<script', html.indexOf('docsify@5/dist/docsify.min.js'));
   html = html.slice(0, docsifyScript) + settings + html.slice(docsifyScript);
-  // the footer (licence line) shows, as in the download
+  // the footer (license line) shows, as in the download
   if (pages['_footer.md']) {
     html = html.replace('var footer = false;', 'var footer = true;');
   }
@@ -2362,14 +2362,14 @@ function editSection(course, folder) {
     text += 'The cover (`' + folder + photo + '`) is a placeholder to replace with your own, keeping the same name. ' +
       'For a portrait cover, such as a book cover, change `<div class="guide-cover">` in `home.md` to `<div class="guide-cover guide-cover-portrait">`, so it shows whole.\n';
   }
-  // without a licence: how to add one later (a footer line, switched on, and for guides a copy in each section's folder,
+  // without a license: how to add one later (a footer line, switched on, and for guides a copy in each section's folder,
   // as Docsify's footer only looks beside the page being shown)
   if (!licenses[course.license]) {
     var footerFile = '`' + folder + '_footer.md`';
     var switchOn = course.destination === 'kit'
       ? 'change `var footer = false;` to `var footer = true;` in `docs/index.html`'
       : 'add `&loadFooter=_footer.md` to the Docsify-This link';
-    text += '\nTo add a licence later, create ' + footerFile + ' with your licence line, such as ' +
+    text += '\nTo add a license later, create ' + footerFile + ' with your license line, such as ' +
       '`This work is licensed under a [Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/).`, then ' +
       switchOn + (course.kind === 'guide' ? ', and copy ' + footerFile + ' into each section\'s folder' : '') + '.\n';
   }
@@ -2494,7 +2494,7 @@ function buildKitZip(zip) {
           html = kitColourScheme(html, course.scheme);   // light, dark, or following each reader's device
           html = kitKeepMyPlace(html, course);           // the Continue reading link, off or in its own wording
           html = kitEditLink(html, course);              // the Edit this Page link, to the repository
-          // the kit's footer is off by default; with a licence line in _footer.md, it's switched on
+          // the kit's footer is off by default; with a license line in _footer.md, it's switched on
           if (pages['_footer.md']) {
             html = html.replace('var footer = false;', 'var footer = true;');
           }
@@ -3062,7 +3062,7 @@ function showFieldsFor(kind) {
     document.getElementById(id).hidden = !isGuide;
   });
   // the Edit this Page link: a main choice for guides (readers suggest corrections), in More options for courses
-  // and the licence too: a main choice for guides (an open textbook is defined by its licence), in More options for courses
+  // and the license too: a main choice for guides (an open textbook is defined by its license), in More options for courses
   var editLinkFieldset = document.getElementById('edit-link-fieldset');
   var licenseFieldset = document.getElementById('license-fieldset');
   if (isGuide) {
@@ -3074,7 +3074,7 @@ function showFieldsFor(kind) {
     continueFieldset.parentNode.insertBefore(editLinkFieldset, continueFieldset);
   }
   // in the same order as the form: what's in it, how it's shared and read, then how it looks
-  var moreOptions = 'a preview card, licence, Edit this Page link, custom CSS and favicon';
+  var moreOptions = 'a preview card, license, Edit this Page link, custom CSS and favicon';
   if (isGuide) {
     moreOptions = 'Learning Objectives, other pages, Continue reading link, custom CSS and favicon';
   }
