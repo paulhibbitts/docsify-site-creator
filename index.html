@@ -209,7 +209,7 @@
     .mode-button { color: #cbd5e1; }
     .mode-button[aria-pressed="true"] { background: #4ade80; color: #020617; }
   }
-  /* Desktop | Phone: smaller than the Light | Dark | Auto switch, as it only changes the preview */
+  /* Desktop | Embedded | Phone: smaller than the Light | Dark | Auto switch, as it only changes the preview */
   .width-switch { margin-left: auto; align-self: center; margin-bottom: 6px; }
   .width-switch .mode-button { font-size: 13px; padding: 0.2rem 0.55rem; }
   .width-switch[hidden] { display: none; }   /* [hidden] alone loses to .mode-switch's display */
@@ -359,9 +359,10 @@
           <button type="button" id="view-site" class="view-tab" aria-pressed="true">Preview</button>
           <button type="button" id="view-markdown" class="view-tab" aria-pressed="false">Markdown</button>
           <code id="markdown-file" class="view-tab-file" hidden></code>
-          <!-- the preview's width: a laptop's or a phone's (only the preview changes, not the download) -->
-          <div id="width-switch" class="mode-switch width-switch" role="group" aria-label="Preview width">
+          <!-- the preview's view: a laptop's, embedded in another page, or a phone's (only the preview changes, not the download) -->
+          <div id="width-switch" class="mode-switch width-switch" role="group" aria-label="Preview view">
             <button type="button" id="width-desktop" class="mode-button" aria-pressed="true">Desktop</button>
+            <button type="button" id="width-embedded" class="mode-button" aria-pressed="false" title="A page as it looks reused inside an LMS or another page">Embedded</button>
             <button type="button" id="width-phone" class="mode-button" aria-pressed="false">Phone</button>
           </div>
         </div>
@@ -1666,6 +1667,10 @@ function makeFramedPage() {
   if (pages['_footer.md']) {
     html = html.replace('var footer = false;', 'var footer = true;');
   }
+  // the Embedded view: the kit's standalone setting, the same as ?embedded=true on a real site
+  if (previewView === 'embedded') {
+    html = html.replace('var standalone = false;', 'var standalone = true;');
+  }
 
   // 4. the course's colours and CSS, right after the kit's custom.css ("</" is escaped so the CSS can't end the style tag)
   var extraCSS = kitCustomCSS(course);
@@ -1756,12 +1761,21 @@ function showMarkdown() {
   });
 });
 
-// Desktop | Phone: the preview at full width, or at a phone's width (the site then shows its phone layout)
-['desktop', 'phone'].forEach(function (width) {
-  document.getElementById('width-' + width).addEventListener('click', function () {
-    document.getElementById('width-desktop').setAttribute('aria-pressed', width === 'desktop' ? 'true' : 'false');
-    document.getElementById('width-phone').setAttribute('aria-pressed', width === 'phone' ? 'true' : 'false');
-    document.getElementById('frame-area').classList.toggle('is-phone', width === 'phone');
+// Desktop | Embedded | Phone: the preview at full width, as a page looks reused inside an LMS or another page (no sidebar
+// or navbar, as with ?embedded=true on a real site), or at a phone's width (the site then shows its phone layout)
+var previewView = 'desktop';
+['desktop', 'embedded', 'phone'].forEach(function (view) {
+  document.getElementById('width-' + view).addEventListener('click', function () {
+    var wasEmbedded = previewView === 'embedded';
+    previewView = view;
+    ['desktop', 'embedded', 'phone'].forEach(function (each) {
+      document.getElementById('width-' + each).setAttribute('aria-pressed', each === view ? 'true' : 'false');
+    });
+    document.getElementById('frame-area').classList.toggle('is-phone', view === 'phone');
+    // the embedded view is a different page (the kit's standalone setting), so the preview is made again
+    if (wasEmbedded || view === 'embedded') {
+      showSite();
+    }
   });
 });
 
@@ -2234,6 +2248,36 @@ function stickyPaginationTip(course) {
   return 'To show Previous/Next at the end of each page, rather than ' + bar + ', add `&sticky-pagination=false` to the Docsify-This link.';
 }
 
+// A guide's first page (inside its first section), for the README's embedding example
+function embedExamplePage(course) {
+  var files = Object.keys(makePages(course)).filter(function (file) {
+    return file.indexOf('/') !== -1 && !/(^|\/)(README|_[a-z]+)\.md$/.test(file);
+  });
+  return files.length ? files[0] : 'home.md';
+}
+
+// The address for showing one page inside an LMS: on Docsify-This, the page alone at full width with no sidebar;
+// for a Starter Kit, the site's own address with ?embedded=true (its sidebar and navbar hidden)
+function embedAddress(course) {
+  var page = course.kind === 'course' ? 'module-01.md' : embedExamplePage(course);
+  var repo = repoParts(document.getElementById('repo').value.trim());
+  var owner = repo ? repo.owner : 'YOUR-NAME';
+  var name = repo ? repo.name : 'YOUR-REPO';
+  if (course.destination === 'kit') {
+    var site = 'https://' + (repo ? owner.toLowerCase() : owner) + '.github.io/' + name + '/';
+    if (repo && repo.site === 'codeberg') {
+      site = codebergPagesAddress(owner, name);
+    }
+    return site + '?embedded=true#/' + page.replace('.md', '');
+  }
+  var basePath = repoBasePath(document.getElementById('repo').value.trim()) || 'https://raw.githubusercontent.com/YOUR-NAME/YOUR-REPO/main';
+  var link = 'https://docsify-this.net/?basePath=' + basePath + '&homepage=' + page + '&max-width=100&hide-credits=true' + darkModeSetting(course);
+  if (course.colours) {
+    link += '&link-color=' + course.colours.link.slice(1);
+  }
+  return link;
+}
+
 function editSection(course, folder) {
   var where = folder ? ' in the `docs` folder' : '';
   var text = '## Edit it\n\n';
@@ -2291,6 +2335,11 @@ function editSection(course, folder) {
       '`This work is licensed under a [Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/).`, then ' +
       switchOn + (course.kind === 'guide' ? ', and copy ' + footerFile + ' into each section\'s folder' : '') + '.\n';
   }
+  // reusing a page elsewhere, such as inside an LMS, with a ready-made address for the first week or the guide's first page
+  var embedPage = course.kind === 'course' ? 'module-01' : embedExamplePage(course).replace('.md', '');
+  text += '\nThe same pages can be reused elsewhere, such as inside your LMS. For ' + (course.kind === 'course' ? course.unit + ' 1' : 'the first page') +
+    ', use ' + embedAddress(course) + ' – change `' + embedPage + '` for another page. Add it as a link, or in an `<iframe>` as in ' +
+    '[Embedding Docsify-This Pages into Other Platforms](https://docsify-this.net/#/?id=embedding-docsify-this-pages-into-other-platforms).\n';
   // the way on to Grav, when a guide or course needs more than Docsify
   text += '\nOutgrowing Docsify? The [Grav Docsify Bridge](https://grav-docsify-bridge.hibbittsdesign.org/) moves this ' + course.kind +
     ' to Grav, as ' + (course.kind === 'guide' ? 'an Open Publishing Space' : 'an Open Course Space') + ' site.\n';

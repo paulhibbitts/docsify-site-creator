@@ -43,6 +43,7 @@ The kits stay unchanged, so these are kept here. If a kit changes one of them, c
 | Keep My Place script line and its `<!-- Keep My Place Plugin … -->` comment | ✓ | ✓ | Both taken out when the Continue reading link is switched off |
 | `keepMyPlace: { label: '…', }` setting | ✓ | – | The Continue reading link's own wording replaces the label (the guide kit gets the setting after its `window.$docsify = {` line) |
 | `var gitLinkRepoURL = '';` in `docs/index.html` (the Edit this Page link, GitHub or Codeberg from kit v2.3.x with the Codeberg fix) | ✓ | ✓ | Filled in with the repository's address when Edit this Page link is on and an address is entered |
+| `var standalone = false;` in `docs/index.html` | ✓ | ✓ | Switched to `true` in the preview's Embedded view (as `?embedded=true` does on a real site) |
 | `announcement-card` rules in `assets/css/docsify-v5-core.css` (the course home's This Week box: `###` labels bold at text size) | ✓ | – | Course homes use `class="announcement announcement-card"`; with a kit release that lacks the rules, the box simply keeps the classic announcement look |
 | About 40 files of the kit's own, once its sample pages and images are left out | ✓ (40) | ✓ (35) | Counted in `publishSteps` to tell when a download goes over GitHub's 100-files-per-upload limit; then the steps upload the `images` folder on its own |
 
