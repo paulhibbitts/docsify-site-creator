@@ -482,19 +482,21 @@ Putting It into Practice
 
       <!-- options most people can skip, folded away -->
       <details id="more-options" class="more-options">
-        <summary>More options <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">licence, Continue reading link, Learning Objectives, other pages, custom CSS and favicon</span></span></summary>
+        <summary>More options <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">Learning Objectives, other pages, Continue reading link, custom CSS and favicon</span></span></summary>
         <div class="mt-4">
+      <!-- showFieldsFor() moves the licence under Sections and pages for guides, as open textbooks are defined by theirs -->
       <fieldset id="license-fieldset">
         <legend>Licence</legend>
         <div id="license-field">
           <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1 sr-only" for="license">Licence</label>
-          <select id="license" class="field-input">
+          <select id="license" aria-describedby="license-help" class="field-input">
             <option value="by">CC BY 4.0</option>
             <option value="by-sa">CC BY-SA 4.0</option>
             <option value="by-nc">CC BY-NC 4.0</option>
             <option value="by-nc-sa">CC BY-NC-SA 4.0</option>
             <option value="none" selected>None</option>   <!-- to start with: the licence is often decided later -->
           </select>
+          <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="license-help">Can be chosen later – the README says how.</span>
         </div>
       </fieldset>
 
@@ -507,20 +509,6 @@ Putting It into Practice
         <!-- each kind's own choice, kept here (and saved with the form); the box above shows the current kind's -->
         <input type="hidden" id="edit-link-guide" value="on">    <!-- on for guides at first: readers suggest corrections -->
         <input type="hidden" id="edit-link-course" value="off">  <!-- off for courses at first: students rarely suggest edits -->
-      </fieldset>
-
-      <!-- Keep My Place: a link on the home page back to the last page read (the kits' and Docsify-This's plugin) -->
-      <fieldset id="continue-fieldset">
-        <legend>Continue reading link</legend>
-        <label class="flex items-center gap-[7px] text-[15px] cursor-pointer mb-2"><input type="checkbox" id="keep-my-place" checked> On the home page, a link back to the last page read</label>
-        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="keep-my-place-label">Its wording <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
-        <input type="text" id="keep-my-place-label" aria-describedby="continue-help" class="field-input" placeholder="Continue reading">
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="continue-help">Such as "Pick up where you left off".</span>
-        <!-- each kind's own choice and wording, kept here (and saved with the form); the fields above show the current kind's -->
-        <input type="hidden" id="keep-my-place-guide" value="on">
-        <input type="hidden" id="keep-my-place-label-guide" value="">
-        <input type="hidden" id="keep-my-place-course" value="off">   <!-- off for courses at first: students go by the week, not where they left off -->
-        <input type="hidden" id="keep-my-place-label-course" value="">
       </fieldset>
 
       <fieldset id="objectives-fieldset">
@@ -559,6 +547,20 @@ Putting It into Practice
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="home-card-help">Shown under Looking Ahead to Next Week as an Embedly preview card, with the page's title, image and summary.</span>
         <!-- fills in the example address and a heading, so people can see a card in the preview before choosing their own -->
         <button type="button" id="home-card-example" class="use-example" data-watches="home-card-url">Use the example</button>
+      </fieldset>
+
+      <!-- Keep My Place: a link on the home page back to the last page read (the kits' and Docsify-This's plugin) -->
+      <fieldset id="continue-fieldset">
+        <legend>Continue reading link</legend>
+        <label class="flex items-center gap-[7px] text-[15px] cursor-pointer mb-2"><input type="checkbox" id="keep-my-place" checked> On the home page, a link back to the last page read</label>
+        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="keep-my-place-label">Its wording <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
+        <input type="text" id="keep-my-place-label" aria-describedby="continue-help" class="field-input" placeholder="Continue reading">
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="continue-help">Such as "Pick up where you left off".</span>
+        <!-- each kind's own choice and wording, kept here (and saved with the form); the fields above show the current kind's -->
+        <input type="hidden" id="keep-my-place-guide" value="on">
+        <input type="hidden" id="keep-my-place-label-guide" value="">
+        <input type="hidden" id="keep-my-place-course" value="off">   <!-- off for courses at first: students go by the week, not where they left off -->
+        <input type="hidden" id="keep-my-place-label-course" value="">
       </fieldset>
 
       <!-- The colours chosen above the preview (a swatch or a hex code), kept here so they're saved with the form -->
@@ -832,7 +834,8 @@ function readForm() {
     customCSS: document.getElementById('custom-css').value.trim(),
     favicon: document.getElementById('favicon-data').value,   // a PNG as a data: address, or '' for none
     scheme: document.getElementById('colour-scheme').value,   // 'auto' (follows each reader's device), 'light' or 'dark'
-    keepMyPlace: document.getElementById('keep-my-place').checked,   // the Continue reading link on the home page
+    // the Continue reading link on the home page: guides only, as students go by the week (the course kits start it off too)
+    keepMyPlace: kind === 'guide' && document.getElementById('keep-my-place').checked,
     keepMyPlaceLabel: document.getElementById('keep-my-place-label').value.trim(),   // its wording ('' for the kit's)
     colours: colours,
     destination: document.querySelector('input[name="destination"]:checked').value
@@ -2122,8 +2125,9 @@ function docsifyThisLink(course, pages, basePath) {
   return link;
 }
 
-// The kit's Keep My Place plugin (the Continue reading link): taken out when switched off – its script line and the
-// comment above it, as the kit's comment says – or given its own wording, in the kit's keepMyPlace setting
+// The kit's Keep My Place plugin (the Continue reading link): for guides, taken out when switched off – its script
+// line and the comment above it – or given its own wording, in the kit's keepMyPlace setting; for courses, left
+// commented out, ready to turn on
 // The kits' Edit this Page link: their gitLinkRepoURL setting, filled in with the repository's address when there is one
 // (without one, the README says where to add it)
 function kitEditLink(html, course) {
@@ -2134,6 +2138,12 @@ function kitEditLink(html, course) {
 }
 
 function kitKeepMyPlace(html, course) {
+  // courses: the plugin line stays in, commented out, as the course kits ship it from v2.3.4 (Open Courses v1.2.3),
+  // so turning it on later is one small edit (earlier kit releases have it on, so it's commented out here)
+  if (course.kind === 'course') {
+    return html.replace(/(<!-- Keep My Place Plugin: [^\n]*?) \(remove this line to turn it off\) -->/, '$1 (uncomment the line below to turn it on) -->')
+               .replace(/^([ \t]*)(<script src="[^"]*docsify-keep-my-place\.js"><\/script>)/m, '$1<!-- $2 -->');
+  }
   if (!course.keepMyPlace) {
     return html.replace(/[ \t]*<!-- Keep My Place Plugin[^\n]*-->[ \t]*\n/, '')
                .replace(/[ \t]*<script src="[^"]*docsify-keep-my-place\.js"><\/script>[ \t]*\n?/, '');
@@ -3032,20 +3042,25 @@ function showFieldsFor(kind) {
   ['other-pages-fieldset', 'home-card-fieldset'].forEach(function (id) {
     document.getElementById(id).hidden = isGuide;
   });
-  ['objectives-fieldset', 'guide-pages-fieldset'].forEach(function (id) {
+  ['objectives-fieldset', 'guide-pages-fieldset', 'continue-fieldset'].forEach(function (id) {
     document.getElementById(id).hidden = !isGuide;
   });
   // the Edit this Page link: a main choice for guides (readers suggest corrections), in More options for courses
+  // and the licence too: a main choice for guides (an open textbook is defined by its licence), in More options for courses
   var editLinkFieldset = document.getElementById('edit-link-fieldset');
+  var licenseFieldset = document.getElementById('license-fieldset');
   if (isGuide) {
+    document.getElementById('guide-fields').appendChild(licenseFieldset);
     document.getElementById('guide-fields').appendChild(editLinkFieldset);
   } else {
     var continueFieldset = document.getElementById('continue-fieldset');
+    continueFieldset.parentNode.insertBefore(licenseFieldset, continueFieldset);
     continueFieldset.parentNode.insertBefore(editLinkFieldset, continueFieldset);
   }
-  var moreOptions = 'licence, Edit this Page link, Continue reading link, other pages, a preview card, custom CSS and favicon';
+  // in the same order as the form: what's in it, how it's shared and read, then how it looks
+  var moreOptions = 'other pages, a preview card, licence, Edit this Page link, custom CSS and favicon';
   if (isGuide) {
-    moreOptions = 'licence, Continue reading link, Learning Objectives, other pages, custom CSS and favicon';
+    moreOptions = 'Learning Objectives, other pages, Continue reading link, custom CSS and favicon';
   }
   document.getElementById('more-options-list').textContent = moreOptions;
   document.getElementById('guide-fields').hidden = !isGuide;

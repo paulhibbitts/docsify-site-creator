@@ -40,8 +40,8 @@ The kits stay unchanged, so these are kept here. If a kit changes one of them, c
 | `docsify@5/dist/docsify.min.js` script tag | ✓ | ✓ | The preview adds its settings just before it |
 | `assets/css/custom.css` link | ✓ | ✓ | Colours and custom CSS go into that file; the preview adds them right after the link |
 | `assets/favicon/favicon.png` link | ✓ | ✓ | A favicon chosen in More options replaces that file (the preview swaps the link) |
-| Keep My Place script line and its `<!-- Keep My Place Plugin … -->` comment | ✓ | ✓ | Both taken out when the Continue reading link is switched off |
-| `keepMyPlace: { label: '…', }` setting | ✓ | – | The Continue reading link's own wording replaces the label (the guide kit gets the setting after its `window.$docsify = {` line) |
+| Keep My Place script line and its `<!-- Keep My Place Plugin … -->` comment | ✓ (commented out from v2.3.4) | ✓ | Guides: both taken out when the Continue reading link is switched off. Courses: always off, the line left commented out so it's easy to turn on (an earlier kit's active line is commented out) |
+| `keepMyPlace: { label: '…', }` setting | ✓ (left as it is) | – | A guide's Continue reading wording goes in the setting, added after the guide kit's `window.$docsify = {` line |
 | `var gitLinkRepoURL = '';` in `docs/index.html` (the Edit this Page link, GitHub or Codeberg from kit v2.3.x with the Codeberg fix) | ✓ | ✓ | Filled in with the repository's address when Edit this Page link is on and an address is entered |
 | `var standalone = false;` in `docs/index.html` | ✓ | ✓ | Switched to `true` in the preview's Embedded view (as `?embedded=true` does on a real site) |
 | `announcement-card` rules in `assets/css/docsify-v5-core.css` (the course home's This Week box: `###` labels bold at text size) | ✓ | – | Course homes use `class="announcement announcement-card"`; with a kit release that lacks the rules, the box simply keeps the classic announcement look |
