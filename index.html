@@ -1653,6 +1653,9 @@ function makeFramedPage() {
   var settings = '<script>window.$docsify.basePath = ' + asScriptValue(kitAddress) +
     '; window.$docsify.name = ' + asScriptValue(course.title) +
     '; window.$docsify.nameLink = "#/";' +
+    // links to other sites open in a new tab, even in the Embedded view (where the kit opens them in the whole
+    // window, which here would replace Site Creator itself)
+    ' window.$docsify.externalLinkTarget = "_blank";' +
     // Embedly finds its cards by itself on a real site, but not in this blob: preview, so after each page the
     // preview asks it to draw them (trying again for a few seconds while Embedly's script loads), light or dark as the
     // preview is (the kit's own light-or-dark check can't see its stylesheets here, as the preview builds them in)
