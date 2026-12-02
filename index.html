@@ -535,10 +535,11 @@ Putting It into Practice
         <input type="hidden" id="edit-link-course" value="off">  <!-- off for courses at first: students rarely suggest edits -->
       </fieldset>
 
-      <!-- a guide's pages outside its sections, as open textbooks have: linked in the navbar -->
+      <!-- a guide's pages outside its sections, as open textbooks have: the Glossary is linked in the sidebar, the others in the navbar -->
       <fieldset id="guide-pages-fieldset">
         <legend>Other pages</legend>
         <div class="checks checks-stacked" id="guide-pages">
+          <label><input type="checkbox" value="glossary" checked> Glossary</label>
           <label><input type="checkbox" value="about" checked> About</label>
           <label><input type="checkbox" value="accessibility"> Accessibility Statement</label>
           <label><input type="checkbox" value="versions"> Versioning History</label>
@@ -881,7 +882,7 @@ function readForm() {
     start: startValue ? new Date(startValue + 'T00:00:00Z') : null,
     sections: readWeekSections(),   // the headings on each week's page, such as 'Overview'
     pages: checkedValues('pages'),
-    guidePages: checkedValues('guide-pages'),   // a guide's other pages: 'about', 'accessibility', 'versions'
+    guidePages: checkedValues('guide-pages'),   // a guide's other pages: 'glossary', 'about', 'accessibility', 'versions'
     lms: readLmsLinks(),
     homeCard: readHomeCard(),   // { url, heading } for the home page's preview card, or null for none
     customCSS: document.getElementById('custom-css').value.trim(),
@@ -1287,7 +1288,8 @@ function makeGuidePages(course) {
       sidebar += '  - [' + page.title + '](' + section.folder + '/' + page.file + ')\n';
     });
   });
-  sidebar += '- [Glossary](glossary.md)\n';
+  var hasGlossary = (course.guidePages || []).indexOf('glossary') !== -1;
+  if (hasGlossary) sidebar += '- [Glossary](glossary.md)\n';
   pages['_sidebar.md'] = sidebar;
 
   // each section's overview, then its pages
@@ -1300,15 +1302,19 @@ function makeGuidePages(course) {
     });
   });
 
-  // the guide's first page shows a glossary term (linked at its first use) and a footnote, as examples
+  // the guide's first page shows a glossary term (linked at its first use, when there's a glossary) and a footnote, as examples
   var firstSection = sections[0];
   var examplePage = firstSection.folder + '/README.md';
   if (firstSection.pages.length) {
     examplePage = firstSection.folder + '/' + firstSection.pages[0].file;
   }
-  pages[examplePage] += '\nThis guide is an [open educational resource](glossary.md?id=glossary-open-educational-resource ' +
-    '"Teaching and learning materials that are free to use and openly licensed.") – a term like this links to its ' +
-    'entry in the glossary and shows its definition.[^1]\n\n' +
+  var termSentence = 'This guide is an open educational resource.[^1]\n\n';
+  if (hasGlossary) {
+    termSentence = 'This guide is an [open educational resource](glossary.md?id=glossary-open-educational-resource ' +
+      '"Teaching and learning materials that are free to use and openly licensed.") – a term like this links to its ' +
+      'entry in the glossary and shows its definition.[^1]\n\n';
+  }
+  pages[examplePage] += '\n' + termSentence +
     '[^1]: A footnote like this one adds a source or a side note at the bottom of the page.\n\n' +
     // a References section, the heading open textbooks use most
     '## References\n\n- Author, A. A. (Year). *Title of the work*. Publisher. https://example.org\n';
@@ -1323,12 +1329,14 @@ function makeGuidePages(course) {
     '> [!NOTE]\n> **Key Takeaways**\n>\n> - Sum up what your readers should remember from this page\n';
 
   // the glossary: two sample entries, in the form Docsify-This and the Starter Kits style
-  pages['glossary.md'] = '# Glossary\n\nTerms used in this guide. In the guide, a term with a dotted underline links to its entry here.\n\n' +
-    '<a id="glossary-open-educational-resource"></a>**Open educational resource**<br>\n' +
-    'Teaching and learning materials that are free to use and openly licensed, so others can keep, adapt and share them.\n\n' +
-    '<a id="glossary-open-license"></a>**Open license**<br>\n' +
-    'A license, such as a Creative Commons license, that lets anyone reuse, adapt and share a work on the conditions it sets.\n\n' +
-    '<!-- Add more terms like the ones above, in A–Z order: an <a id="glossary-…"></a> line, the term in bold, then its definition. -->\n';
+  if (hasGlossary) {
+    pages['glossary.md'] = '# Glossary\n\nTerms used in this guide. In the guide, a term with a dotted underline links to its entry here.\n\n' +
+      '<a id="glossary-open-educational-resource"></a>**Open educational resource**<br>\n' +
+      'Teaching and learning materials that are free to use and openly licensed, so others can keep, adapt and share them.\n\n' +
+      '<a id="glossary-open-license"></a>**Open license**<br>\n' +
+      'A license, such as a Creative Commons license, that lets anyone reuse, adapt and share a work on the conditions it sets.\n\n' +
+      '<!-- Add more terms like the ones above, in A–Z order: an <a id="glossary-…"></a> line, the term in bold, then its definition. -->\n';
+  }
 
   // the other pages chosen, linked in the navbar (with none, an empty _navbar.md hides the navbar)
   var otherPages = [
@@ -2362,6 +2370,12 @@ function editSection(course, folder) {
   var editButton = { github: 'the pencil (**Edit**)', codeberg: '**Edit**' }[readmeSite()] || '**Edit** (the pencil on GitHub)';
   text += 'When you want to change a page, open its `.md` file in this repository, choose ' + editButton + ', then **Commit changes** – ' +
     'the ' + course.kind + ' updates within a few minutes.\n\n';
+  // a course's one weekly task: the home page's This Week box is filled in for the first week only
+  if (course.kind === 'course') {
+    var unitWord = course.unit.toLowerCase();
+    text += 'Each ' + unitWord + ', update the home page (`' + folder + 'home.md`): the This Week box at the top – its ' + unitWord +
+      ', reminders and reading, and where its View ' + course.unit + ' button goes – and Looking Ahead below it.\n\n';
+  }
   // a quick start for people new to Markdown, and a page to look things up while editing
   text += 'New to Markdown? [Learn it in 60 seconds](https://commonmark.org/help/), and keep the ' +
     '[Markdown Guide cheat sheet](https://www.markdownguide.org/cheat-sheet/) handy.\n\n';
@@ -3268,7 +3282,9 @@ function showSummaries(course) {
   var sections = readOutline(course.outline);
   var pageCount = sections.reduce(function (total, section) { return total + section.pages.length; }, 0);
   var sectionWord = (course.sectionLabel || 'Section').toLowerCase();   // such as "chapter"
-  document.getElementById('guide-summary').textContent = 'cover · ' + plural(sections.length, sectionWord) + ' · ' + plural(pageCount, 'page') + ' · glossary';
+  var guideParts = ['cover', plural(sections.length, sectionWord), plural(pageCount, 'page')];
+  if (course.guidePages.indexOf('glossary') !== -1) guideParts.push('glossary');
+  document.getElementById('guide-summary').textContent = guideParts.join(' · ');
 }
 
 function update() {
