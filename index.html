@@ -472,6 +472,10 @@ Activities</textarea>
         <legend>LMS links in the sidebar <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">(optional)</span></legend>
         <div id="lms-rows" class="flex flex-col gap-2"></div>
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="lms-rows-help">Untick any you don't use, and paste the address of each page from your LMS.</span>
+        <!-- links of your own, one a line (name, then address), added after the ones above with a fitting icon -->
+        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-3 mb-1" for="lms-own">Your own links <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
+        <textarea id="lms-own" aria-describedby="lms-own-help" rows="2" class="field-input" placeholder="Zoom https://zoom.us/j/…&#10;Office Hours https://…"></textarea>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="lms-own-help">One a line: a name, then its address – each gets an icon to suit its name, as the preview shows.</span>
       </fieldset>
 
       </div>
@@ -765,7 +769,56 @@ function readLmsLinks() {
       links.push([link[0], link[1], address]);
     }
   });
+  // then your own, one a line: the address is the last part (starting with http or www), the name is everything
+  // before it (a comma, dash or colon between them is left out), such as "Office Hours – https://…"
+  var unread = [];   // the lines that couldn't be used, numbered from 1, to say so under the box
+  document.getElementById('lms-own').value.split('\n').forEach(function (line, index) {
+    if (!line.trim()) return;
+    var found = line.match(/^(.*?)\s*((?:https?:?\/\/|www\.)\S+)\s*$/i);
+    var name = found ? found[1].replace(/[\s,:–-]+$/, '').trim() : '';
+    if (!found || !name) {
+      unread.push(index + 1);
+      return;
+    }
+    links.push([name, ownLinkIcon(name), fixAddress(found[2])]);
+  });
+  showOwnLinksHelp(unread);
   return links;
+}
+
+// An address as typed, made complete: "https//…" (a missing colon) or "www.…" (no https://) → "https://…"
+function fixAddress(address) {
+  address = address.replace(/^(https?)\/\//i, '$1://');
+  if (/^www\./i.test(address)) address = 'https://' + address;
+  return address;
+}
+
+// The help under Your own links: how to write them, or which lines still need a name or an address
+function showOwnLinksHelp(unread) {
+  var help = 'One a line: a name, then its address – each gets an icon to suit its name, as the preview shows.';
+  if (unread.length === 1) {
+    help = 'Line ' + unread[0] + ' needs a name, then an address such as https://…';
+  } else if (unread.length > 1) {
+    // such as "Lines 2 and 3" or "Lines 2, 4 and 5"
+    help = 'Lines ' + unread.slice(0, -1).join(', ') + ' and ' + unread[unread.length - 1] + ' need a name, then an address such as https://…';
+  }
+  document.getElementById('lms-own-help').textContent = help;
+}
+
+// An icon for a link of your own, from words in its name (a general link icon otherwise)
+var ownLinkIcons = [
+  [/zoom|teams|meet|video|webex/i, 'fa6-solid/video'],
+  [/office hours|hours|booking|appointment|calendly/i, 'fa6-solid/clock'],
+  [/library|reading|book/i, 'fa6-solid/book'],
+  [/email|mail|contact/i, 'fa6-solid/envelope'],
+  [/chat|discord|slack/i, 'fa6-regular/comments'],
+  [/survey|form|feedback/i, 'fa6-solid/clipboard-list']
+];
+function ownLinkIcon(name) {
+  for (var i = 0; i < ownLinkIcons.length; i++) {
+    if (ownLinkIcons[i][0].test(name)) return ownLinkIcons[i][1];
+  }
+  return 'fa6-solid/link';
 }
 
 function checkedValues(containerId) {
