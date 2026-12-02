@@ -1206,8 +1206,8 @@ function makeGuidePages(course) {
   // the home page: the cover, an introduction, a card for each section and a Start Reading link (with no sidebar),
   // as in the Open Publishing Starter Kit
   var cover = '<div class="guide-cover">\n\n![' + course.title + ' cover](' + coverImage + ' ":no-zoom")\n\n<div>\n\n# ' + course.title + '\n\n';
-  // sample subtitle, author and edition lines, to change in home.md
-  cover += 'A Practical Guide for Educators\n\nYour Name\n\n<small>First Edition, 2027</small>\n\n';
+  // sample subtitle, author and edition lines, to change in home.md (the edition is this year's)
+  cover += 'A Practical Guide for Educators\n\nYour Name\n\n<small>First Edition, ' + new Date().getFullYear() + '</small>\n\n';
   if (licenses[course.license]) {
     cover += '[' + course.licenseLabel + '](https://creativecommons.org/licenses/' + course.license + '/4.0/ ":class=navpill")\n\n';
   }

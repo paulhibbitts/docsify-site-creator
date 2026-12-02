@@ -154,6 +154,10 @@ document.getElementById('app').addEventListener('load', function () {
     var made;
     try {
       made = app.makePages(answers[kind]);
+      // a guide's edition line has this year in it, so it's compared as 2027, the year in the saved pages
+      if (made['home.md']) {
+        made['home.md'] = made['home.md'].replace(/First Edition, \d{4}/, 'First Edition, 2027');
+      }
     } catch (error) {
       // Site Creator's own script didn't run, or failed while making the pages
       report('The example ' + kind + '\'s pages could be made', [String(error)]);
