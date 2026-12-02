@@ -44,6 +44,7 @@ The kits stay unchanged, so these are kept here. If a kit changes one of them, c
 | `var gitLinkRepoURL = '';` in `docs/index.html` (the Edit this Page link, GitHub or Codeberg from kit v2.3.x with the Codeberg fix) | ✓ | ✓ | For guides, filled in with the repository's address when the Edit this Page link is on and an address is entered (courses don't have the option; their README says where to add it) |
 | `var standalone = false;` in `docs/index.html` | ✓ | ✓ | Switched to `true` in the preview's Embedded view (as `?embedded=true` does on a real site) |
 | `announcement-card` rules in `assets/css/docsify-v5-core.css` (the course home's This Week box: `###` labels bold at text size) | ✓ | – | Course homes use `class="announcement announcement-card"`; with a kit release that lacks the rules, the box simply keeps the classic announcement look |
+| `guide-cover-portrait` rules in `assets/css/docsify-v5-core.css` (a portrait cover shown whole) | – | ✓ | A guide's own cover photo that's portrait gets `class="guide-cover guide-cover-portrait"` in `home.md`; without the rules, the cover is simply cropped like a landscape one |
 | About 40 files of the kit's own, once its sample pages and images are left out | ✓ (40) | ✓ (35) | Counted in `publishSteps` to tell when a download goes over GitHub's 100-files-per-upload limit; then the steps upload the `images` folder on its own |
 
 The kits' sample images (outside `assets/`) are all left out of the zips, and so are their README screenshots (the
