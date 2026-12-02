@@ -439,11 +439,18 @@
         </div>
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="start">First day <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
         <input type="date" id="start" aria-describedby="start-help" class="field-input" style="width:auto">
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="start-help">Adds each week's dates to its name.</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="start-help">Adds each week's dates to its name – or leave it empty for a course you'll teach again, term after term.</span>
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="topics">Topics <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
         <textarea id="topics" aria-describedby="topics-help" rows="4" class="field-input" placeholder="1. Introduction&#10;2. Key Concepts&#10;3. Putting Ideas into Practice&#10;4. Review and Reflection"></textarea>
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="topics-help">What each week is about, one a line. A number, as in "2. Key Concepts", is optional – a line without one is the next week's. Each shows as its week's page heading, on the home page and in the schedule.</span>
         <button type="button" class="use-example" data-example-for="topics" data-watches="topics">Use the example</button>
+      </fieldset>
+
+      <!-- up front, as the example links (example.edu) need replacing or unticking before the course is shared -->
+      <fieldset id="lms-fieldset">
+        <legend>LMS links in the sidebar <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">(optional)</span></legend>
+        <div id="lms-rows" class="flex flex-col gap-2"></div>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="lms-rows-help">Untick any you don't use, and paste the address of each page from your LMS.</span>
       </fieldset>
 
       </div>
@@ -469,27 +476,13 @@ Putting It into Practice
           <option value="Chapter">Chapters</option>
           <option value="Part">Parts</option>
         </select>
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="section-label-help">Shown on each section's card and overview, such as "Chapter 1".</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="section-label-help">Shown on each section's card, such as "Chapter 1".</span>
       </fieldset>
       </div>
 
-      <!-- Keep My Place: a link on the home page back to the last page read (the kits' and Docsify-This's plugin) -->
-      <fieldset id="continue-fieldset">
-        <legend>Continue reading link</legend>
-        <label class="flex items-center gap-[7px] text-[15px] cursor-pointer mb-2"><input type="checkbox" id="keep-my-place" checked> On the home page, a link back to the last page read</label>
-        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="keep-my-place-label">Its wording <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
-        <input type="text" id="keep-my-place-label" aria-describedby="continue-help" class="field-input" placeholder="Continue reading">
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="continue-help">Such as "Pick up where you left off".</span>
-        <!-- each kind's own choice and wording, kept here (and saved with the form); the fields above show the current kind's -->
-        <input type="hidden" id="keep-my-place-guide" value="on">
-        <input type="hidden" id="keep-my-place-label-guide" value="">
-        <input type="hidden" id="keep-my-place-course" value="off">   <!-- off for courses at first: students go by the week, not where they left off -->
-        <input type="hidden" id="keep-my-place-label-course" value="">
-      </fieldset>
-
       <!-- options most people can skip, folded away -->
       <details id="more-options" class="more-options">
-        <summary>More options <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">licence, Edit this Page link, Learning Objectives, other pages, custom CSS and favicon</span></span></summary>
+        <summary>More options <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">– <span id="more-options-list">licence, Continue reading link, Learning Objectives, other pages, custom CSS and favicon</span></span></summary>
         <div class="mt-4">
       <fieldset id="license-fieldset">
         <legend>Licence</legend>
@@ -505,14 +498,29 @@ Putting It into Practice
         </div>
       </fieldset>
 
-      <!-- an Edit this Page link on each page, to its Markdown file (Docsify-This's edit-link, or the kits' gitLinkRepoURL) -->
+      <!-- an Edit this Page link on each page, to its Markdown file (Docsify-This's edit-link, or the kits' gitLinkRepoURL);
+           showFieldsFor() moves it under Sections and pages for guides -->
       <fieldset id="edit-link-fieldset">
         <legend>Edit this Page link</legend>
         <label class="flex items-center gap-[7px] text-[15px] cursor-pointer mb-2"><input type="checkbox" id="edit-link" aria-describedby="edit-link-help"> On each page, a link to its Markdown file, for suggesting changes</label>
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="edit-link-help">It appears once you enter your repository's address when you download.</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="edit-link-help">It appears once you add your repository's address below.</span>
         <!-- each kind's own choice, kept here (and saved with the form); the box above shows the current kind's -->
         <input type="hidden" id="edit-link-guide" value="on">    <!-- on for guides at first: readers suggest corrections -->
         <input type="hidden" id="edit-link-course" value="off">  <!-- off for courses at first: students rarely suggest edits -->
+      </fieldset>
+
+      <!-- Keep My Place: a link on the home page back to the last page read (the kits' and Docsify-This's plugin) -->
+      <fieldset id="continue-fieldset">
+        <legend>Continue reading link</legend>
+        <label class="flex items-center gap-[7px] text-[15px] cursor-pointer mb-2"><input type="checkbox" id="keep-my-place" checked> On the home page, a link back to the last page read</label>
+        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="keep-my-place-label">Its wording <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
+        <input type="text" id="keep-my-place-label" aria-describedby="continue-help" class="field-input" placeholder="Continue reading">
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="continue-help">Such as "Pick up where you left off".</span>
+        <!-- each kind's own choice and wording, kept here (and saved with the form); the fields above show the current kind's -->
+        <input type="hidden" id="keep-my-place-guide" value="on">
+        <input type="hidden" id="keep-my-place-label-guide" value="">
+        <input type="hidden" id="keep-my-place-course" value="off">   <!-- off for courses at first: students go by the week, not where they left off -->
+        <input type="hidden" id="keep-my-place-label-course" value="">
       </fieldset>
 
       <fieldset id="objectives-fieldset">
@@ -539,12 +547,6 @@ Putting It into Practice
           <label><input type="checkbox" value="resources" checked> Resources</label>
           <label><input type="checkbox" value="contact" checked> Contact</label>
         </div>
-      </fieldset>
-
-      <fieldset id="lms-fieldset">
-        <legend>LMS links in the sidebar <span class="font-normal text-[16px] text-stone-500 dark:text-stone-400">(optional)</span></legend>
-        <div id="lms-rows" class="flex flex-col gap-2"></div>
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="lms-rows-help">Untick any you don't use, and paste the address of each page from your LMS.</span>
       </fieldset>
 
       <!-- a reading, video, slides or other page shown as a preview card on the home page, as in the Open Course Starter Kit -->
@@ -616,7 +618,7 @@ Putting It into Practice
     <div id="repo-field" class="mb-4">
       <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="repo">Your repository's address <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
       <input type="url" id="repo" aria-describedby="repo-help" class="field-input" placeholder="https://github.com/your-name/your-course">
-      <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="repo-help">The GitHub or Codeberg repository the files will go in, so the Docsify-This link in the README is ready to use. You can also fill it in later.</span>
+      <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="repo-help">Create the repository first (step 1 below) and paste its address here, so the README's Docsify-This link is ready to use and the steps link straight to its upload page.</span>
     </div>
     <details class="mb-5">
       <summary class="text-[16px] text-stone-500 dark:text-stone-400 cursor-pointer select-none">What's in the zip</summary>
@@ -1935,12 +1937,21 @@ function publishSteps(course) {
     ' <strong>Add file › Upload files</strong> again, drag in the ' + imagesFolder.replace('docs/', '') + ' folder and choose <strong>Commit changes</strong>.';
   // while the LMS links still point to the example course (example.edu), a reminder to change or clear them
   var exampleLms = course.kind === 'course' && course.lms.some(function (link) { return /example\.edu/.test(link[2]); });
-  var lmsStep = 'Replace the example LMS links with your own course\'s (<strong>More options › LMS links in the sidebar</strong>), or clear them, before you share the link.';
+  var lmsStep = 'Replace the example LMS links with your own course\'s (<strong>LMS links in the sidebar</strong>, under Topics), or clear them, before you share the link.';
   // after publishing, the repository holds the pages, so changes are made there (a new download here wouldn't have them)
   var inDocsFolder = course.destination === 'kit' ? ' in the <code>docs</code> folder' : '';
   var editButton = onGitHub ? 'the pencil (<strong>Edit</strong>)' : '<strong>Edit</strong>';
   var editStep = 'From here, your repository holds your ' + thing + ', so make changes there: open a page\'s <code>.md</code> file' + inDocsFolder +
     ', choose ' + editButton + ', then <strong>Commit changes</strong> – the ' + thing + ' updates within a few minutes.';
+
+  // the usual reasons a new site doesn't show yet: a private repository, or the files uploaded inside a folder
+  var topFiles = course.destination === 'kit' ? 'the <code>docs</code> folder is' : '<code>README.md</code> and <code>home.md</code> are';
+  var pagesCheck = '';
+  if (course.destination === 'kit' && onGitHub) {
+    pagesCheck = ', and that Pages uses <strong>/docs</strong>';   // GitHub Pages is set up by hand, in the steps
+  }
+  var notShowing = 'Not showing? Check that the repository is public' + (pagesCheck ? ', that ' : ' and that ') + topFiles +
+    ' at its top level, not inside a folder' + pagesCheck + ', then try again in a minute.';
 
   if (course.destination === 'kit' && !onGitHub) {
     // Codeberg Pages shows any branch's files, so the kit's docs folder needs nothing set up
@@ -1954,7 +1965,7 @@ function publishSteps(course) {
     return { account: signUp, publish: [
       newRepoStep,
       upload + ', including the <code>docs</code> folder, then choose <strong>Commit changes</strong>.',
-      'There\'s nothing to set up: within a minute or two, Codeberg Pages shows your ' + thing + ' at ' + shownAt,
+      'There\'s nothing to set up: within a minute or two, Codeberg Pages shows your ' + thing + ' at ' + shownAt + ' ' + notShowing,
       exampleLms ? lmsStep : null
     ], later: [ownPhoto, editStep] };
   }
@@ -1972,7 +1983,7 @@ function publishSteps(course) {
       'In the repository\'s ' + pagesSettings +
         ', choose <strong>Deploy from a branch</strong>, then <strong>main</strong> and ' +
         '<strong>/docs</strong>, and <strong>Save</strong>.',
-      'After a minute or two, your ' + thing + '\'s web address appears at the top of <strong>Settings › Pages</strong>.',
+      'After a minute or two, your ' + thing + '\'s web address appears at the top of <strong>Settings › Pages</strong>. ' + notShowing,
       exampleLms ? lmsStep : null
     ], later: [ownPhoto, editStep] };
   }
@@ -1988,7 +1999,7 @@ function publishSteps(course) {
     upload + ', then choose <strong>Commit changes</strong>.',
     tooManyFiles ? imagesStep : null,
     'Open <code>README.md</code> in your repository and follow its Docsify-This link – that\'s your ' + thing + '. ' +
-      fixLinkFirst,
+      fixLinkFirst + notShowing,
     exampleLms ? lmsStep : null,
     'Share that link with your ' + (thing === 'guide' ? 'readers' : 'students') + ', or add it to your LMS.'
   ], later: [ownPhoto, editStep] };
@@ -2039,9 +2050,10 @@ function showDownloadDetails() {
   document.getElementById('repo').placeholder = exampleRepo;
   var repoHelp;
   if (course.destination === 'kit') {
-    repoHelp = 'The repository the files will go in, so the steps below can link straight to its upload page and ' + (onGitHub ? 'Pages settings' : 'site') + '. You can also fill it in later.';
+    repoHelp = 'Create the repository first (step 1 below) and paste its address here, so the steps link straight to its upload page and ' + (onGitHub ? 'Pages settings' : 'site') + '.';
   } else {
-    repoHelp = 'The repository the files will go in, so the Docsify-This link in the README is ready to use and the steps below link straight to its upload page. You can also fill it in later.';
+    // creating the repository first saves replacing YOUR-NAME and YOUR-REPO in the README's links by hand
+    repoHelp = 'Create the repository first (step 1 below) and paste its address here, so the README\'s Docsify-This link is ready to use and the steps link straight to its upload page.';
   }
   document.getElementById('repo-help').textContent = repoHelp;
   // an address that isn't a GitHub or Codeberg repo's (a typo, another site) is left out, so say so
@@ -2302,6 +2314,18 @@ function editSection(course, folder) {
   if (course.kind === 'course' && !course.topics.some(Boolean)) {
     text += 'To show a ' + course.unit.toLowerCase() + '\'s topic, make it the heading in its file, such as `# Introduction`' +
       (course.pages.indexOf('schedule') !== -1 ? ', and add it to its row in `schedule.md`' : '') + '.\n\n';
+  }
+  // with dates: where they are, for teaching the course again next term (a week's heading has them only without a topic)
+  if (course.kind === 'course' && course.start) {
+    var dateFiles = ['`' + folder + '_sidebar.md`', '`' + folder + 'home.md`'];
+    if (course.pages.indexOf('schedule') !== -1) dateFiles.push('`' + folder + 'schedule.md`');
+    dateFiles.push('the due-date badges in each ' + course.unit.toLowerCase() + '\'s file');
+    var everyTopic = true;
+    for (var n = 0; n < course.count; n++) {
+      if (!course.topics[n]) everyTopic = false;
+    }
+    if (!everyTopic) dateFiles.push('the heading of any ' + course.unit.toLowerCase() + ' without a topic');
+    text += 'Teaching it again? The dates are in ' + dateFiles.slice(0, -1).join(', ') + ' and ' + dateFiles[dateFiles.length - 1] + '.\n\n';
   }
   text += stickyPaginationTip(course) + '\n\n';
   // a kit's Edit this Page link needs the repository's address, which wasn't entered
@@ -3005,15 +3029,23 @@ function showFieldsFor(kind) {
   var isGuide = kind === 'guide';
   document.getElementById('course-fields').hidden = isGuide;
   // options inside More options for one or the other
-  ['other-pages-fieldset', 'lms-fieldset', 'home-card-fieldset'].forEach(function (id) {
+  ['other-pages-fieldset', 'home-card-fieldset'].forEach(function (id) {
     document.getElementById(id).hidden = isGuide;
   });
   ['objectives-fieldset', 'guide-pages-fieldset'].forEach(function (id) {
     document.getElementById(id).hidden = !isGuide;
   });
-  var moreOptions = 'licence, Edit this Page link, other pages, LMS links, a preview card, custom CSS and favicon';
+  // the Edit this Page link: a main choice for guides (readers suggest corrections), in More options for courses
+  var editLinkFieldset = document.getElementById('edit-link-fieldset');
   if (isGuide) {
-    moreOptions = 'licence, Edit this Page link, Learning Objectives, other pages, custom CSS and favicon';
+    document.getElementById('guide-fields').appendChild(editLinkFieldset);
+  } else {
+    var continueFieldset = document.getElementById('continue-fieldset');
+    continueFieldset.parentNode.insertBefore(editLinkFieldset, continueFieldset);
+  }
+  var moreOptions = 'licence, Edit this Page link, Continue reading link, other pages, a preview card, custom CSS and favicon';
+  if (isGuide) {
+    moreOptions = 'licence, Continue reading link, Learning Objectives, other pages, custom CSS and favicon';
   }
   document.getElementById('more-options-list').textContent = moreOptions;
   document.getElementById('guide-fields').hidden = !isGuide;
@@ -3067,7 +3099,8 @@ function update() {
   });
   // the First day hint uses the real first week, such as "Week 1 (Nov 30 – Dec 6)"
   var unitName = course.unit.toLowerCase();
-  var startHelp = 'Adds each ' + unitName + '\'s dates to its name.';
+  // without dates, a course can be taught again with nothing to change each term
+  var startHelp = 'Adds each ' + unitName + '\'s dates to its name – or leave it empty for a course you\'ll teach again, term after term.';
   if (course.start) {
     startHelp = 'Adds each ' + unitName + '\'s dates, such as "' + course.unit + ' 1 (' + dateRange(course.start, 1) + ')".';
   }
