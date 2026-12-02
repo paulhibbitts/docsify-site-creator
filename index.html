@@ -440,9 +440,9 @@
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="start">First day <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
         <input type="date" id="start" aria-describedby="start-help" class="field-input" style="width:auto">
         <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="start-help">Adds each week's dates to its name – or leave it empty for a course you'll teach again, term after term.</span>
-        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="topics">Topics <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
+        <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="topics"><span id="topics-label">Weekly topics</span> <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
         <textarea id="topics" aria-describedby="topics-help" rows="4" class="field-input" placeholder="1. Introduction&#10;2. Key Concepts&#10;3. Putting Ideas into Practice&#10;4. Review and Reflection"></textarea>
-        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="topics-help">What each week is about, one a line. A number, as in "2. Key Concepts", is optional – a line without one is the next week's. Each shows as its week's page heading, on the home page and in the schedule.</span>
+        <span class="block text-[16px] text-stone-500 dark:text-stone-400 mt-1" id="topics-help">One a line, numbered or not, as in "2. Key Concepts" – each becomes its week's page heading, and shows on the home page and in the schedule.</span>
         <button type="button" class="use-example" data-example-for="topics" data-watches="topics">Use the example</button>
       </fieldset>
 
@@ -3136,6 +3136,11 @@ function update() {
     startHelp = 'Adds each ' + unitName + '\'s dates, such as "' + course.unit + ' 1 (' + dateRange(course.start, 1) + ')".';
   }
   document.getElementById('start-help').textContent = startHelp;
+  // the Topics field named after the weeks, modules or units, so it isn't mistaken for the Topics index page below
+  var topicsLabel = course.unit === 'Week' ? 'Weekly topics' : course.unit + ' topics';
+  document.getElementById('topics-label').textContent = topicsLabel;
+  document.getElementById('topics-help').textContent = 'One a line, numbered or not, as in "2. Key Concepts" – each becomes its ' + unitName +
+    '\'s page heading, and shows on the home page and in the schedule.';
   showDownloadDetails();
   showSiteSoon();
   showMarkdown();
