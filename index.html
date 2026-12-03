@@ -688,7 +688,7 @@ Putting It into Practice
     <a href="https://github.com/hibbitts-design/docsify-open-course-starter-kit" class="underline underline-offset-2">Open Course</a> Starter Kits,
     built on <a href="https://docsify.js.org/" class="underline underline-offset-2">Docsify</a> ·
     <a href="https://github.com/paulhibbitts/docsify-site-creator" class="underline underline-offset-2">Site Creator on GitHub</a> – free and open source (MIT) ·
-    Everything is made in your browser – nothing is uploaded.
+    Everything is made in your browser – nothing you add is uploaded.
   </div>
 </main>
 
@@ -1897,7 +1897,7 @@ function showSite() {
   if (course.scheme === 'auto') {
     autoNote = ' – Auto follows each reader\'s light or dark setting';
   }
-  siteNote.textContent = 'Shown with the ' + kit.label + autoNote;   // "nothing is uploaded" is in the page's footer
+  siteNote.textContent = 'Shown with the ' + kit.label + autoNote;   // "nothing you add is uploaded" is in the page's footer
   document.getElementById('open-full').hidden = false;
   // the old page may still be open in another tab, so it's kept for a minute
   if (oldAddress) {
@@ -3383,6 +3383,21 @@ try {
 var savedRepo = repoParts(document.getElementById('repo').value.trim());
 if (savedRepo) publishSite = savedRepo.site;
 update();
+</script>
+
+<!-- Google Analytics (GA4, the same property as hibbittsdesign.org): counts visits to this page only, on the live site.
+     It sends page visits, not anything typed in the form, and isn't added to the preview or the downloads. -->
+<script>
+  if (location.hostname === 'docsify-site-creator.hibbittsdesign.org') {
+    var gaScript = document.createElement('script');
+    gaScript.async = true;
+    gaScript.src = 'https://www.googletagmanager.com/gtag/js?id=G-5BW4N72FHR';
+    document.head.appendChild(gaScript);
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-5BW4N72FHR');
+  }
 </script>
 </body>
 </html>
