@@ -2014,7 +2014,9 @@ function publishSteps(course) {
   var inDocsFolder = course.destination === 'kit' ? ' in the <code>docs</code> folder' : '';
   var editButton = onGitHub ? 'the pencil (<strong>Edit</strong>)' : '<strong>Edit</strong>';
   var editStep = 'From here, your repository holds your ' + thing + ', so make changes there: open a page\'s <code>.md</code> file' + inDocsFolder +
-    ', choose ' + editButton + ', then <strong>Commit changes</strong> – the ' + thing + ' updates within a few minutes.';
+    ', choose ' + editButton + ', then <strong>Commit changes</strong> – the ' + thing + ' updates within a few minutes. ' +
+    // the same tip as in the README, where people learn how to change their pages
+    'Drafting with help from a generative AI tool? Ask it to reply in Markdown, review the draft, then paste it in.';
 
   // the usual reasons a new site doesn't show yet: a private repository, or the files uploaded inside a folder
   var topFiles = course.destination === 'kit' ? 'the <code>docs</code> folder is' : '<code>README.md</code> and <code>home.md</code> are';
