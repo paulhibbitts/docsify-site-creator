@@ -2016,7 +2016,7 @@ function publishSteps(course) {
   var editStep = 'From here, your repository holds your ' + thing + ', so make changes there: open a page\'s <code>.md</code> file' + inDocsFolder +
     ', choose ' + editButton + ', then <strong>Commit changes</strong> – the ' + thing + ' updates within a few minutes. ' +
     // the same tip as in the README, where people learn how to change their pages
-    'Drafting with help from a generative AI tool? Ask it to reply in Markdown, review the draft, then paste it in.';
+    'Drafting with help from a generative AI tool? Ask it to reply in Markdown, review and edit the draft, then paste it in.';
 
   // the usual reasons a new site doesn't show yet: a private repository, or the files uploaded inside a folder
   var topFiles = course.destination === 'kit' ? 'the <code>docs</code> folder is' : '<code>README.md</code> and <code>home.md</code> are';
@@ -2383,7 +2383,7 @@ function editSection(course, folder) {
     '[Markdown Guide cheat sheet](https://www.markdownguide.org/cheat-sheet/) handy.\n\n';
   // drafting with a generative AI tool: its Markdown goes straight into a page (kept low-key, in the README's body;
   // "generative AI" as in the Course Welcome page's policy)
-  text += 'Drafting with help from a generative AI tool? Markdown is the plain text these tools already use, so a draft drops straight in and stays easy to edit by hand. Ask it to reply in Markdown, review the draft, then paste it into the page\'s `.md` file.\n\n';
+  text += 'Drafting with help from a generative AI tool? Markdown is the plain text these tools already use, so a draft drops straight in and stays easy to edit by hand. Ask it to reply in Markdown, review and edit the draft, then paste it into the page\'s `.md` file.\n\n';
   text += addingLaterNote(course) + '\n';
   // when no topics were given: where a week's topic goes, the same places Site Creator puts it
   if (course.kind === 'course' && !course.topics.some(Boolean)) {
