@@ -1,0 +1,34 @@
+# Docsify Site Creator
+
+**Docsify Site Creator** is a free web app that gets you started on a guide, textbook or course as portable Markdown files. Answer a few questions, see the result take shape in a live preview, then download a zip that's ready to fill in and publish on GitHub, Codeberg or elsewhere.
+
+**Try it:** [docsify-site-creator.hibbittsdesign.org](https://docsify-site-creator.hibbittsdesign.org/)
+
+## What You Get
+
+- **A guide or textbook** – a cover, sections and pages, read from start to finish, built on the [Docsify Open Publishing Starter Kit](https://github.com/hibbitts-design/docsify-open-publishing-starter-kit)
+- **A course** – weekly pages or modules, a schedule and LMS links, built on the [Docsify Open Course Starter Kit](https://github.com/hibbitts-design/docsify-open-course-starter-kit)
+- **Two ways to publish** – as plain Markdown files shown with [Docsify-This](https://docsify-this.net), the simplest to look after, or as a complete Starter Kit site on GitHub Pages or Codeberg Pages, with its own web address and look. Pages can move from one to the other later
+- **Step-by-step publishing help** – for GitHub or Codeberg, right below the download
+
+Everything runs in your browser – nothing you add is uploaded.
+
+## Running It Yourself
+
+It's a single web page (`index.html`) with no web server code. The live preview doesn't work from a `file://` page, so serve the folder instead:
+
+```bash
+python3 -m http.server 8790
+```
+
+Then open http://localhost:8790/. The Starter Kits are read from their latest releases on jsDelivr.
+
+To check that the downloads are still right, open http://localhost:8790/tests/check.html – every line should say "passed".
+
+## Credits
+
+Uses [Tailwind CSS](https://tailwindcss.com), [JSZip](https://stuk.github.io/jszip/) and [Coloris](https://github.com/mdbassit/Coloris) (all MIT licence).
+
+## License
+
+MIT – see [LICENSE](LICENSE). By [Paul Hibbitts](https://hibbittsdesign.org).
