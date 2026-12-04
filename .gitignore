@@ -1,8 +1,5 @@
-# OS generated files #
-######################
+# OS generated files
 .DS_Store
-.DS_Store?
 .vscode
-.vscode?
 .claude
-.claude?
+CLAUDE.md
