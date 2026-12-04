@@ -421,7 +421,7 @@
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mb-1" for="title" id="title-label">Guide title</label>
         <input type="text" id="title" class="field-input" value="My Open Guide">
         <label class="block text-[16px] font-medium text-stone-600 dark:text-stone-300 mt-4 mb-1" for="description">Short description <span class="font-normal text-stone-500 dark:text-stone-400">(optional)</span></label>
-        <input type="text" id="description" class="field-input" placeholder="Shown below the cover on the home page">
+        <input type="text" id="description" class="field-input" placeholder="Shown below the cover">
       </fieldset>
 
       <!-- course only -->
@@ -3257,7 +3257,7 @@ function showFieldsFor(kind) {
   document.getElementById('more-options-list').textContent = moreOptions;
   document.getElementById('guide-fields').hidden = !isGuide;
   document.getElementById('title-label').textContent = isGuide ? 'Guide title' : 'Course name';
-  var descriptionHint = isGuide ? 'Shown below the cover on the home page' : 'Shown on the Course Welcome page';
+  var descriptionHint = isGuide ? 'Shown below the cover' : 'Shown on the Welcome page';
   document.getElementById('description').placeholder = descriptionHint;
   document.getElementById('kit-option-name').textContent = 'Docsify ' + kits[kind].label;
   document.getElementById('preview-title').textContent = isGuide ? 'Your guide, live' : 'Your course, live';
